@@ -977,6 +977,30 @@ html.tv[data-ui="aurora"] #amb{display:none}
 .testpill{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:#ffb02033;color:#ffc94d;font-weight:800;font-size:12px;letter-spacing:.04em}
 .tcbtn{flex-direction:column;align-items:flex-start;gap:2px;height:auto;min-height:44px;padding:8px 16px;border-radius:16px;text-align:left;white-space:normal}.tcbtn b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .testpill{max-width:calc(100% - 60px)}
+
+/* Banner like the app on every screen: poster on top, then title and buttons (not TV) */
+html:not(.tv) body .hsl{display:flex;flex-direction:column;justify-content:flex-end}
+html:not(.tv) body .hpair{position:relative;top:auto;left:auto;right:auto;transform:none;flex:1 1 0;min-height:0;width:100%;max-width:100%;display:flex;justify-content:center;align-items:center;padding:calc(86px + var(--sat,0px)) 0 14px;box-sizing:border-box}
+html:not(.tv) body .hpair i{flex:0 0 auto;height:100%;max-height:330px;width:auto;max-width:none;aspect-ratio:2/3;border-radius:14px;background-size:cover;background-position:center;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.14)}
+html:not(.tv) body .hpair i:nth-child(n+2){display:none}
+html:not(.tv) body .hsl .hin{position:relative;bottom:auto;left:0!important;right:0!important;flex:none;padding:0 16px 30px;max-width:760px!important;margin:0 auto;text-align:center;justify-items:center}
+html:not(.tv) body .hsl .hin .meta,html:not(.tv) body .hsl .hin .acts{justify-content:center}
+html:not(.tv) body .hsl .hbp{display:none}
+@media(min-width:561px){
+ html:not(.tv) body .hsl{height:min(88vh,780px);min-height:520px}
+ html:not(.tv) body .hpair{padding-top:96px}
+ html:not(.tv) body .hpair i{max-height:420px}
+ html:not(.tv)[data-home="appletv"] body .hpair{padding-top:20px}
+}
+.hpair i.art{position:relative;display:grid;place-items:end center;padding:16px 12px;overflow:hidden}
+.hpair i.art b{font:800 clamp(18px,2.4vw,26px)/1.1 Outfit,sans-serif;color:#fff;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.5);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.mc .po .art{position:absolute;inset:0;border-radius:inherit}
+.mc .po .art+.ft{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45);z-index:1}
+
+/* top bar links never wrap; tighter on tablets */
+html body .nav .links{flex-wrap:nowrap;min-width:0;overflow:hidden}
+html body .nav .links>*{white-space:nowrap;flex:none}
+@media(min-width:561px) and (max-width:1000px){html body .nav .links>*{padding-left:9px;padding-right:9px;font-size:14px}html body .nav .logo{font-size:20px}}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -1353,12 +1377,16 @@ let seenBefore = 0;
 function markSeen() { const k = 'gr-seen-' + S.pid; seenBefore = ls.get(k, 0) || Date.now(); ls.set(k, Date.now()); }
 const isNew = m => seenBefore && m.created > seenBefore;
 function starsHtml(v) { let h = '<span class="stars" aria-label="' + v + ' stars">'; for (let i = 1; i <= 5; i++) h += `<svg viewBox="0 0 24 24" fill="${v >= i - .25 ? 'var(--gold)' : v >= i - .75 ? 'url(#half)' : 'rgba(255,255,255,.22)'}"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`; return h + '</span>'; }
+function artBg(m) {
+  let h = 0; const t = String((m && m.title) || '?'); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+  return `radial-gradient(120% 80% at 20% 10%,hsl(${h} 85% 62% / .9),transparent 60%),radial-gradient(90% 70% at 90% 90%,hsl(${(h + 60) % 360} 80% 45% / .85),transparent 65%),linear-gradient(160deg,hsl(${h} 60% 28%),hsl(${(h + 40) % 360} 55% 12%))`;
+}
 function poster(m) { return m.poster ? mediaUrl(m.poster) : (m.backdrop ? mediaUrl(m.backdrop) : ''); }
 function card(m, extra = '') {
   const src = S.offline ? (S.dlMeta[m.id] && localPoster(m.id)) : poster(m);
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const pct = pr && pr.d ? Math.min(100, pr.t / pr.d * 100) : 0;
-  return `<button class="mc" data-m="${esc(m.id)}"><div class="po">${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="ft">${esc(m.title)}</span>`}
+  return `<button class="mc" data-m="${esc(m.id)}"><div class="po">${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span><span class="ft">${esc(m.title)}</span>`}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.title)}</div><div class="sub">${[m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 function topRow(list) {
@@ -1593,9 +1621,10 @@ function shortsShelf() {
 function slideHtml(m, i, top, prog) {
   const { bd, src, useBd } = heroBg(m); const r = top.findIndex(x => x.id === m.id); const inList = (S.st.list[S.pid] || []).includes(m.id);
   const mosaic = [m, ...S.movies.filter(x => x.id !== m.id)].filter(x => x.ready && !x.short && poster(x)).slice(0, 8);
-  const bgHtml = `<div class="hbg blur" style="background-image:url('${esc(mosaic.length ? poster(mosaic[0]) : (bd || src))}')"></div>`;
-  const pair = mosaic.length >= 1 && poster(m) ? `<div class="hpair">${mosaic.map(x => `<i style="background-image:url('${esc(poster(x))}')"></i>`).join('')}</div>` : '';
-  return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}">${bgHtml}${pair || (!useBd && src ? `<div class="hbp" style="background-image:url('${esc(src)}')"></div>` : '')}
+  const own = poster(m);
+  const bgHtml = own || bd ? `<div class="hbg blur" style="background-image:url('${esc(own || bd)}')"></div>` : `<div class="hbg blur" style="background:${artBg(m)}"></div>`;
+  const pair = own ? `<div class="hpair"><i style="background-image:url('${esc(own)}')"></i></div>` : `<div class="hpair"><i class="art" style="background:${artBg(m)}"><b>${esc(m.title)}</b></i></div>`;
+  return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}">${bgHtml}${pair}
     <video class="htr" muted playsinline loop preload="none"></video>
     <div class="hin">${r >= 0 ? `<div class="badge10"><b>TOP 10</b><span>#${r + 1} today</span></div>` : ''}<h1>${esc(m.title)}</h1>
       <div class="meta">${[m.year ? `<span>${esc(m.year)}</span>` : '', m.rating ? `<span class="pill">${esc(m.rating)}</span>` : '', m.duration ? `<span>${fmtDur(m.duration)}</span>` : '', m.genre ? `<span>${esc(m.genre)}</span>` : ''].filter(Boolean).join('<i class="dot"></i>')}</div>
@@ -1851,6 +1880,7 @@ function openSettings() {
     <p class="mute small" style="margin:0 0 10px">Tip: add the GlassReel tile to your Quick Settings to open it with one tap.</p>` : ''}
    <div id="dfBox">${isAdmin() && !S.offline ? `<h3 class="sech">Movie folder</h3>
     <p class="mute small" style="margin:0 0 10px">Only you can change this. Movies in your shared Google Drive folder are added automatically every 6 hours, and when you tap Scan now. Share the folder as “Anyone with the link” first.</p>
+    ${S.driveStream ? `<div class="glass" id="gBox" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Google account</b><p class="mute small" id="gStat" style="margin:6px 0 10px">Checking\u2026</p><div class="rowx" style="margin:0"><button class="btn pri sm" id="gIn" hidden>Sign in with Google</button><button class="btn gl sm" id="gOut" hidden>Disconnect</button></div><p class="mute small" style="margin:10px 0 0">Movies then play through GlassReel signed in as you, so Google doesn\u2019t block them. Friends never see your account. Read-only: GlassReel can never change or delete your files. Do this on a laptop or phone browser, not inside the app.</p></div>` : ''}
     <div class="formcol">
      <input class="input" id="dfFolder" placeholder="Paste the folder link from Google Drive" maxlength="400" inputmode="url">
      <input class="input" id="dfKey" type="password" autocomplete="off" placeholder="Google API key (paste once, then leave blank)" maxlength="200">
@@ -1889,7 +1919,7 @@ function wireDrive(ov) {
   const st = ov.querySelector('#dfStatus'), fo = ov.querySelector('#dfFolder'), ke = ov.querySelector('#dfKey');
   let timer = null;
   const show = i => {
-    st.textContent = i.status + (i.hasKey ? '' : ' Add your Google API key to start.');
+    st.textContent = i.status + (i.hasKey || S.driveStream ? '' : ' Add your Google API key to start.');
     clearTimeout(timer); if (i.scanning) timer = setTimeout(load, 2500);
   };
   const load = async () => { try { show(await api('/api/drive')); } catch (e) { st.textContent = e.message; } };
@@ -1899,6 +1929,17 @@ function wireDrive(ov) {
     try { show(await api('/api/drive', { method: 'POST', body: { folder, key: ke.value.trim() } })); ke.value = ''; fo.value = ''; toast('Folder saved. Scanning now.'); }
     catch (e) { st.textContent = e.message; }
   };
+  const gb = ov.querySelector('#gBox');
+  if (gb) {
+    const gs = ov.querySelector('#gStat'), gi = ov.querySelector('#gIn'), go = ov.querySelector('#gOut');
+    const gshow = i => {
+      gi.hidden = !i.configured || i.connected; go.hidden = !i.connected;
+      gs.textContent = !i.configured ? 'Google sign-in isn\u2019t set up on the server yet.' : i.connected ? 'Connected' + (i.email ? ' as ' + i.email : '') + '. Movies stream through GlassReel.' : 'Not connected. Movies play straight from Drive, and Google sometimes blocks them.';
+    };
+    api('/api/google').then(gshow).catch(e => { gs.textContent = e.message; });
+    gi.onclick = async () => { try { const r = await api('/api/google/start', { method: 'POST' }); if (IS_FILE) { toast('Open GlassReel in a web browser to sign in with Google.'); return; } location.href = r.url; } catch (e) { toast(e.message); } };
+    go.onclick = async () => { if (!await ask('Disconnect Google?', 'Movies will go back to playing straight from Drive.', 'Disconnect', 'Cancel')) return; try { gshow(await api('/api/google/disconnect', { method: 'POST' })); toast('Disconnected'); } catch (e) { toast(e.message); } };
+  }
   ov.querySelector('#dfScan').onclick = async () => { try { show(await api('/api/drive/scan', { method: 'POST' })); toast('Scanning the folder'); } catch (e) { st.textContent = e.message; } };
   load();
 }
