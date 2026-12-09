@@ -974,6 +974,9 @@ html[data-ui="aurora"] h1,html[data-ui="aurora"] .rowh h2{text-shadow:0 0 24px r
 html[data-ui="aurora"] .mc .po{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(120,255,220,.14)}
 html[data-ui="aurora"] .sech{color:var(--acc)}
 html.tv[data-ui="aurora"] #amb{display:none}
+.testpill{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:#ffb02033;color:#ffc94d;font-weight:800;font-size:12px;letter-spacing:.04em}
+.tcbtn{flex-direction:column;align-items:flex-start;gap:2px;height:auto;min-height:44px;padding:8px 16px;border-radius:16px;text-align:left;white-space:normal}.tcbtn b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.testpill{max-width:calc(100% - 60px)}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -1757,13 +1760,13 @@ function renderAccount() {
   main.innerHTML = `<div class="view"><h1>Account</h1><div class="acc">
    <div class="glass"><div style="display:flex;gap:14px;align-items:center">${S.user && S.user.avatarV ? `<img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}" style="width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none">` : (p ? avatar(p, 56).replace('class="av"', 'class="av" style="border-radius:16px;font:800 24px Outfit;display:grid;place-items:center"') : '')}<div><h3>${esc(S.user ? S.user.name : '')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><div class="mute small">${isAdmin() ? 'Owner account' : isPlus() ? 'Plus member' : 'Free account'}${p ? ' · watching as ' + esc(p.name) : ''}</div></div></div>
     <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${isAdmin() && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}Add or edit movies</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
-   ${S.offline ? '' : `<div class="glass"><h3>More</h3><div class="rowx"><button class="btn gl sm" id="acHist">Watch history</button>${isAdmin() ? '<button class="btn gl sm" id="acGemini">Gemini key</button>' : ''}<button class="btn gl sm" id="acSubs">Subscriptions</button><button class="btn gl sm" id="acParty">Join a watch party</button><button class="btn gl sm" id="acPin">${S.st.parentPin ? 'Change parent PIN' : 'Set a parent PIN'}</button>${isAdmin() ? '<button class="btn pri sm" id="acTools">Owner tools</button>' : ''}</div></div>`}
+   ${S.offline ? '' : `<div class="glass"><h3>More</h3><div class="rowx"><button class="btn gl sm" id="acHist">Watch history</button>${isAdmin() ? '<button class="btn gl sm" id="acGemini">Gemini key</button>' : ''}<button class="btn gl sm" id="acSubs">Subscriptions</button><button class="btn gl sm" id="acParty">Join a watch party</button><button class="btn gl sm" id="acPin">${S.st.parentPin ? 'Change parent PIN' : 'Set a parent PIN'}</button>${isAdmin() ? '<button class="btn gl sm" id="acPays">Payments (test)</button><button class="btn pri sm" id="acTools">Owner tools</button>' : ''}</div></div>`}
    <div class="glass"><h3>Theme</h3><p class="mute small" style="margin:0">Just for ${esc(p ? p.name : 'this profile')}.</p>
     <div class="themes" role="group" aria-label="Theme">${Object.entries(THEMES).map(([k, t]) => `<button data-th="${k}" aria-pressed="${((p && p.theme) || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 70%)"></i>${t.n}</button>`).join('')}</div>
     <h3 style="margin-top:16px">Glass</h3><div class="chips" style="padding:6px 0 0">${Object.entries(GLASS).map(([k, g]) => `<button class="chip" data-gl="${k}" aria-pressed="${((p && p.glass) || 'normal') === k}">${g.n}</button>`).join('')}</div></div>
    ${S.offline || isAdmin() ? '' : `<div class="glass"><h3>Request a movie</h3><p class="mute small" style="margin:0">Ask for a movie you want to watch.</p><div class="formcol" style="margin-top:12px"><input class="input" id="rqT" maxlength="100" placeholder="Movie name"><input class="input" id="rqN" maxlength="200" placeholder="Note (optional)"><button class="btn pri sm" id="rqGo" style="justify-self:start">Send request</button></div><div id="rqList" style="margin-top:12px"></div></div>`}
    ${['premium', 'pro'].includes(TIER()) || isAdmin() ? '<div class="glass"><h3>YouTube</h3><p class="mute small" style="margin:0">Open YouTube in your browser and sign in with your own account. YouTube shows its own ads.</p><div class="rowx"><a class="btn pri sm" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a></div></div>' : ''}<div class="glass"><h3>Your plan: ${esc(TIER_N[TIER()] || 'Free')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><p class="mute small" style="margin:0">Download movies to watch anywhere with no internet, and no ads.</p>
-    <div class="rowx">${isAdmin() ? '<span class="mute small">You own this GlassReel. You can add movies.</span>' : TIER() === 'plus' ? '<button class="btn gl sm" id="cancelPlus">Cancel Plus</button>' : TIER() === 'free' ? '<button class="btn pri sm" data-plus>Get Plus free</button>' : '<span class="mute small">Set by the admin.</span>'}</div></div>
+    <div class="rowx">${isAdmin() ? '<span class="mute small">You own this GlassReel. You can add movies.</span>' : '<button class="btn pri sm" data-plus>' + (TIER() === 'free' ? 'See plans' : 'Change plan') + '</button><span id="subInfo" class="mute small"></span>'}</div></div>
    ${S.offline ? '' : `<div class="glass"><h3>Password</h3><div class="rowx"><button class="btn gl sm" id="chPw">Change password</button></div></div>`}
    ${IS_FILE && !CLOUD ? `<div class="glass"><h3>This phone</h3><p class="mute small" style="margin:0">${S.mode === 'host' ? 'Hosting: sharing movies on your Wi-Fi. Keep GlassReel running so others can watch.' : 'Watching movies shared on your Wi-Fi.'}</p>${FIXED ? '' : '<div class="rowx"><button class="btn gl sm" id="chSrv">Change mode</button></div>'}</div>` : ''}
    <div id="setInline"></div>
@@ -1775,6 +1778,7 @@ function renderAccount() {
   const an = $('#acPin'); if (an) an.onclick = async () => { if (S.st.parentPin && !await parentOk('Enter the current parent PIN.')) return; await setParentPin(); render(); };
   const at = $('#acTools'); if (at) at.onclick = () => openOwnerTools();
   const ag = $('#acGemini'); if (ag) ag.onclick = () => openGemini();
+  const apy = $('#acPays'); if (apy) apy.onclick = () => openPayments();
   main.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { if (!p) return; p.theme = b.dataset.th; saveState(); applyTheme(); render(); });
   main.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { if (!p) return; p.glass = b.dataset.gl; saveState(); applyTheme(); render(); });
   const rq = $('#rqGo'); if (rq) { const loadRq = async () => { try { const l = await api('/api/requests'); $('#rqList').innerHTML = l.length ? l.map(r => `<div class="small" style="display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)"><span style="flex:1">${esc(r.title)}</span><span class="${r.status === 'added' ? '' : 'mute'}" style="${r.status === 'added' ? 'color:#7ce38b;font-weight:700' : ''}">${r.status === 'added' ? 'Added' : r.status === 'declined' ? 'Not available' : 'Waiting'}</span></div>`).join('') : ''; } catch {} };
@@ -1795,7 +1799,7 @@ function renderAccount() {
       } catch (e) { toast(e.message); }
     };
   }
-  const cp = $('#cancelPlus'); if (cp) cp.onclick = async () => { if (await ask('Cancel Plus?', 'You will see ads and lose your downloads.', 'Cancel Plus', 'Keep Plus')) setPlus(false); };
+  if ($('#subInfo')) loadSubInfo();
   const pw = $('#chPw'); if (pw) pw.onclick = changePw;
   const cs = $('#chSrv'); if (cs) cs.onclick = async () => { if (S.mode === 'host' && !await ask('Stop hosting?', 'People on your Wi-Fi won\u2019t be able to watch until you host again.', 'Change mode', 'Cancel')) return; closeAllOv(); try { NATIVE.stopHost(); } catch {} S.base = ''; S.token = ''; ls.del('gr-token'); showSetup(); };
   $('#lo').onclick = () => logout();
@@ -1907,24 +1911,95 @@ async function changePw() {
 
 // ---------- Plus ----------
 document.addEventListener('click', e => { if (e.target.closest('[data-plus]')) openPlus(); });
-function openPlus(reason) {
-  const cur = TIER();
-  const rows = [
-    ['free', 'Free', '$0', 'Watch on Wi-Fi. A 1:40 Apex Intelligence ad plays before each movie and can’t be skipped.'],
-    ['plusPremium', 'Plus Lite', 'Coming soon', 'Stream on mobile data. A 0:40 ad plays before each movie. Skip it after 5 seconds. No downloads.'],
-    ['plus', 'Plus', 'Free for now', 'Download movies to watch offline. Stream on mobile data. A 0:40 ad plays before each movie.'],
-    ['premium', 'Premium', 'Coming soon', 'Stream on mobile data. No GlassReel ads. YouTube in the app, with YouTube’s own ads.'],
-    ['pro', 'Pro', 'Coming soon', 'Everything in Plus and Premium, with no ads at all.']
-  ];
+const PLAN_TEXT = {
+  free: 'Watch on Wi-Fi. A 1:40 Apex Intelligence ad plays before each movie and can’t be skipped.',
+  plusPremium: 'Stream on mobile data. A 0:40 ad plays before each movie. Skip it after 5 seconds. No downloads.',
+  plus: 'Download movies to watch offline. Stream on mobile data. A 0:40 ad plays before each movie.',
+  premium: 'Stream on mobile data. No GlassReel ads. YouTube in the app, with YouTube’s own ads.',
+  pro: 'Everything in Plus and Premium, with no ads at all.'
+};
+const money = c => '$' + (Number(c || 0) / 100).toFixed(2);
+async function openPlus(reason) {
+  let bi = null; try { bi = await api('/api/billing'); } catch {}
+  const cur = TIER(), pr = (bi && bi.prices) || {};
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:30px 26px 26px">
    <h2 style="font-size:clamp(28px,5vw,40px);margin:6px 0 6px">Choose your plan</h2>
+   ${bi && bi.testMode ? '<p class="testpill">TEST MODE: no real money. Use a test card.</p>' : ''}
    ${reason ? `<p style="color:#ffc94d;font-weight:600;margin:0 0 6px">${esc(reason)}</p>` : ''}
-   <div class="tiers">${rows.map(([k, n, price, text]) => `<div class="glass tier${k === cur ? ' cur' : ''}"><h3>${n}${k === cur ? ' <span class="plus-tag">YOURS</span>' : ''}</h3><p class="small" style="color:#ffc94d;font-weight:700;margin:0 0 6px">${price}</p><p class="small mute" style="margin:0">${text}</p></div>`).join('')}</div>
-   ${cur === 'free' ? '<button class="btn pri" id="goPlus" style="width:100%">Get Plus free</button>' : ''}
-   <p class="mute small" style="margin-top:12px">Paid plans are set by the admin for now.</p></div>`, 'sheet');
+   <div class="tiers">${TIER_LIST.map(([k, n]) => `<div class="glass tier${k === cur ? ' cur' : ''}"><h3>${n}${k === cur ? ' <span class="plus-tag">YOURS</span>' : ''}</h3><p class="small" style="color:#ffc94d;font-weight:700;margin:0 0 6px">${k === 'free' ? '$0' : money(pr[k]) + ' CAD / month'}</p><p class="small mute" style="margin:0 0 10px">${PLAN_TEXT[k]}</p>${k !== 'free' && k !== cur && !isAdmin() && bi ? `<button class="btn pri sm" data-buy="${k}">Choose ${n}</button>` : ''}</div>`).join('')}</div>
+   ${isAdmin() ? '<p class="mute small" style="margin-top:12px">You own this GlassReel, so you have everything.</p>' : !bi ? '<p class="mute small" style="margin-top:12px">Plans can’t be bought right now. Check your connection.</p>' : ''}</div>`, 'sheet');
   ov.firstElementChild.style.width = 'min(640px,100%)';
   ov.querySelector('[data-x]').onclick = () => closeOv(ov);
-  const g = ov.querySelector('#goPlus'); if (g) g.onclick = async () => { if (await setPlus(true)) closeOv(ov); };
+  ov.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { closeOv(ov); openCheckout(b.dataset.buy, pr[b.dataset.buy]); });
+}
+const TEST_CARDS = [['4242 4242 4242 4242', 'Visa: always works'], ['5555 5555 5555 4444', 'Mastercard: always works'], ['4000 0000 0000 0002', 'Always declined'], ['4000 0000 0000 9995', 'Declined: not enough money']];
+function openCheckout(tier, cents) {
+  const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:28px 24px 24px">
+   <p class="testpill">TEST MODE: no real money is charged</p>
+   <h2 style="font-size:26px;margin:8px 0 2px">${esc(TIER_N[tier])}</h2>
+   <p class="mute" style="margin:0 0 16px">${money(cents)} CAD for 30 days</p>
+   <form class="formcol" id="payF" autocomplete="off">
+    <label class="f">Name on card<input class="input" id="cName" maxlength="60" autocomplete="off"></label>
+    <label class="f">Card number<input class="input" id="cNum" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="off"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">Expiry<input class="input" id="cExp" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="off"></label><label class="f">Security code<input class="input" id="cCvc" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="off"></label></div>
+    <div class="err" id="payErr"></div>
+    <button class="btn pri" type="submit" id="payGo">Pay ${money(cents)}</button>
+   </form>
+   <details style="margin-top:14px"><summary class="mute small" style="cursor:pointer">Test cards you can use</summary><div class="formcol" style="margin-top:8px">${TEST_CARDS.map(([n, d]) => `<button type="button" class="btn gl sm tcbtn" data-tc="${n}"><b>${n}</b><span class="mute small">${d}</span></button>`).join('')}<p class="mute small" style="margin:0">Use any future expiry date and any 3 digit code.</p></div></details>
+   <p class="mute small" style="margin:14px 0 0">Real cards don’t work in test mode and are never sent anywhere.</p></div>`, 'sheet');
+  ov.firstElementChild.style.width = 'min(480px,100%)';
+  const q = sel => ov.querySelector(sel);
+  q('[data-x]').onclick = () => closeOv(ov);
+  q('#cNum').oninput = e => { const d = e.target.value.replace(/\D/g, '').slice(0, 19); e.target.value = d.replace(/(.{4})/g, '$1 ').trim(); };
+  q('#cExp').oninput = e => { const d = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; };
+  q('#cCvc').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); };
+  ov.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => { q('#payErr').textContent = ''; q('#cNum').value = b.dataset.tc; if (!q('#cExp').value) { const d = new Date(); q('#cExp').value = String(d.getMonth() + 1).padStart(2, '0') + '/' + String((d.getFullYear() + 3) % 100).padStart(2, '0'); } if (!q('#cCvc').value) q('#cCvc').value = '123'; });
+  q('#payF').onsubmit = async e => {
+    e.preventDefault(); const err = q('#payErr'); err.textContent = '';
+    const digits = q('#cNum').value.replace(/\D/g, '');
+    // Test mode: real card numbers never leave this device.
+    if (!TEST_CARDS.some(([n]) => n.replace(/\D/g, '') === digits)) { err.textContent = 'This is test mode, so real cards don’t work. Use a test card like 4242 4242 4242 4242.'; return; }
+    const go = q('#payGo'); go.disabled = true; go.textContent = 'Paying…';
+    try {
+      const r = await api('/api/billing/checkout', { method: 'POST', body: { tier, number: digits, exp: q('#cExp').value, cvc: q('#cCvc').value } });
+      if (r.user) { S.user = r.user; ls.set('gr-user', S.user); }
+      closeOv(ov); toast(`You’re on ${TIER_N[tier]} until ${new Date(r.sub.until).toLocaleDateString()}. (Test payment)`); setView(S.view);
+    } catch (x) { err.textContent = x.message; go.disabled = false; go.textContent = 'Pay ' + money(cents); }
+  };
+}
+async function loadSubInfo() {
+  const el = $('#subInfo'); if (!el) return;
+  try {
+    const bi = await api('/api/billing'); const sb = bi.sub;
+    if (!sb || !sb.active) return;
+    const d = new Date(sb.until).toLocaleDateString();
+    el.innerHTML = `${sb.cancelled ? 'Ends' : 'Paid until'} ${esc(d)} · ${esc(sb.brand || 'Card')} •••• ${esc(sb.last4 || '')}${sb.cancelled ? '' : ' <button class="btn gl sm" id="subCancel">Cancel</button>'}`;
+    const c = $('#subCancel'); if (c) c.onclick = async () => {
+      if (!await ask('Cancel your plan?', `You keep ${TIER_N[sb.tier]} until ${d}, then go back to Free.`, 'Cancel plan', 'Keep it')) return;
+      try { const r = await api('/api/billing/cancel', { method: 'POST' }); if (r.user) { S.user = r.user; ls.set('gr-user', S.user); } toast('Cancelled. You keep your plan until ' + d); loadSubInfo(); } catch (x) { toast(x.message); }
+    };
+  } catch {}
+}
+async function openPayments() {
+  let pays = [], bi = null;
+  try { [pays, bi] = await Promise.all([api('/api/billing/payments').then(r => r.payments || []), api('/api/billing')]); } catch (e) { return toast(e.message); }
+  const pr = bi.prices || {};
+  const total = pays.filter(p => p.status === 'paid').reduce((a, p) => a + (p.amount || 0), 0);
+  const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 22px 22px">
+   <h2 style="font-size:24px;margin:0 52px 4px 0">Payments</h2><p class="testpill">TEST MODE: no real money</p>
+   <h3 class="sech">Monthly prices (CAD)</h3>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${['plusPremium', 'plus', 'premium', 'pro'].map(k => `<label class="f">${TIER_N[k]}<input class="input" data-pr="${k}" inputmode="decimal" value="${(Number(pr[k] || 0) / 100).toFixed(2)}"></label>`).join('')}</div>
+   <div class="rowx"><button class="btn pri sm" id="prSave">Save prices</button></div>
+   <h3 class="sech">Test payments · ${money(total)} total</h3>
+   ${pays.length ? pays.map(p => `<div class="trow"><div class="grow"><b>${esc(p.user || '?')}</b> · ${esc(TIER_N[p.tier] || p.tier)}<br><span class="mute small">${new Date(p.at).toLocaleString()} · ${esc(p.brand || '')} •••• ${esc(p.last4 || '')}</span></div><b style="color:${p.status === 'paid' ? '#5ef2a0' : '#ff6b7a'}">${p.status === 'paid' ? money(p.amount) : 'Declined'}</b></div>`).join('') : '<p class="mute">No payments yet.</p>'}</div>`, 'sheet');
+  ov.firstElementChild.style.width = 'min(560px,100%)';
+  ov.querySelector('[data-x]').onclick = () => closeOv(ov);
+  ov.querySelector('#prSave').onclick = async () => {
+    const body = {}; let bad = false;
+    ov.querySelectorAll('[data-pr]').forEach(i => { const v = parseFloat(i.value); if (!(v >= 0.5 && v <= 1000)) bad = true; else body[i.dataset.pr] = Math.round(v * 100); });
+    if (bad) return toast('Prices must be between $0.50 and $1000');
+    try { await api('/api/billing/prices', { method: 'POST', body }); toast('Prices saved'); } catch (e) { toast(e.message); }
+  };
 }
 async function setPlus(on) {
   try { const r = await api('/api/plus', { method: 'POST', body: { on } }); S.user = r.user; ls.set('gr-user', S.user); toast(on ? 'Welcome to Plus!' : 'Plus cancelled'); setView(S.view); return true; }
