@@ -1031,6 +1031,9 @@ const IS_FILE = location.protocol === 'file:';
 const HOST_BASE = 'http://127.0.0.1:8765';
 const TV = !!(window.GlassReelNative && (() => { try { return window.GlassReelNative.isTV(); } catch { return false; } })());
 if (TV) document.documentElement.classList.add('tv');
+// Online server (Render). Apps built for it connect here instead of a phone on Wi-Fi.
+const CLOUD_BASE = 'https://glassreel.onrender.com';
+const CLOUD = !!(window.GlassReelNative && (() => { try { return window.GlassReelNative.isCloud(); } catch { return false; } })());
 const FIXED = !!(window.GlassReelNative && (() => { try { return window.GlassReelNative.isFixedMode(); } catch { return false; } })());
 const nget = (f, d) => { try { return NATIVE && NATIVE[f] ? NATIVE[f]() : d; } catch { return d; } };
 function netType() {
@@ -1113,7 +1116,7 @@ async function api(path, opt = {}) {
   let body = opt.body; if (body && !(body instanceof Blob)) { h['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
   let r;
   try { r = await fetch(S.base + path, { method: opt.method || 'GET', headers: h, body }); }
-  catch { throw Object.assign(new Error('Cannot reach the movies. Check you are on the same Wi-Fi as the host.'), { net: true }); }
+  catch { throw Object.assign(new Error(CLOUD || !IS_FILE ? 'Cannot reach GlassReel. Check your internet connection.' : 'Cannot reach the movies. Check you are on the same Wi-Fi as the host.'), { net: true }); }
   let j = null; try { j = await r.json(); } catch {}
   if (r.status === 401 && S.token && !path.startsWith('/api/login')) { logout(true); }
   if (!r.ok) throw new Error((j && j.error) || 'Something went wrong (' + r.status + ')');
@@ -1163,12 +1166,13 @@ async function boot() {
   if (!S.token) { showAuth(); return; }
   try {
     const me = await api('/api/me'); S.user = me.user; ls.set('gr-user', S.user);
-    const [mv, st, an] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => ({}))]);
+    const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => ({})), api('/api/info').catch(() => ({}))]);
+    S.driveStream = !!(inf && inf.driveStream);
     S.ann = an;
     S.movies = mv; S.st = normState(st); S.offline = false;
     showWho();
   } catch (e) {
-    if (e.net) { if (S.user && isPlus() && hasDownloads()) { goOffline(); toast('You are offline. Showing your downloads.'); } else if (IS_FILE) { S.base = ''; connect(); } else showAuth(e.message); }
+    if (e.net) { if (S.user && isPlus() && hasDownloads()) { goOffline(); toast('You are offline. Showing your downloads.'); } else if (CLOUD) { show('setup'); $('#modePick').hidden = true; $('#finding').hidden = false; $('#findMsg').textContent = 'Can\u2019t reach GlassReel online. Check your internet, then tap Try again.'; $('#findBack').hidden = true; } else if (IS_FILE) { S.base = ''; connect(); } else showAuth(e.message); }
     else if (S.token) showAuth(e.message);
   }
 }
@@ -1183,6 +1187,7 @@ function showSetup() {
 }
 let findT = null;
 async function connect() {
+  if (CLOUD) { S.mode = 'cloud'; S.base = CLOUD_BASE; return boot(); }
   if (S.mode === 'host') {
     let ok = false; try { ok = NATIVE.startHost(); } catch {}
     if (!ok) { toast('Could not start sharing. Check Wi-Fi and try again.'); return showSetup(); }
@@ -1501,14 +1506,14 @@ function placePill() {
 window.addEventListener('resize', placePill);
 function openShortsBatch() {
   if (!isAdmin() || S.offline) return;
-  const NM = !!(NATIVE && NATIVE.pickVideos && NATIVE.importVideo);
+  const NM = !CLOUD && !!(NATIVE && NATIVE.pickVideos && NATIVE.importVideo);
   let items = [], busy = false;
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button>
    <div class="formcol" style="gap:14px;padding:26px 24px 24px">
     <h2 style="margin:0;font-size:clamp(24px,5vw,32px);padding-right:52px">Add Shorts</h2>
     <p class="mute small" style="margin:0">Pick up to ${SH_MAX} vertical videos at once. Give each one a title, then tap Upload all. They upload one after another.</p>
     <input class="input" id="shChan" maxlength="60" placeholder="Channel or artist for these Shorts (optional)">
-    <button class="btn pri" id="shPick">${ICON.up}Choose up to ${SH_MAX} videos</button>
+    ${S.driveStream ? '<p class="mute small" style="margin:0">Uploading Shorts isn\u2019t available on the online server yet, because it has no room to store videos. Movies from Google Drive work.</p>' : `<button class="btn pri" id="shPick">${ICON.up}Choose up to ${SH_MAX} videos</button>`}
     <div class="sbatch" id="shList"></div>
     <div class="err" id="shErr"></div>
     <div id="shProg" hidden><div class="dl-prog" style="height:10px"><i id="shBar"></i></div><p class="mute small" id="shTxt"></p></div>
@@ -1530,7 +1535,7 @@ function openShortsBatch() {
   };
   const setSt = (i, t) => { items[i].status = t; const el = list.querySelector(`[data-st="${i}"]`); if (el) el.textContent = `${items[i].name} · ${fmtSize(items[i].size || 0)} · ${t}`; };
   if (NM) window.onNativePickedMany = arr => take((arr || []).map(x => ({ name: x.name, size: x.size, native: { token: x.token } })));
-  ov.querySelector('#shPick').onclick = () => { if (busy) return; if (!NM) return fileIn.click(); if (!NATIVE.pickVideosFrom) return NATIVE.pickVideos(); pickSource().then(src => { if (src) NATIVE.pickVideosFrom(src); }); };
+  if (ov.querySelector('#shPick')) ov.querySelector('#shPick').onclick = () => { if (busy) return; if (!NM) return fileIn.click(); if (!NATIVE.pickVideosFrom) return NATIVE.pickVideos(); pickSource().then(src => { if (src) NATIVE.pickVideosFrom(src); }); };
   fileIn.onchange = () => take([...fileIn.files].map(f => ({ name: f.name, size: f.size, file: f })));
   go.onclick = async () => {
     if (busy || !items.length) return; busy = true; draw(); err.textContent = '';
@@ -1760,7 +1765,7 @@ function renderAccount() {
    ${['premium', 'pro'].includes(TIER()) || isAdmin() ? '<div class="glass"><h3>YouTube</h3><p class="mute small" style="margin:0">Open YouTube in your browser and sign in with your own account. YouTube shows its own ads.</p><div class="rowx"><a class="btn pri sm" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a></div></div>' : ''}<div class="glass"><h3>Your plan: ${esc(TIER_N[TIER()] || 'Free')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><p class="mute small" style="margin:0">Download movies to watch anywhere with no internet, and no ads.</p>
     <div class="rowx">${isAdmin() ? '<span class="mute small">You own this GlassReel. You can add movies.</span>' : TIER() === 'plus' ? '<button class="btn gl sm" id="cancelPlus">Cancel Plus</button>' : TIER() === 'free' ? '<button class="btn pri sm" data-plus>Get Plus free</button>' : '<span class="mute small">Set by the admin.</span>'}</div></div>
    ${S.offline ? '' : `<div class="glass"><h3>Password</h3><div class="rowx"><button class="btn gl sm" id="chPw">Change password</button></div></div>`}
-   ${IS_FILE ? `<div class="glass"><h3>This phone</h3><p class="mute small" style="margin:0">${S.mode === 'host' ? 'Hosting: sharing movies on your Wi-Fi. Keep GlassReel running so others can watch.' : 'Watching movies shared on your Wi-Fi.'}</p>${FIXED ? '' : '<div class="rowx"><button class="btn gl sm" id="chSrv">Change mode</button></div>'}</div>` : ''}
+   ${IS_FILE && !CLOUD ? `<div class="glass"><h3>This phone</h3><p class="mute small" style="margin:0">${S.mode === 'host' ? 'Hosting: sharing movies on your Wi-Fi. Keep GlassReel running so others can watch.' : 'Watching movies shared on your Wi-Fi.'}</p>${FIXED ? '' : '<div class="rowx"><button class="btn gl sm" id="chSrv">Change mode</button></div>'}</div>` : ''}
    <div id="setInline"></div>
    <div class="glass"><div class="rowx" style="margin:0"><button class="btn gl sm" id="lo">Log out</button></div></div></div></div>`;
   $('#swProf').onclick = () => showWho();
@@ -1838,7 +1843,7 @@ function openSettings() {
    ${tog('cont', 'Show Continue watching', 'The row on Home')}
    ${tog('hideDone', 'Hide movies I\u2019ve finished', 'They still show in My List and Watch history')}
    ${tog('hover', 'Play a preview when I point at a poster', 'On computers with a mouse')}
-   ${NATIVE && NATIVE.getBootStart && isAdmin() ? `<h3 class="sech">This phone</h3>${row('Start sharing when the phone turns on', 'GlassReel starts hosting after a restart, so movies are ready without opening the app.', `<label class="sw"><input type="checkbox" data-nb ${NATIVE.getBootStart() ? 'checked' : ''} aria-label="Start sharing when the phone turns on"><span></span></label>`)}
+   ${NATIVE && NATIVE.getBootStart && isAdmin() && !CLOUD ? `<h3 class="sech">This phone</h3>${row('Start sharing when the phone turns on', 'GlassReel starts hosting after a restart, so movies are ready without opening the app.', `<label class="sw"><input type="checkbox" data-nb ${NATIVE.getBootStart() ? 'checked' : ''} aria-label="Start sharing when the phone turns on"><span></span></label>`)}
     <p class="mute small" style="margin:0 0 10px">Tip: add the GlassReel tile to your Quick Settings to open it with one tap.</p>` : ''}
    <div id="dfBox">${isAdmin() && !S.offline ? `<h3 class="sech">Movie folder</h3>
     <p class="mute small" style="margin:0 0 10px">Only you can change this. Movies in your shared Google Drive folder are added automatically every 6 hours, and when you tap Scan now. Share the folder as “Anyone with the link” first.</p>
@@ -2401,7 +2406,7 @@ function upForm(ov, edit) {
   const F = { file: null, duration: edit ? edit.duration : 0, posterUrl: '', backdropUrl: '', posterBlob: null, frameBlob: null };
   const b = ov.querySelector('#admBody');
   b.innerHTML = `<form id="upF" class="formcol">
-   <label class="glass" id="fCard" style="border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;cursor:pointer">${ICON.up}<span><b id="fName">${edit ? (edit.ready ? 'Replace video file (optional)' : 'Add the video file. It is missing') : 'Choose a movie file'}</b><br><span class="mute small" id="fInfo">MP4, MKV, MOV, AVI, WebM and more</span></span><input type="file" id="fIn" accept="video/*,.mkv,.mov,.avi,.m4v,.ts,.webm,.mp4" hidden></label>
+   <label class="glass" id="fCard" ${S.driveStream ? 'hidden' : ''} style="border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;cursor:pointer">${ICON.up}<span><b id="fName">${edit ? (edit.ready ? 'Replace video file (optional)' : 'Add the video file. It is missing') : 'Choose a movie file'}</b><br><span class="mute small" id="fInfo">MP4, MKV, MOV, AVI, WebM and more</span></span><input type="file" id="fIn" accept="video/*,.mkv,.mov,.avi,.m4v,.ts,.webm,.mp4" hidden></label>
    <div style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start">
     <div><div id="poPrev" style="aspect-ratio:2/3;border-radius:14px;background:rgba(255,255,255,.07) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></div>
      <label class="btn gl sm" style="width:100%;margin-top:8px">Own image<input type="file" id="poIn" accept="image/jpeg,image/png,image/webp" hidden></label>${edit && (edit.poster || edit.backdrop) ? '<button type="button" class="btn gl sm" id="poRm" style="width:100%;margin-top:8px">Remove picture</button>' : ''}</div>
@@ -2426,7 +2431,8 @@ function upForm(ov, edit) {
    <label class="glass" style="border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 13h4M13 13h4M7 16h10"/></svg><span><b id="subName">${edit && edit.subs ? 'Subtitles added. Tap to replace' : 'Add subtitles (optional)'}</b><br><span class="mute small">.srt or .vtt file</span></span><input type="file" id="subIn" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden></label>
    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="mFeat" style="width:22px;height:22px;accent-color:var(--acc)"> Show in the big banner on Home</label>
    <div id="sndNote"></div>
-   <label class="f">Or paste a Google Drive link<input class="input" id="mDrive" placeholder="https://drive.google.com/file/d/…" maxlength="400" inputmode="url"><span class="mute small">The file must be shared as “Anyone with the link”. The host downloads it for you.</span></label>
+   ${S.driveStream && !edit ? '<p class="glass" style="border-radius:16px;padding:12px 14px;margin:0" id="onlineNote">Movies play straight from your Google Drive. Paste the link to the video below. In Drive, share it as <b>Anyone with the link can view</b>.</p>' : ''}
+   <label class="f">${S.driveStream ? 'Google Drive link to the video' : 'Or paste a Google Drive link'}<input class="input" id="mDrive" placeholder="https://drive.google.com/file/d/…" maxlength="400" inputmode="url"><span class="mute small">${S.driveStream ? 'Nothing is uploaded. The movie plays from Drive.' : 'The file must be shared as “Anyone with the link”. The host downloads it for you.'}</span></label>
    <div id="upProg" hidden><div class="dl-prog" style="height:10px"><i id="upBar"></i></div><p class="mute small" id="upTxt"></p></div>
    <div class="err" id="upErr"></div>
    <button class="btn pri" type="submit" id="upGo">${edit ? 'Save changes' : 'Upload movie'}</button>${edit ? `<button class="btn gl" type="button" id="edDel">${ICON.trash}Delete this movie</button>` : ''}</form>`;
@@ -2435,7 +2441,7 @@ function upForm(ov, edit) {
     q('#mDir').value = edit.director || ''; q('#mCast').value = edit.cast || ''; q('#mIS').value = edit.introS != null ? fmtHMS(edit.introS) : ''; q('#mIE').value = edit.introE != null ? fmtHMS(edit.introE) : ''; q('#mCS').value = edit.creditsS != null ? fmtHMS(edit.creditsS) : ''; q('#mSoon').checked = !!edit.soon; }
   if (edit) { q('#mTitle').value = edit.title; q('#mYear').value = edit.year || ''; q('#mGenre').value = edit.genre || ''; q('#mRating').value = edit.rating || ''; q('#mDesc').value = edit.desc || ''; q('#mFeat').checked = !!edit.featured; q('#mCol').value = edit.collection || ''; if (edit.poster) q('#poPrev').style.backgroundImage = `url('${poster(edit)}')`; }
   const setPrev = u => q('#poPrev').style.backgroundImage = u ? `url('${u.replace(/'/g, '%27')}')` : '';
-  const NPICK = !!(NATIVE && NATIVE.pickVideo && NATIVE.importVideo);
+  const NPICK = !CLOUD && !!(NATIVE && NATIVE.pickVideo && NATIVE.importVideo);
   if (NPICK) q('#fCard').addEventListener('click', e => { e.preventDefault(); if (A.busy) return; window.onNativePicked = info => {
     if (!info || info.error) { q('#fInfo').textContent = info && info.error ? 'Could not read that file: ' + info.error : 'MP4, MKV, MOV, AVI, WebM and more'; return; }
     F.native = info; F.file = null; q('#fName').textContent = info.name; q('#fInfo').textContent = (info.size > 0 ? fmtSize(info.size) : '') + (info.duration ? ' · ' + fmtDur(info.duration) : '');
@@ -2483,7 +2489,7 @@ function upForm(ov, edit) {
   q('#upF').onsubmit = async e => {
     e.preventDefault(); if (A.busy) return;
     const driveUrl = q('#mDrive') ? q('#mDrive').value.trim() : '';
-    if (!edit && !F.file && !F.native && !driveUrl && !q('#mSoon').checked) { q('#upErr').textContent = 'Choose a movie file or paste a Google Drive link.'; return; }
+    if (!edit && !F.file && !F.native && !driveUrl && !q('#mSoon').checked) { q('#upErr').textContent = S.driveStream ? 'Paste the Google Drive link to the video.' : 'Choose a movie file or paste a Google Drive link.'; return; }
     A.busy = true; q('#upGo').disabled = true; q('#upErr').textContent = ''; q('#upProg').hidden = false;
     const meta = { title: q('#mTitle').value.trim(), year: q('#mYear').value, genre: q('#mGenre').value.trim(), rating: q('#mRating').value.trim(), desc: q('#mDesc').value.trim(), featured: q('#mFeat').checked, collection: q('#mCol').value.trim(), duration: F.duration };
     if (F.audio) meta.audio = F.audio;
@@ -2496,7 +2502,7 @@ function upForm(ov, edit) {
       mv = edit ? await api('/api/movies/' + edit.id, { method: 'PATCH', body: meta }) : await api('/api/movies', { method: 'POST', body: meta });
       if (F.native) await nativeImport(F.native.token, mv.id, p => say(4 + p * 86, `Adding video… ${Math.round(p * 100)}%`));
       else if (F.file) { await putFile(`/api/movies/${mv.id}/video?name=${encodeURIComponent(F.file.name)}`, F.file, F.file.type || 'video/mp4', p => say(4 + p * 86, `Uploading video… ${Math.round(p * 100)}%`)); }
-      if (!edit && driveUrl && !F.file && !F.native) { say(4, 'Pulling the movie from Google Drive… this can take a while'); await api(`/api/movies/${mv.id}/video-from-url`, { method: 'POST', body: { url: driveUrl } }); }
+      if (!edit && driveUrl && !F.file && !F.native) { say(4, S.driveStream ? 'Linking the movie from Google Drive…' : 'Pulling the movie from Google Drive… this can take a while'); await api(`/api/movies/${mv.id}/video-from-url`, { method: 'POST', body: { url: driveUrl } }); }
       say(92, 'Adding poster…');
       let official = false;
       if (F.removePoster && !F.posterUrl && !F.posterBlob) { await api(`/api/movies/${mv.id}/poster`, { method: 'DELETE' }).catch(() => {}); await api(`/api/movies/${mv.id}/backdrop`, { method: 'DELETE' }).catch(() => {}); }
