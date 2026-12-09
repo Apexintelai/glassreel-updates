@@ -1182,7 +1182,7 @@ async function api(path, opt = {}) {
   catch { throw Object.assign(new Error(CLOUD || !IS_FILE ? 'Cannot reach GlassReel. Check your internet connection.' : 'Cannot reach the movies. Check you are on the same Wi-Fi as the host.'), { net: true }); }
   let j = null; try { j = await r.json(); } catch {}
   if (r.status === 401 && S.token && !path.startsWith('/api/login')) { logout(true); }
-  if (!r.ok) throw new Error((j && j.error) || 'Something went wrong (' + r.status + ')');
+  if (!r.ok) throw Object.assign(new Error((j && j.error) || 'Something went wrong (' + r.status + ')'), { status: r.status });
   return j;
 }
 const mediaUrl = p => p ? S.base + p : '';
@@ -1224,15 +1224,42 @@ function ask(title, msg, ok = 'OK', cancel = 'Cancel', input = null) {
 // ---------- screens ----------
 function show(id) { for (const s of ['setup', 'auth', 'who', 'app']) $('#' + s).hidden = s !== id; window.scrollTo(0, 0); }
 
+function saveCache() { try { ls.set('gr-cache', { base: S.base, user: S.user && { id: S.user.id }, movies: S.movies, st: S.st, ann: S.ann, driveStream: S.driveStream, at: Date.now() }); } catch {} }
+async function freshLoad(tries) {
+  try {
+    const me = await api('/api/me'); S.user = Object.assign({}, S.user, me.user); ls.set('gr-user', S.user);
+    const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => S.ann), api('/api/info').catch(() => ({}))]);
+    if (!Array.isArray(mv) || !me || !me.user) throw Object.assign(new Error('waking'), { net: true });
+    S.driveStream = !!(inf && inf.driveStream); S.ann = an; S.movies = mv;
+    // keep any progress/list changes made while we were waiting
+    const fresh = normState(st); for (const k of ['list', 'prog', 'hist', 'bm', 'done']) fresh[k] = Object.assign({}, fresh[k], S.st && S.st[k]);
+    S.st = fresh; S.fromCache = false; saveCache();
+    if (!$('#app').hidden) { if (!topOv() && $('#player').hidden && S.view !== 'search') render(); try { paintMe(); } catch {} }
+    else if (!$('#who').hidden) showWho();
+  } catch (e) {
+    if (e.net || (e.status && e.status >= 500)) { if (tries < 30) setTimeout(() => freshLoad(tries + 1), tries < 3 ? 3000 : 6000); else toast('Can\u2019t reach GlassReel right now. Showing your saved list.'); }
+    else { S.fromCache = false; ls.set('gr-cache', null); showAuth(e.message); }
+  }
+}
 async function boot() {
   if (IS_FILE && !S.base) { return connect(); }
   if (!S.token) { showAuth(); return; }
+  // Instant open: show the last saved library straight away while the server answers (or wakes up).
+  const cache = ls.get('gr-cache', null);
+  const cacheOk = cache && cache.base === S.base && cache.user && S.user && cache.user.id === S.user.id && Array.isArray(cache.movies);
+  if (cacheOk && !S.fromCache) {
+    S.fromCache = true; S.movies = cache.movies; S.st = normState(cache.st); S.ann = cache.ann || {}; S.driveStream = !!cache.driveStream; S.offline = false;
+    showWho();
+    freshLoad(0);
+    return;
+  }
   try {
     const me = await api('/api/me'); S.user = me.user; ls.set('gr-user', S.user);
     const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => ({})), api('/api/info').catch(() => ({}))]);
     S.driveStream = !!(inf && inf.driveStream);
     S.ann = an;
     S.movies = mv; S.st = normState(st); S.offline = false;
+    saveCache();
     showWho();
   } catch (e) {
     if (e.net) { if (S.user && isPlus() && hasDownloads()) { goOffline(); toast('You are offline. Showing your downloads.'); } else if (CLOUD) { show('setup'); $('#modePick').hidden = true; $('#finding').hidden = false; $('#findMsg').textContent = 'Can\u2019t reach GlassReel online. Check your internet, then tap Try again.'; $('#findBack').hidden = true; } else if (IS_FILE) { S.base = ''; connect(); } else showAuth(e.message); }
@@ -1311,7 +1338,7 @@ $('#authForm').onsubmit = async e => {
 };
 function logout(expired) {
   if (S.token && !expired) api('/api/logout', { method: 'POST' }).catch(() => {});
-  S.token = ''; S.user = null; S.pid = ''; ls.del('gr-token'); ls.del('gr-user'); ls.del('gr-pid');
+  S.token = ''; S.user = null; S.pid = ''; ls.del('gr-token'); ls.del('gr-user'); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false;
   closeAllOv(); showAuth(expired ? 'Please log in again.' : '');
 }
 function closeAllOv() { $('#ovs').innerHTML = ''; }
@@ -1389,7 +1416,7 @@ async function refreshData(force) {
   if (!S.token || S.offline) return;
   try { const [mv, an] = await Promise.all([api('/api/movies'), api('/api/announce').catch(() => S.ann)]);
     const changed = JSON.stringify(mv) !== JSON.stringify(S.movies) || JSON.stringify(an) !== JSON.stringify(S.ann);
-    S.movies = mv; S.ann = an; loadChannels(); api('/api/me').then(j => { if (j && j.user) { S.user = Object.assign({}, S.user, j.user); paintMe(); } }).catch(() => {}); if ((changed || force) && !$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search') render(); } catch {}
+    S.movies = mv; S.ann = an; saveCache(); loadChannels(); api('/api/me').then(j => { if (j && j.user) { S.user = Object.assign({}, S.user, j.user); paintMe(); } }).catch(() => {}); if ((changed || force) && !$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search') render(); } catch {}
 }
 setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 45000);
 function enterApp() { applyTheme(); markSeen(); refreshData(true); show('app'); setView(S.offline ? 'downloads' : 'home'); }
