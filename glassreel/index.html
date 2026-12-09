@@ -954,6 +954,26 @@ html[data-ui="bubble"] .shic{box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .bubsw button[aria-pressed=true] i{outline:3px solid #fff;outline-offset:3px;transform:scale(1.08)}
 .bubsw button[aria-pressed=true]{color:var(--ink)}
 @media(max-width:560px){html body .hsl{justify-content:flex-end}}
+
+/* Aurora: dark glass over slowly moving northern lights */
+html[data-ui="aurora"]{--bg:#050814;--ink:#f2fbff;--mute:#a9c4d6;--line:rgba(160,255,230,.14);--glass:rgba(12,22,40,.42);--edge:rgba(120,255,220,.28)}
+html[data-ui="aurora"] body{background:radial-gradient(140% 90% at 50% -10%,#0a1f33 0%,#050814 60%)}
+html[data-ui="aurora"] #amb{opacity:1}
+html[data-ui="aurora"] #amb i{filter:blur(80px);opacity:.42;animation-duration:30s}
+html[data-ui="aurora"] #amb::before,html[data-ui="aurora"] #amb::after{content:"";position:absolute;left:-30%;right:-30%;height:46vh;top:-6vh;filter:blur(40px);opacity:.55;mix-blend-mode:screen;background:linear-gradient(100deg,transparent 8%,#2dd4bf 26%,#22c55e 38%,transparent 50%,#8b5cf6 66%,#38bdf8 78%,transparent 92%);transform:skewY(-8deg);animation:auroraA 26s ease-in-out infinite alternate}
+html[data-ui="aurora"] #amb::after{top:14vh;height:34vh;opacity:.35;background:linear-gradient(80deg,transparent 10%,#a78bfa 30%,transparent 45%,#34d399 62%,#67e8f9 74%,transparent 90%);animation:auroraB 34s ease-in-out infinite alternate}
+@keyframes auroraA{0%{transform:translateX(-12%) skewY(-8deg) scaleY(1)}50%{transform:translateX(6%) skewY(-4deg) scaleY(1.25)}100%{transform:translateX(14%) skewY(-10deg) scaleY(.9)}}
+@keyframes auroraB{0%{transform:translateX(10%) skewY(6deg)}100%{transform:translateX(-14%) skewY(2deg) scaleY(1.3)}}
+html[data-ui="aurora"][data-motion="reduced"] #amb::before,html[data-ui="aurora"][data-motion="reduced"] #amb::after,html[data-ui="aurora"][data-motion="reduced"] #amb i{animation:none}
+html[data-ui="aurora"] .glass{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(12,22,40,.38))!important;border-color:var(--edge)!important;box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18),0 0 24px rgba(94,242,197,.08)!important}
+html[data-ui="aurora"] .btn.pri{background:linear-gradient(120deg,var(--acc),var(--acc2,#8b5cf6))!important;color:var(--on-acc,#04120e)!important;box-shadow:0 6px 22px color-mix(in srgb,var(--acc) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.5)!important}
+html[data-ui="aurora"] .btn.gl{background:rgba(255,255,255,.08)!important;border:1px solid var(--edge)!important}
+html[data-ui="aurora"] .tabbar .pill{background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 85%,#fff),color-mix(in srgb,var(--acc2,#8b5cf6) 70%,transparent))!important;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 1px rgba(255,255,255,.6)!important}
+html[data-ui="aurora"] .chip[aria-pressed=true],html[data-ui="aurora"] .seg [aria-pressed=true]{background:linear-gradient(120deg,var(--acc),var(--acc2,#8b5cf6))!important;color:var(--on-acc,#04120e)!important}
+html[data-ui="aurora"] h1,html[data-ui="aurora"] .rowh h2{text-shadow:0 0 24px rgba(94,242,197,.18)}
+html[data-ui="aurora"] .mc .po{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(120,255,220,.14)}
+html[data-ui="aurora"] .sech{color:var(--acc)}
+html.tv[data-ui="aurora"] #amb{display:none}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -1067,6 +1087,7 @@ const UI_MODES = [
   ['retro', 'Retro', 'Chunky 80s colours and hard shadows', 'background:linear-gradient(180deg,#1b0f24,#3a1530)', 'background:#2b1636;border:2px solid #ffb35c;box-shadow:2px 2px 0 #ff3d7f', 'border:2px solid #ffb35c;box-shadow:2px 2px 0 #ff3d7f;background:#3a1f47'],
   ['minimal', 'Minimal', 'Thin lines and plain colours', 'background:#0c0c0e', 'border-bottom:1px solid #444', 'border-radius:2px;background:#26262b'],
   ['bubble', 'Bubble', 'Round liquid glass in your colour', 'background:radial-gradient(circle at 30% 20%,#3d8bff88,#07070b 70%)', 'background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:20px', 'border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(61,139,255,.6))'],
+  ['aurora', 'Aurora', 'Glass over moving northern lights', 'background:linear-gradient(160deg,#0b3b3a,#1a1450 55%,#050814)', 'background:rgba(255,255,255,.12);border:1px solid rgba(94,242,197,.55);border-radius:14px', 'border-radius:10px;background:linear-gradient(160deg,rgba(94,242,197,.75),rgba(139,92,246,.7))'],
   ['theater', 'Theater', 'Dark red and gold, like a cinema', 'background:radial-gradient(120% 80% at 50% 0,#3a0d10,#0a0606)', 'border:1px solid #d4af37;border-radius:3px;background:#140c0b', 'border-radius:3px;box-shadow:0 0 0 1px #d4af37;background:#3a2412']
 ];
 const uiOf = m => m === 'classic' ? 'solid' : m === 'liquid' || !UI_MODES.some(x => x[0] === m) ? (SET.extreme ? 'extreme' : 'glass') : m;
@@ -1078,6 +1099,8 @@ function applyTheme() {
   const p = prof() || {}; const t = THEMES[SET.theme || p.theme] || THEMES.crimson; const g = GLASS[p.glass] || GLASS.normal; const r = document.documentElement.style;
   r.setProperty('--acc', SET.accent || t.acc); r.setProperty('--acc2', t.acc2); r.setProperty('--on-acc', SET.accent ? (parseInt(SET.accent.slice(1, 3), 16) * .3 + parseInt(SET.accent.slice(3, 5), 16) * .59 + parseInt(SET.accent.slice(5, 7), 16) * .11 > 170 ? '#0b0b10' : '#fff') : (t.on || '#fff'));
   t.b.forEach((c, i) => r.setProperty('--b' + (i + 1), c));
+  if (SET.mode === 'aurora' && !SET.accent && !SET.theme) { r.setProperty('--acc', '#5ef2c5'); r.setProperty('--acc2', '#8b5cf6'); r.setProperty('--on-acc', '#04120e'); }
+  if (SET.mode === 'aurora') ['#14b8a6', '#7c3aed', '#0e7490', '#22c55e'].forEach((c, i) => r.setProperty('--b' + (i + 1), c));
   if (SET.mode === 'bubble') { const bc = (BUBBLE[SET.bubble] || BUBBLE.blue)[1]; r.setProperty('--bub', bc); if (!SET.accent) { r.setProperty('--acc', bc); r.setProperty('--on-acc', ['green', 'cyan', 'orange'].includes(SET.bubble) ? '#0b0b12' : '#fff'); } r.setProperty('--acc2', bc); [bc, bc, '#07070b', bc].forEach((c, i) => r.setProperty('--b' + (i + 1), c)); } else r.removeProperty('--bub');
   r.setProperty('--blur', g.blur); if (g.g) r.setProperty('--glass', g.g); else r.removeProperty('--glass');
   try { document.querySelector('meta[name=theme-color]').content = '#07070b'; } catch {}
