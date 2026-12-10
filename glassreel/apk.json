@@ -1,0 +1,5 @@
+{
+  "app.glassreel.admin": { "v": 30, "file": "GlassReel-Admin.apk", "note": "New red play-button icon and one-tap app updates." },
+  "app.glassreel": { "v": 30, "file": "GlassReel.apk", "note": "New red play-button icon and one-tap app updates." },
+  "app.glassreel.tv": { "v": 30, "file": "GlassReel-TV.apk", "note": "New red play-button icon and one-tap app updates." }
+}
