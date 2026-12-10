@@ -1243,15 +1243,21 @@ async function freshLoad(tries) {
     const me = await api('/api/me'); S.user = Object.assign({}, S.user, me.user); ls.set('gr-user', S.user);
     const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => S.ann), api('/api/info').catch(() => ({}))]);
     if (!Array.isArray(mv) || !me || !me.user) throw Object.assign(new Error('waking'), { net: true });
-    S.driveStream = !!(inf && inf.driveStream); S.ann = an; S.movies = mv;
-    // keep any progress/list changes made while we were waiting
-    const fresh = normState(st); for (const k of ['list', 'prog', 'hist', 'bm', 'done']) fresh[k] = Object.assign({}, fresh[k], S.st && S.st[k]);
-    S.st = fresh; S.fromCache = false; saveCache();
+    S.driveStream = !!(inf && inf.driveStream); S.gNeed = !!(inf && inf.googleNeeded); S.ann = an; S.movies = mv;
+    // Server is the truth. Only keep changes made on this screen while it was showing the saved copy (newest wins for progress).
+    const fresh = normState(st);
+    if (S.cacheDirty && S.st) {
+      for (const k of ['list', 'hist', 'bm', 'done', 'remind']) fresh[k] = Object.assign({}, fresh[k], S.st[k]);
+      const sp = fresh.prog, lp = S.st.prog || {};
+      for (const pid in lp) { sp[pid] = sp[pid] || {}; for (const id in lp[pid]) { const a = lp[pid][id], b = sp[pid][id]; if (!b || (a && (a.at || 0) > (b.at || 0))) sp[pid][id] = a; } }
+    }
+    const wasDirty = !!S.cacheDirty; S.cacheDirty = false;
+    S.st = fresh; S.fromCache = false; saveCache(); if (wasDirty) saveState();
     try { if (!$('#app').hidden) checkReminders(); } catch {}
     if (!$('#app').hidden) { if (!topOv() && $('#player').hidden && S.view !== 'search') render(); try { paintMe(); } catch {} }
     else if (!$('#who').hidden) showWho();
   } catch (e) {
-    if (e.net || (e.status && e.status >= 500)) { if (tries < 30) setTimeout(() => freshLoad(tries + 1), tries < 3 ? 3000 : 6000); else toast('Can\u2019t reach GlassReel right now. Showing your saved list.'); }
+    if (e.net || (e.status && e.status >= 500)) { if (tries < 30) setTimeout(() => freshLoad(tries + 1), tries < 3 ? 3000 : 6000); else { if (tries === 30) toast('Can\u2019t reach GlassReel right now. Showing your saved list.'); setTimeout(() => freshLoad(31), 30000); } }
     else { S.fromCache = false; ls.set('gr-cache', null); showAuth(e.message); }
   }
 }
@@ -1270,7 +1276,7 @@ async function boot() {
   try {
     const me = await api('/api/me'); S.user = me.user; ls.set('gr-user', S.user);
     const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => ({})), api('/api/info').catch(() => ({}))]);
-    S.driveStream = !!(inf && inf.driveStream);
+    S.driveStream = !!(inf && inf.driveStream); S.gNeed = !!(inf && inf.googleNeeded);
     S.ann = an;
     S.movies = mv; S.st = normState(st); S.offline = false;
     saveCache();
@@ -1360,7 +1366,7 @@ function closeAllOv() { $('#ovs').innerHTML = ''; }
 // ---------- profiles ----------
 let saveT = null;
 function saveState() {
-  clearTimeout(saveT);
+  clearTimeout(saveT); if (S.fromCache) { S.cacheDirty = true; return; }
   saveT = setTimeout(() => { if (!S.offline) api('/api/state', { method: 'PUT', body: S.st }).catch(() => {}); }, 700);
 }
 function profDialog(p) {
@@ -1428,8 +1434,8 @@ ICON.infoS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2
 const VIEWS = [['home', 'Home', ICON.home], ['shorts', 'Shorts', ICON.shortsTab], ['browse', 'Browse', ICON.browse], ['search', 'Search', ICON.search], ['list', 'My List', ICON.list], ['downloads', 'Downloads', ICON.dl], ['account', 'Account', ICON.user]];
 async function refreshData(force) {
   if (!S.token || S.offline) return;
-  try { const [mv, an] = await Promise.all([api('/api/movies'), api('/api/announce').catch(() => S.ann)]);
-    const changed = JSON.stringify(mv) !== JSON.stringify(S.movies) || JSON.stringify(an) !== JSON.stringify(S.ann);
+  try { const [mv, an, inf] = await Promise.all([api('/api/movies'), api('/api/announce').catch(() => S.ann), api('/api/info').catch(() => null)]); let gChanged = false; if (inf) { const g = !!inf.googleNeeded; if (g !== !!S.gNeed) { S.gNeed = g; gChanged = true; } }
+    const changed = gChanged || JSON.stringify(mv) !== JSON.stringify(S.movies) || JSON.stringify(an) !== JSON.stringify(S.ann);
     S.movies = mv; S.ann = an; saveCache(); checkReminders(); loadChannels(); api('/api/me').then(j => { if (j && j.user) { S.user = Object.assign({}, S.user, j.user); paintMe(); } }).catch(() => {}); if ((changed || force) && !$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search') render(); } catch {}
 }
 setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 45000);
@@ -1729,6 +1735,8 @@ document.addEventListener('pointerover', e => {
 });
 document.addEventListener('pointerout', e => { if (!HP.card) return; const to = e.relatedTarget; if (to && HP.card.contains(to)) return; if (e.target.closest && e.target.closest('.mc[data-m]') === HP.card) stopHoverPreview(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopHoverPreview(); });
+document.addEventListener('click', () => stopHoverPreview(), true);
+window.addEventListener('scroll', e => { if (HP.card && !(e.target && e.target.id === 'hcs')) stopHoverPreview(); }, { passive: true, capture: true });
 // Stop every web-page video so nothing keeps streaming while the native player runs
 function stopAllVideo() { stopHoverPreview(); clearTimeout(HC.t); document.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} }); }
 function heroTrailer(on) {
@@ -1792,7 +1800,7 @@ function renderHome(main, readyAll) {
   } else {
     body = `${R('From your subscriptions', subsRowList(ready), 'r-subs')}${style === 'appletv' ? wideTop(top) : topRow(top)}${R('Recently added', ready.slice(0, 20), 'r-new')}${R('Coming soon', soon, 'r-soon')}${adBanner()}${R('My List', my, 'r-my')}${last ? R('Because you watched ' + last.title, because, 'r-bec') : ''}${R('Most liked', liked, 'r-like')}${R('Top rated', ready.filter(m => m.stars >= 3.5).sort((a, b) => b.stars - a.stars).slice(0, 15), 'r-rate')}${[...new Set(ready.map(m => m.collection).filter(Boolean))].sort().map((c, i) => R(c, ready.filter(m => m.collection === c), 'r-c' + i)).join('')}${S.hcat ? '' : genres.map((g, i) => R(g, ready.filter(m => m.genre === g), 'r-g' + i)).join('')}`;
   }
-  main.innerHTML = `${carousel}${heroList.length && !S.offline ? `<div style="position:relative;height:0"><button class="hmute" id="hMute" aria-label="Trailer sound" ${SET.heroTrailer ? '' : 'hidden'}>🔇</button></div>` : ''}${chips}<div class="rows">${announceHtml()}${netNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${body}</div>`;
+  main.innerHTML = `${carousel}${heroList.length && !S.offline ? `<div style="position:relative;height:0"><button class="hmute" id="hMute" aria-label="Trailer sound" ${SET.heroTrailer ? '' : 'hidden'}>🔇</button></div>` : ''}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${body}</div>`;
   if (!heroList.length) main.querySelector('.rows').insertAdjacentHTML('afterbegin', `<div class="empty glass" style="margin-top:calc(90px + var(--sat))"><h3>Nothing in ${esc(S.hcat)} yet</h3></div>`);
   main.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playSomething());
   main.querySelectorAll('[data-hcat]').forEach(b => b.onclick = () => { S.hcat = b.dataset.hcat; render(); const c = $('.hcat'); if (c) c.scrollIntoView({ block: 'start' }); });
@@ -3475,6 +3483,13 @@ function stopHold() { clearTimeout(G.holdT); if (!G.held) return; vid.playbackRa
   }, { passive: false });
 })();
 
+
+// Owner warning when the Google Drive sign-in has run out (movies won't play until it's renewed)
+function gNote() {
+  if (!S.gNeed || !isAdmin() || S.offline) return '';
+  return `<div class="announce glass" style="border-color:#ffc94d"><span style="font-size:22px">⚠️</span><span style="flex:1">Your Google Drive sign-in ran out, so movies won’t play for anyone. ${IS_FILE ? 'Open glassreel.onrender.com in a web browser and sign in again in Account, Google Drive folder.' : 'Sign in again to fix it.'}</span>${IS_FILE ? '' : '<button class="btn light sm" id="gFix">Sign in</button>'}</div>`;
+}
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('#gFix'); if (!b) return; try { const r = await api('/api/google/start', { method: 'POST' }); location.href = r.url; } catch (err) { toast(err.message); } });
 // ---------- TV shows, Play Something, More like this, Remind me, Cast to TV ----------
 const isEp = m => !!(m && m.show);
 const epLabel = m => isEp(m) ? `S${m.season || 1} E${m.episode || 1}` : '';
