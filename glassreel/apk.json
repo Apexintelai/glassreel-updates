@@ -1,5 +1,5 @@
 {
-  "app.glassreel.admin": { "v": 30, "file": "GlassReel-Admin.apk", "note": "New red play-button icon and one-tap app updates." },
-  "app.glassreel": { "v": 30, "file": "GlassReel.apk", "note": "New red play-button icon and one-tap app updates." },
-  "app.glassreel.tv": { "v": 30, "file": "GlassReel-TV.apk", "note": "New red play-button icon and one-tap app updates." }
+  "app.glassreel.admin": { "v": 31, "file": "GlassReel-Admin.apk", "note": "New player: pause screen, episodes list and Next Episode." },
+  "app.glassreel": { "v": 31, "file": "GlassReel.apk", "note": "New player: pause screen, episodes list and Next Episode." },
+  "app.glassreel.tv": { "v": 31, "file": "GlassReel-TV.apk", "note": "New player: pause screen, episodes list and Next Episode." }
 }

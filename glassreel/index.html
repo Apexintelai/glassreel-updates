@@ -1201,6 +1201,70 @@ html[data-ui="cinema"]:not(.tv) body.scrolled #app::before{opacity:1}
 @media(min-width:761px){html[data-ui="cinema"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}html[data-ui="cinema"] .cgt{aspect-ratio:1.6/1}}
 html[data-ui="cinema"] .ov .sheet,html[data-ui="cinema"] .ov .dlg{background:linear-gradient(160deg,rgba(28,30,46,.94),rgba(10,11,20,.97))!important;-webkit-backdrop-filter:blur(30px)!important;backdrop-filter:blur(30px)!important}
 #fCard>svg{width:30px;height:30px;flex:none}
+
+/* Netflix hover card */
+.hcard{position:fixed;z-index:60;border-radius:14px;overflow:hidden;background:#141420;box-shadow:0 18px 50px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);opacity:0;transform:scale(.72);transform-origin:center 40%;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.1)}
+.hcard.on{opacity:1;transform:none}
+.hcv{position:relative;aspect-ratio:16/9;background-size:cover!important;background-position:center 25%!important;background-repeat:no-repeat!important;cursor:pointer}
+.hcv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.hcard.playing .hcv video{opacity:1}
+.hct{position:absolute;left:12px;bottom:12px;right:12px;font-size:19px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.8);transition:opacity .4s}
+.hcard.playing .hct{opacity:0}
+.hcbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.hcbar i{display:block;height:100%;background:var(--acc)}
+.hcb{padding:12px 14px 14px}
+.hcacts{display:flex;gap:8px;align-items:center}
+.hcbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(40,40,52,.8);border:2px solid rgba(255,255,255,.5);cursor:pointer;flex:none}
+.hcbtn:hover{border-color:#fff}.hcbtn svg{width:20px;height:20px}
+.hcbtn.pri{background:#fff;color:#000;border-color:#fff}.hcbtn.pri svg{width:20px;height:20px;margin-left:2px}
+.hcmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:#d4d4de}
+.hcr{border:1px solid rgba(255,255,255,.5);padding:0 6px;border-radius:4px;font-size:12px}
+.hcg{margin-top:8px;font-size:13.5px;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hcg i{width:4px;height:4px;border-radius:50%;background:#777}
+.thp{position:fixed;z-index:70;display:flex;gap:6px;padding:6px;border-radius:999px;background:#1e1e2a;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12)}
+.thp button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:transparent;border:0;cursor:pointer}
+.thp button:hover,.thp button[aria-pressed=true]{background:rgba(255,255,255,.14)}.thp svg{width:24px;height:24px}
+
+/* New & Hot */
+.hotv .hottabs{position:sticky;top:calc(84px + var(--sat));z-index:5;padding-top:8px;padding-bottom:10px;background:linear-gradient(180deg,var(--bg,#07070b) 70%,transparent)}
+.hot{display:flex;gap:14px;padding:12px max(5vw,18px) 26px;max-width:980px}
+.hdate{flex:none;width:54px;text-align:center;padding-top:4px}.hdate b{display:block;font-size:13px;color:var(--mute);letter-spacing:.06em}.hdate span{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.hdate .hnum{font-size:52px;font-weight:900;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.85);letter-spacing:-.04em;line-height:1}
+.hbody{flex:1;min-width:0}
+.himg{position:relative;aspect-ratio:16/9;border-radius:14px;background-size:cover!important;background-position:center 25%!important;background-repeat:no-repeat!important;cursor:pointer;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.hplay{position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.7)}.hplay svg{width:20px;height:20px;margin-left:2px}
+.hrow{display:flex;align-items:center;gap:12px;margin-top:12px}.hrow h3{flex:1;font-size:clamp(20px,2.4vw,26px);font-weight:800;margin:0}
+.hbtns{display:flex;gap:6px}.hb{display:grid;place-items:center;gap:3px;min-width:68px;padding:6px 4px;border-radius:12px;background:none;border:0;color:#fff;font-size:12px;cursor:pointer}
+.hb:hover{background:rgba(255,255,255,.08)}.hb svg{width:22px;height:22px}.hb[aria-pressed=true]{color:var(--acc)}
+.hwhen{margin:6px 0 4px;font-size:14px;color:var(--mute);font-weight:600}.hdesc{margin:0;color:#d4d4de;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hgen{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}.hgen i{width:4px;height:4px;border-radius:50%;background:#777}
+@media(max-width:760px){html[data-ui="cinema"] .tabbar button span{white-space:nowrap;font-size:11.5px}}
+
+#pPause{position:absolute;inset:0;z-index:6;display:flex;align-items:center;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.6) 45%,rgba(0,0,0,.15));cursor:pointer;animation:ppIn .4s ease}
+#pPause[hidden]{display:none}
+@keyframes ppIn{from{opacity:0}to{opacity:1}}
+.ppin{padding:0 max(6vw,28px);max-width:640px;display:flex;flex-direction:column;gap:8px}
+.ppin span{color:#b8b8c8;font-size:16px}.ppin b{font-size:clamp(28px,4vw,46px);font-weight:800;line-height:1.1}.ppin i{font-style:normal;color:#d0d0dc;font-size:15px}
+.ppin p{margin:6px 0 0;color:#e6e6ee;font-size:16px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.ppin small{color:#9a9aae;margin-top:10px}
+
+/* search */
+.sbox{position:relative;margin:0 max(5vw,18px) 14px;max-width:760px}.sbox>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;opacity:.7}
+.sbox .input{padding-left:50px;min-height:54px;font-size:17px;border-radius:999px}.sx{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.qsug{padding:0 0 6px}.srch .chips{padding-left:max(5vw,18px)}
+.crh2{display:flex;align-items:center;justify-content:space-between;padding:6px max(5vw,18px) 8px}.crh2 h3,.sh3{font-size:19px;margin:0}.sh3{padding:20px max(5vw,18px) 10px}
+.srch .csee{display:inline-flex;gap:4px;background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px}
+.sgen{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:0 max(5vw,18px)}
+.sgt{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;color:#fff;cursor:pointer;border:1px solid hsl(var(--gh) 70% 65% / .4);background:linear-gradient(135deg,hsl(var(--gh) 70% 40% / .75),hsl(var(--gh) 60% 14%))}.sgt svg{width:24px;height:24px;flex:none}.sgt b{font-size:15px}
+.slist{display:flex;flex-direction:column;gap:4px;padding:0 max(5vw,18px) 30px;max-width:900px}
+.sli{display:flex;align-items:center;gap:14px;padding:6px;border-radius:12px;cursor:pointer}.sli:hover{background:rgba(255,255,255,.06)}
+.slimg{width:140px;aspect-ratio:16/9;border-radius:8px;flex:none;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}.sli b{flex:1;font-size:16px}
+.slp{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.6);flex:none}.slp svg{width:18px;height:18px;margin-left:2px}
+/* continue watching ⋯ */
+html[data-ui="cinema"] .ccw .cmore{position:absolute;right:14px;bottom:30px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:11px;letter-spacing:1px;color:#fff;background:rgba(20,22,36,.5);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:2}
+@media(max-width:760px){html[data-ui="cinema"] .ccgrid:not(.solo) .ccw:nth-child(n+2) .cmore{display:none}}
+
+.clogoh{margin:14px 0 14px!important;letter-spacing:0!important;display:block!important;-webkit-line-clamp:unset!important}
+.clogo{display:block;max-width:min(440px,70vw);max-height:clamp(90px,16vh,170px);width:auto;height:auto;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
+.hin .clogo{margin:0 auto}
+.dbody h2.dlogo img{display:block;max-width:min(360px,80%);max-height:110px;object-fit:contain;object-position:left;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5))}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -1212,7 +1276,7 @@ html[data-ui="cinema"] .ov .sheet,html[data-ui="cinema"] .ov .dlg{background:lin
  <div id="ldv" hidden><div class="glass">Loading…</div></div>
  <div id="tvbar"><div class="tr"><i id="tvFill"></i></div><div class="tt"><span id="tvCur">0:00</span><span id="tvDur">0:00</span></div></div>
  </div>
- <div class="pctl glass" id="pctl"><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
+ <div id="pPause" hidden><div class="ppin"><span>You’re watching</span><b id="ppT"></b><i id="ppM"></i><p id="ppD"></p><small>Paused</small></div></div><div class="pctl glass" id="pctl"><button id="pEps" hidden aria-label="Episodes">Episodes</button><button id="pNext" hidden aria-label="Next episode">Next ⏭</button><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
  <div id="pInfo"></div>
  <div id="nextUp" class="glass" hidden><div class="np" id="nuPo"></div><div style="flex:1"><div class="mute small">Next up in <span id="nuSec">8</span></div><b id="nuT"></b><div class="acts" style="margin-top:8px;gap:8px"><button class="btn light sm" id="nuGo">Play now</button><button class="btn gl sm" id="nuNo">Cancel</button></div></div></div>
  <div id="adv" hidden>
@@ -1235,6 +1299,7 @@ const fmtDur = s => { s = Math.round(s || 0); if (!s) return ''; const h = Math.
 const fmtSize = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : (b / 1e6).toFixed(0) + ' MB';
 const COLORS = ['#ff2e4d', '#2fd6e0', '#ffb31f', '#7ce38b', '#ff7ac8', '#8f9bff'];
 const ICON = {
+  hot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-4 0-7-2.7-7-6.6 0-3.3 2.4-5.4 3.6-8.4.6 2 1.6 3 2.8 3.6C11.6 6.4 13 4 15.2 3c-.4 3 1.2 4.6 2.4 6.4 1 1.4 1.4 3 1.4 4.8C19 18.3 16 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.7 1.4-2.7 2.1-4.1.5 1 1.3 1.6 2 1.9.3-1 .9-1.7 1.6-2.2.2 1.4 1.3 2.4 1.3 4.2C16 19.6 14 21 12 21z"/></svg>',
  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>',
  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -1306,7 +1371,7 @@ const THEMES = {
   candy: { n: 'Candy', acc: '#ff5ec4', acc2: '#5ee6ff', b: ['#6a0d52', '#0d4a6a', '#1a0616'] }
 };
 const GLASS = { clear: { n: 'Clear', blur: '4px', g: 'linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.01))' }, normal: { n: 'Normal', blur: '22px', g: '' }, frosted: { n: 'Frosted', blur: '52px', g: 'linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.14))' } };
-const SET_DEF = { hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true };
+const SET_DEF = { smartDl: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (SET.mode === 'retro') { SET.mode = 'cinema'; try { ls.set('gr-settings', SET); } catch {} }
 if (!ls.get('gr-settings', {}).mode) { if (SET.ui === 'solid') SET.mode = 'classic'; if (SET.ui === 'extreme') SET.extreme = true; }
@@ -1441,7 +1506,7 @@ async function boot() {
 }
 function normState(st) {
   st = st && typeof st === 'object' ? st : {};
-  return { profiles: Array.isArray(st.profiles) ? st.profiles.slice(0, 5) : [], list: st.list || {}, prog: st.prog || {}, hist: st.hist || {}, bm: st.bm || {}, done: st.done || {}, pref: st.pref || {}, remind: st.remind && typeof st.remind === 'object' ? st.remind : {}, parentPin: typeof st.parentPin === 'string' ? st.parentPin : '' };
+  return { profiles: Array.isArray(st.profiles) ? st.profiles.slice(0, 5) : [], list: st.list || {}, prog: st.prog || {}, hist: st.hist || {}, bm: st.bm || {}, done: st.done || {}, pref: st.pref || {}, remind: st.remind && typeof st.remind === 'object' ? st.remind : {}, thumbs: st.thumbs && typeof st.thumbs === 'object' ? st.thumbs : {}, hidden: st.hidden && typeof st.hidden === 'object' ? st.hidden : {}, parentPin: typeof st.parentPin === 'string' ? st.parentPin : '' };
 }
 
 function showSetup() {
@@ -1584,7 +1649,7 @@ ICON.fwdS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
 ICON.heartS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.8a4.2 4.2 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg>';
 ICON.zoomS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 ICON.infoS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/></svg>';
-const VIEWS = [['home', 'Home', ICON.home], ['shorts', 'Shorts', ICON.shortsTab], ['browse', 'Browse', ICON.browse], ['search', 'Search', ICON.search], ['list', 'My List', ICON.list], ['downloads', 'Downloads', ICON.dl], ['account', 'Account', ICON.user]];
+const VIEWS = [['home', 'Home', ICON.home], ['shorts', 'Shorts', ICON.shortsTab], ['browse', 'Browse', ICON.browse], ['hot', 'New & Hot', ICON.hot], ['search', 'Search', ICON.search], ['list', 'My List', ICON.list], ['downloads', 'Downloads', ICON.dl], ['account', 'Account', ICON.user]];
 async function refreshData(force) {
   if (!S.token || S.offline) return;
   try { const [mv, an, inf] = await Promise.all([api('/api/movies'), api('/api/announce').catch(() => S.ann), api('/api/info').catch(() => null)]); let gChanged = false; if (inf) { const g = !!inf.googleNeeded; if (g !== !!S.gNeed) { S.gNeed = g; gChanged = true; } }
@@ -1598,7 +1663,7 @@ function setView(v) {
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
   $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('');
-  const tabs = isCin() && !S.offline ? [['home', 'Home', ICON.home], ['browse', 'Movies', CIC.film], ['series', 'Series', CIC.tv], ['list', 'My List', ICON.list], ['account', 'Settings', CIC.gear]] : avail.filter(x => x[0] !== 'account' || S.offline);
+  const tabs = isCin() && !S.offline ? [['home', 'Home', ICON.home], ['browse', 'Movies', CIC.film], ['series', 'Series', CIC.tv], ['hot', 'New & Hot', ICON.hot], ['list', 'My List', ICON.list], ['account', 'Settings', CIC.gear]] : avail.filter(x => x[0] !== 'account' || S.offline);
   $('#tabbar').innerHTML = '<i class="pill"></i>' + tabs.map(([k, n, ic]) => `<button data-go="${k}" aria-current="${k === v}">${ic}<span>${n}</span></button>`).join('');
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
@@ -1864,33 +1929,75 @@ function slideHtml(m, i, top, prog) {
   const pair = own ? `<div class="hpair"><i style="background-image:url('${esc(own)}')"></i></div>` : `<div class="hpair"><i class="art" style="background:${artBg(m)}"><b>${esc(m.title)}</b></i></div>`;
   return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}">${bgHtml}${pair}
     <video class="htr" muted playsinline loop preload="none"></video>
-    <div class="hin">${r >= 0 ? `<div class="badge10"><b>TOP 10</b><span>#${r + 1} today</span></div>` : ''}<h1>${esc(m.title)}</h1>
+    <div class="hin">${r >= 0 ? `<div class="badge10"><b>TOP 10</b><span>#${r + 1} today</span></div>` : ''}${logoOf(m) ? `<h1 class="clogoh"><img class="clogo" alt="${esc(m.title)}" src="${esc(logoOf(m))}"></h1>` : `<h1>${esc(m.title)}</h1>`}
       <div class="meta">${[m.year ? `<span>${esc(m.year)}</span>` : '', m.rating ? `<span class="pill">${esc(m.rating)}</span>` : '', m.duration ? `<span>${fmtDur(m.duration)}</span>` : '', m.genre ? `<span>${esc(m.genre)}</span>` : ''].filter(Boolean).join('<i class="dot"></i>')}</div>
       <p class="d">${esc(m.desc || '')}</p>
       <div class="acts"><button class="btn light" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="btn gl" data-m="${esc(m.id)}">${ICON.info}More info</button><button class="btn gl" data-hlist="${esc(m.id)}">${inList ? 'In My List' : '+ My List'}</button><button class="btn gl" data-surprise="${esc(m.id)}">Surprise me</button></div></div></div>`;
 }
 const HC = { i: 0, t: 0, auto: 0, muted: true, touch: false, tick: 0 };
 // Hover a movie card with a mouse: a silent preview plays inside it
-const HP = { t: 0, card: null };
-function stopHoverPreview() { clearTimeout(HP.t); const c = HP.card; HP.card = null; if (!c) return; const v = c.querySelector('video.hpv'); if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} v.remove(); } c.classList.remove('previewing'); }
-document.addEventListener('pointerover', e => {
-  if (e.pointerType !== 'mouse' || TV || S.offline || SET.hoverPreview === false || SET.motion === 'reduced' || !playerEl.hidden) return;
-  const c = e.target.closest && e.target.closest('.mc[data-m]'); if (!c || c === HP.card) return;
-  stopHoverPreview(); const m = movieById(c.dataset.m); if (!m || m.ready === false || m.short) return;
-  HP.card = c;
-  HP.t = setTimeout(() => {
-    if (HP.card !== c || !c.isConnected) return;
-    const po = c.querySelector('.po'); if (!po) return;
-    const v = document.createElement('video'); v.className = 'hpv'; v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = videoUrl(m);
-    v.onloadedmetadata = () => { try { v.currentTime = Math.min((v.duration || 0) * 0.15, 300); } catch {} v.play().then(() => c.classList.add('previewing')).catch(() => {}); };
+const HP = { t: 0, card: null, box: null };
+// Netflix-style hover card: hold the mouse on a poster and it grows into a mini card with a preview and buttons
+function stopHoverPreview() {
+  clearTimeout(HP.t); const c = HP.card; HP.card = null; const box = HP.box; HP.box = null;
+  if (box) { const v = box.querySelector('video'); if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} } box.classList.remove('on'); setTimeout(() => box.remove(), 180); }
+  if (c) c.classList.remove('previewing');
+}
+function hoverCard(c, m) {
+  const r = c.getBoundingClientRect(); const W = Math.max(300, Math.min(380, r.width * 1.9)); const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m);
+  let left = r.left + r.width / 2 - W / 2; left = Math.max(10, Math.min(innerWidth - W - 10, left));
+  const top = Math.max(10, Math.min(innerHeight - 380, r.top + r.height / 2 - 170));
+  const inList = (S.st.list[S.pid] || []).includes(m.id); const th = thumbOf(m.id); const pr = (S.st.prog[S.pid] || {})[m.id];
+  const eps = isEp(m) ? showEps(m.show) : null; const seasons = eps ? new Set(eps.map(x => x.season || 1)).size : 0;
+  const box = document.createElement('div'); box.className = 'hcard'; box.style.cssText = `left:${left}px;top:${top}px;width:${W}px`;
+  box.innerHTML = `<div class="hcv" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"><video muted playsinline loop preload="metadata"></video><b class="hct">${esc(isEp(m) ? m.show : m.title)}</b>${pr && pr.d ? `<span class="hcbar"><i style="width:${Math.min(100, pr.t / pr.d * 100).toFixed(0)}%"></i></span>` : ''}</div>
+    <div class="hcb"><div class="hcacts"><button class="hcbtn pri" data-hc="play" aria-label="Play">${ICON.play}</button><button class="hcbtn" data-hc="list" aria-label="My List">${inList ? ICON.check : ICON.list}</button>
+      <button class="hcbtn" data-hc="thumb" aria-label="Rate">${thumbIcon(th)}</button><span style="flex:1"></span><button class="hcbtn" data-hc="info" aria-label="More info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="hcmeta">${m.rating ? `<span class="hcr">${esc(m.rating)}</span>` : ''}${isEp(m) ? `<span>${seasons} Season${seasons === 1 ? '' : 's'}</span>` : m.duration ? `<span>${fmtDur(m.duration)}</span>` : ''}${m.year ? `<span>${esc(m.year)}</span>` : ''}${m.stars ? `<span>★ ${m.stars}</span>` : ''}</div>
+      <div class="hcg">${[m.genre, ...String(m.cast || '').split(',').slice(0, 1)].map(x => String(x || '').trim()).filter(Boolean).map(esc).join('<i></i>')}</div></div>`;
+  document.body.appendChild(box); HP.box = box; requestAnimationFrame(() => box.classList.add('on'));
+  box.addEventListener('pointerleave', ev => { if (HP.card && HP.card.contains(ev.relatedTarget)) return; stopHoverPreview(); });
+  box.querySelector('.hcv').onclick = () => { stopHoverPreview(); openDetail(m.id); };
+  box.querySelectorAll('[data-hc]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const a = b.dataset.hc;
+    if (a === 'play') { stopHoverPreview(); play(m); }
+    else if (a === 'info') { stopHoverPreview(); openDetail(m.id); }
+    else if (a === 'list') { const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const k = l.indexOf(m.id); k >= 0 ? l.splice(k, 1) : l.unshift(m.id); saveState(); b.innerHTML = k >= 0 ? ICON.list : ICON.check; toast(k >= 0 ? 'Removed from My List' : 'Added to My List'); }
+    else if (a === 'thumb') thumbPicker(b, m.id, v => { b.innerHTML = thumbIcon(v); });
+  });
+  if (m.ready !== false && !m.short) { const v = box.querySelector('video'); v.src = videoUrl(m);
+    v.onloadedmetadata = () => { try { v.currentTime = Math.min((v.duration || 0) * 0.15, 300); } catch {} v.play().then(() => box.classList.add('playing')).catch(() => {}); };
     v.ontimeupdate = () => { if (v.duration && v.currentTime > Math.min(v.duration * 0.15, 300) + 30) v.currentTime = Math.min(v.duration * 0.15, 300); };
-    v.onerror = () => stopHoverPreview();
-    po.appendChild(v);
-  }, 650);
+    v.onerror = () => {}; }
+}
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse' || TV || S.offline || SET.hoverPreview === false || !playerEl.hidden || topOv()) return;
+  if (HP.box && HP.box.contains(e.target)) return;
+  const c = e.target.closest && e.target.closest('.mc[data-m],.wc[data-m]'); if (!c || c === HP.card) return;
+  stopHoverPreview(); const m = movieById(c.dataset.m); if (!m || m.short) return;
+  HP.card = c;
+  HP.t = setTimeout(() => { if (HP.card !== c || !c.isConnected) return; hoverCard(c, m); }, 550);
 });
-document.addEventListener('pointerout', e => { if (!HP.card) return; const to = e.relatedTarget; if (to && HP.card.contains(to)) return; if (e.target.closest && e.target.closest('.mc[data-m]') === HP.card) stopHoverPreview(); });
+document.addEventListener('pointerout', e => { if (!HP.card) return; const to = e.relatedTarget; if (to && (HP.card.contains(to) || (HP.box && HP.box.contains(to)))) return; if (e.target.closest && e.target.closest('.mc[data-m],.wc[data-m]') === HP.card) { if (!HP.box) stopHoverPreview(); else { const box = HP.box; setTimeout(() => { if (HP.box === box && !box.matches(':hover')) stopHoverPreview(); }, 120); } } });
+// thumbs ratings (Not for me / I like this / Love this), per profile
+function thumbOf(id) { const t = S.st.thumbs && S.st.thumbs[S.pid]; return (t && t[id]) || 0; }
+function setThumb(id, v) { const t = S.st.thumbs = S.st.thumbs || {}; const mine = t[S.pid] = t[S.pid] || {}; if (!v) delete mine[id]; else mine[id] = v; saveState(); }
+function thumbIcon(v) {
+  const up = '<path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/>';
+  if (v === -1) return `<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(180deg)">${up}</svg>`;
+  if (v === 2) return `<svg viewBox="0 0 24 24" fill="currentColor"><g transform="translate(-2.5 1) scale(.85)">${up}</g><g transform="translate(5 -1) scale(.85)">${up}</g></svg>`;
+  return `<svg viewBox="0 0 24 24" fill="${v === 1 ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${v === 1 ? 0 : 2}" stroke-linejoin="round">${up}</svg>`;
+}
+function thumbPicker(anchor, id, done) {
+  document.querySelectorAll('.thp').forEach(x => x.remove());
+  const r = anchor.getBoundingClientRect(); const cur = thumbOf(id);
+  const box = document.createElement('div'); box.className = 'thp'; box.style.cssText = `left:${Math.max(8, Math.min(innerWidth - 190, r.left + r.width / 2 - 90))}px;top:${Math.max(8, r.top - 62)}px`;
+  box.innerHTML = [[-1, 'Not for me'], [1, 'I like this'], [2, 'Love this!']].map(([v, n]) => `<button data-tv="${v}" aria-label="${n}" title="${n}" aria-pressed="${cur === v}">${thumbIcon(v)}</button>`).join('');
+  (anchor.closest('.hcard') || document.body).appendChild(box); if (box.parentElement !== document.body) box.style.position = 'fixed';
+  box.querySelectorAll('[data-tv]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const v = +b.dataset.tv; const nv = cur === v ? 0 : v; setThumb(id, nv); box.remove(); done && done(nv); toast(nv === -1 ? 'Got it, we\u2019ll show less like this' : nv === 2 ? 'Love it! We\u2019ll find more like this' : nv === 1 ? 'Thanks, we\u2019ll show more like this' : 'Rating removed'); });
+  setTimeout(() => document.addEventListener('click', function off(ev) { if (!box.contains(ev.target)) { box.remove(); document.removeEventListener('click', off, true); } }, true), 0);
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopHoverPreview(); });
-document.addEventListener('click', () => stopHoverPreview(), true);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.hcard,.thp')) return; stopHoverPreview(); }, true);
 window.addEventListener('scroll', e => { if (HP.card && !(e.target && e.target.id === 'hcs')) stopHoverPreview(); }, { passive: true, capture: true });
 // Stop every web-page video so nothing keeps streaming while the native player runs
 function stopAllVideo() { stopHoverPreview(); clearTimeout(HC.t); document.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} }); }
@@ -1979,11 +2086,7 @@ function render() {
       const fu = $('#firstUp'); if (fu) fu.onclick = () => openAdmin(); return;
     }
     renderHome(main, ready);
-  } else if (v === 'search') {
-    main.innerHTML = `<div class="view"><h1>Search</h1><div style="padding:0 max(5vw,18px);margin-bottom:22px"><input class="input" id="qIn" type="search" placeholder="Titles, genres, actors or directors" value="${esc(S.q)}"></div><div class="grid" id="qRes"></div></div>`;
-    const draw = () => { const q = S.q.toLowerCase(); const res = ready.filter(m => !q || (m.title + ' ' + m.genre + ' ' + (m.year || '') + ' ' + (m.cast || '') + ' ' + (m.director || '')).toLowerCase().includes(q));
-      $('#qRes').innerHTML = res.length ? res.map(m => card(m)).join('') : `<p class="mute">Nothing matches "${esc(S.q)}".</p>`; };
-    $('#qIn').oninput = e => { S.q = e.target.value; draw(); }; draw(); setTimeout(() => $('#qIn').focus(), 50);
+  } else if (v === 'search') { renderSearch(main, ready);
   } else if (v === 'shorts') {
     renderShorts(main);
   } else if (v === 'browse' || v === 'series') {
@@ -2000,6 +2103,7 @@ function render() {
     wireFx(main, list);
     main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.bf = b.dataset.f; render(); });
     $('#sortSel').onchange = e => { S.bs = e.target.value; render(); };
+  } else if (v === 'hot') { renderHot(main, ready);
   } else if (v === 'list') {
     const my = (S.st.list[S.pid] || []).map(id => ready.find(m => m.id === id)).filter(Boolean);
     main.innerHTML = `<div class="view"><h1>My List</h1>${my.length ? `<div class="grid">${my.map(m => card(m)).join('')}</div>` : `<div class="empty glass"><h3>Your list is empty</h3><p class="mute">Tap "My List" on any movie to save it here.</p></div>`}</div>`;
@@ -2032,7 +2136,7 @@ function startDownload(m) {
   if (!isPlus()) return openPlus('Downloads are part of Plus.');
   if (!IN_APP) { const a = document.createElement('a'); a.href = videoUrl(m) + '&dl=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Saving the file to your device…'); return; }
   if (!isPlus() && netType() === 'cellular') return openPlus();
-  S.dlMeta[m.id] = { id: m.id, title: m.title, year: m.year, genre: m.genre, rating: m.rating, desc: m.desc, duration: m.duration, ready: true }; ls.set('gr-dl', S.dlMeta);
+  S.dlMeta[m.id] = { id: m.id, title: m.title, year: m.year, genre: m.genre, rating: m.rating, desc: m.desc, duration: m.duration, show: m.show, season: m.season, episode: m.episode, ready: true }; ls.set('gr-dl', S.dlMeta);
   S.dlProg[m.id] = 0;
   try { NATIVE.startDownload2 ? NATIVE.startDownload2(m.id, videoUrl(m), poster(m) || '', m.title) : NATIVE.startDownload(m.id, videoUrl(m), poster(m) || ''); toast('Downloading ' + m.title); } catch { delete S.dlProg[m.id]; toast('Download could not start.'); }
 }
@@ -2128,6 +2232,7 @@ function openSettings() {
    ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
    ${row('Subtitle size', '', seg('subsize', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
+   ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
    ${row('Sleep timer', 'Start every movie with a sleep timer.', `<select class="input" data-p="sleepDef" style="width:auto;min-height:42px">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1½ hours']].map(([v, n]) => `<option value="${v}" ${+SET.sleepDef === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
    <h3 class="sech">Shorts</h3>
@@ -2407,7 +2512,7 @@ async function playNow(m, forceWeb) {
   } else if (!isPlus()) return openPlus('Downloads are part of Plus.');
   P.m = m; P.local = !!local; P.lastSave = 0; P.viewed = false; vid.defaultPlaybackRate = SET.speed || 1; vid.playbackRate = SET.speed || 1; $('#pSpd').textContent = (SET.speed || 1) + '×'; $('#pBk').textContent = '−' + SET.skip; $('#pFw').textContent = '+' + SET.skip; $('#nextUp').hidden = true; clearInterval(P.nuT);
   const hh = S.st.hist[S.pid] = (S.st.hist[S.pid] || []).filter(x => x !== m.id); hh.unshift(m.id); hh.length = Math.min(hh.length, 30); saveState();
-  $('#pTitle').textContent = m.title; fillInfo(m); playerEl.scrollTop = 0; $('#player').hidden = false; if (TV) vid.controls = false; document.body.style.overflow = 'hidden';
+  $('#pTitle').textContent = isEp(m) ? nextTitle(m) : m.title; fillInfo(m); $('#pPause').hidden = true; $('#pEps').hidden = !isEp(m); $('#pNext').hidden = !(isEp(m) && nextFor(m)); playerEl.scrollTop = 0; $('#player').hidden = false; if (TV) vid.controls = false; document.body.style.overflow = 'hidden';
   try { NATIVE && NATIVE.setPlaying(true); } catch {}
   if (!isPlus() && !forceWeb) await runAd();
   if (!P.m) return;
@@ -2420,7 +2525,7 @@ async function playNow(m, forceWeb) {
     P.native = m;
     try {
       const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff2e4d'; const pf = prefOf(m.id);
-      if (NATIVE.playNative2) NATIVE.playNative2(JSON.stringify({ id: m.id, url: local || videoUrl(m), title: m.title, start: Math.round(start), subs, accent: acc, speed: SET.speed || 1, skip: SET.skip || 10, sleepMin: SET.sleepDef > 0 ? SET.sleepDef : 0,
+      if (NATIVE.playNative2) NATIVE.playNative2(JSON.stringify({ id: m.id, url: local || videoUrl(m), title: isEp(m) ? nextTitle(m) : m.title, eps: isEp(m) ? showEps(m.show).filter(x => x.ready).map(x => ({ id: x.id, l: epLabel(x), t: x.title, c: x.id === m.id })) : [], start: Math.round(start), subs, accent: acc, speed: SET.speed || 1, skip: SET.skip || 10, sleepMin: SET.sleepDef > 0 ? SET.sleepDef : 0,
         introS: m.introS != null ? m.introS : -1, introE: m.introE != null ? m.introE : -1, creditsS: m.creditsS != null ? m.creditsS : -1, audio: pf.audio != null ? pf.audio : -1, subsOn: pf.subsOn !== false, autoPip: !!SET.autoPip, poster: poster(m) || '',
         channel: channelOf(m), subMine: !!chInfo(channelOf(m)).mine, subN: chInfo(channelOf(m)).subs || 0, base: S.base || location.origin, token: S.token, meta: [m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : ''].filter(Boolean).join(' · '), desc: m.desc || '' }));
       else NATIVE.playNative(m.id, local || videoUrl(m), m.title, Math.round(start), subs, acc);
@@ -2496,7 +2601,14 @@ function nextFor(m) {
   const pr = S.st.prog[S.pid] || {};
   return pool.find(x => x.genre && x.genre === m.genre && !pr[x.id]) || pool.find(x => !pr[x.id]) || pool[0];
 }
-vid.onpause = () => saveProg(true);
+vid.onpause = () => { saveProg(true); clearTimeout(P.pauseT); P.pauseT = setTimeout(() => { const m = P.m; if (!m || !vid.paused || vid.ended || $('#player').hidden || MINI.on) return; $('#ppT').textContent = isEp(m) ? nextTitle(m) : m.title; $('#ppM').textContent = [m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : ''].filter(Boolean).join(' · '); $('#ppD').textContent = m.desc || ''; $('#pPause').hidden = false; }, 2600); };
+vid.addEventListener('play', () => { clearTimeout(P.pauseT); $('#pPause').hidden = true; });
+$('#pPause').onclick = () => { $('#pPause').hidden = true; vid.play().catch(() => {}); };
+$('#pEps').onclick = () => { const m = P.m; if (!m || !isEp(m)) return; vid.pause(); const eps = showEps(m.show).filter(x => x.ready);
+  const ov = overlay(`<h3>${esc(m.show)}</h3><div class="formcol" style="margin-top:8px;max-height:60vh;overflow:auto">${eps.map(x => `<button class="btn gl" data-pe="${esc(x.id)}" style="justify-content:flex-start;width:100%">${x.id === m.id ? '▶ ' : ''}${esc(epLabel(x))} · ${esc(x.title)}</button>`).join('')}</div><div class="acts"><button class="btn gl" data-a="x">Close</button></div>`, 'dlg'); raiseTop();
+  ov.querySelector('[data-a="x"]').onclick = () => { closeOv(ov); vid.play().catch(() => {}); };
+  ov.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => { closeOv(ov); const x = S.movies.find(y => y.id === b.dataset.pe); if (x && x.id !== m.id) { closePlayer(); play(x); } else vid.play().catch(() => {}); }); };
+$('#pNext').onclick = () => { const m = P.m; const nx = m && nextFor(m); if (nx) { closePlayer(); play(nx); } };
 vid.onended = () => {
   saveProg(true); const cur = P.m; const nx = cur && SET.autonext && !S.offline && SLEEPS[sleepI] !== -1 ? nextFor(cur) : null;
   if (!nx) return closePlayer();
@@ -2589,12 +2701,13 @@ window.onNativePlayerDone = (id, pos, dur, ended, error, what, extra, more) => {
   if (more.subName) { S.chans[chKey(more.subName)] = Object.assign({}, chInfo(more.subName), { mine: !!more.subMine, subs: more.subN }); }
   if (more.audio >= 0) prefOf(id).audio = more.audio; if (more.subsOn !== undefined) prefOf(id).subsOn = !!more.subsOn;
   if (more.watched > 0) postStat(id, more.watched, dur ? Math.min(1, pos / dur) : (ended ? 1 : -1));
-  if (ended || (dur && pos / dur > .97)) stMap('done')[id] = Date.now();
+  if (ended || (dur && pos / dur > .97)) { stMap('done')[id] = Date.now(); try { smartDownloads(m); } catch {} }
   const pp = S.st.prog[S.pid] = S.st.prog[S.pid] || {};
   if (ended || (dur && pos / dur > .97)) delete pp[id]; else if (pos > 5) pp[id] = { t: pos, d: dur, at: Date.now() };
   saveState();
   if (pos > Math.min(30, (dur || 60) * .5)) api(`/api/movies/${id}/view`, { method: 'POST', body: {} }).then(nm => { const i = S.movies.findIndex(x => x.id === nm.id); if (i >= 0) S.movies[i] = nm; if (S.view === 'home' && !topOv()) render(); }).catch(() => {});
   if (S.view === 'home') render();
+  if (more.go) { const g = S.movies.find(x => x.id === more.go); if (g) { AUTO.n = 0; setTimeout(() => play(g), 150); return; } }
   if (!ended || !SET.autonext) return;
   const nx = nextFor(m); if (!nx) return;
   if (AUTO.n >= 3) return stillWatching(nx, () => autoPlay(nx), () => {});
@@ -2795,7 +2908,10 @@ function upForm(ov, edit) {
    <label class="glass" id="fCard" ${S.driveStream ? 'hidden' : ''} style="border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;cursor:pointer">${ICON.up}<span><b id="fName">${edit ? (edit.ready ? 'Replace video file (optional)' : 'Add the video file. It is missing') : 'Choose a movie file'}</b><br><span class="mute small" id="fInfo">MP4, MKV, MOV, AVI, WebM and more</span></span><input type="file" id="fIn" accept="video/*,.mkv,.mov,.avi,.m4v,.ts,.webm,.mp4" hidden></label>
    <div style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start">
     <div><div id="poPrev" style="aspect-ratio:2/3;border-radius:14px;background:rgba(255,255,255,.07) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></div>
-     <label class="btn gl sm" style="width:100%;margin-top:8px">Own image<input type="file" id="poIn" accept="image/jpeg,image/png,image/webp" hidden></label>${edit && (edit.poster || edit.backdrop) ? '<button type="button" class="btn gl sm" id="poRm" style="width:100%;margin-top:8px">Remove picture</button>' : ''}</div>
+     <label class="btn gl sm" style="width:100%;margin-top:8px">Own image<input type="file" id="poIn" accept="image/jpeg,image/png,image/webp" hidden></label>${edit && (edit.poster || edit.backdrop) ? '<button type="button" class="btn gl sm" id="poRm" style="width:100%;margin-top:8px">Remove picture</button>' : ''}
+     <div id="loPrev" title="Title logo" style="margin-top:12px;height:46px;border-radius:10px;background:rgba(255,255,255,.05) center/contain no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);${edit && edit.logo ? `background-image:url('${esc(mediaUrl(edit.logo))}')` : ''}"></div>
+     <label class="btn gl sm" style="width:100%;margin-top:6px">Title logo<input type="file" id="loIn" accept="image/png,image/webp,image/jpeg" hidden></label>${edit && edit.logo ? '<button type="button" class="btn gl sm" id="loRm" style="width:100%;margin-top:6px">Remove logo</button>' : ''}
+     <p class="mute small" style="margin:4px 0 0">Optional. A see-through PNG of the movie's title, shown big on the banner like Netflix.</p></div>
     <div class="formcol">
      <label class="f">Title<div style="display:flex;gap:8px"><input class="input" id="mTitle" required maxlength="120"><button class="btn gl" type="button" id="findBtn" title="Find poster and details">Find</button></div></label>
      <div id="look" class="small"></div>
@@ -2865,6 +2981,8 @@ function upForm(ov, edit) {
     dsn.disabled = false;
   };
   const prm = q('#poRm'); if (prm) prm.onclick = () => { F.removePoster = true; F.posterBlob = null; F.posterUrl = ''; F.backdropUrl = ''; setPrev(''); prm.textContent = 'Picture will be removed when you save'; prm.disabled = true; };
+  q('#loIn').onchange = e => { const f = e.target.files[0]; if (!f) return; F.logoBlob = f; F.removeLogo = false; q('#loPrev').style.backgroundImage = `url('${URL.createObjectURL(f)}')`; };
+  const lrm = q('#loRm'); if (lrm) lrm.onclick = () => { F.removeLogo = true; F.logoBlob = null; q('#loPrev').style.backgroundImage = ''; lrm.textContent = 'Logo will be removed when you save'; lrm.disabled = true; };
   q('#poIn').onchange = e => { const f = e.target.files[0]; if (!f) return; F.posterBlob = f; F.posterUrl = ''; F.removePoster = false; setPrev(URL.createObjectURL(f)); };
   q('#findBtn').onclick = () => findInfo();
   async function findInfo() {
@@ -2905,6 +3023,7 @@ function upForm(ov, edit) {
       if (F.removePoster && !F.posterUrl && !F.posterBlob) { await api(`/api/movies/${mv.id}/poster`, { method: 'DELETE' }).catch(() => {}); await api(`/api/movies/${mv.id}/backdrop`, { method: 'DELETE' }).catch(() => {}); }
       if (F.posterUrl) official = await setOfficialPoster(mv.id, F.posterUrl);
       else if (F.posterBlob) await putFile(`/api/movies/${mv.id}/poster`, F.posterBlob, F.posterBlob.type || 'image/jpeg');
+      if (F.logoBlob) await putFile(`/api/movies/${mv.id}/logo`, F.logoBlob, F.logoBlob.type || 'image/png').catch(() => {}); else if (F.removeLogo) await api(`/api/movies/${mv.id}/logo`, { method: 'DELETE' }).catch(() => {});
       if (F.backdropUrl) await api(`/api/movies/${mv.id}/backdrop-from-url`, { method: 'POST', body: { url: F.backdropUrl } }).catch(() => {});
       if (F.subs) { say(97, 'Adding subtitles…'); await putFile(`/api/movies/${mv.id}/subs`, F.subs, 'text/vtt').catch(er => toast(er.message)); }
       say(100, 'Done!');
@@ -3022,7 +3141,14 @@ function stMap(key) { const o = S.st[key] = S.st[key] && typeof S.st[key] === 'o
 const fmtHMS = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
 const parseHMS = v => { v = String(v || '').trim(); if (!v) return null; const p = v.split(':').map(Number); if (p.some(x => isNaN(x) || x < 0)) return null; return p.reduce((a, b) => a * 60 + b, 0); };
 function isDone(id) { return !!stMap('done')[id]; }
-function markDone(id) { if (!id) return; stMap('done')[id] = Date.now(); saveState(); }
+function markDone(id) { if (!id) return; stMap('done')[id] = Date.now(); saveState(); try { const m = movieById(id) || S.dlMeta[id]; if (m) smartDownloads(m); } catch {} }
+// Smart Downloads (Netflix): finish a downloaded episode, it's deleted and the next one downloads
+function smartDownloads(m) {
+  if (!IN_APP || !NATIVE || !isEp(m) || SET.smartDl === false || !localFile(m.id)) return;
+  try { NATIVE.deleteDownload(m.id); } catch {} delete S.dlMeta[m.id]; ls.set('gr-dl', S.dlMeta);
+  const nx = nextFor(m); if (!nx || S.offline || localFile(nx.id) || nx.id in S.dlProg || netType() === 'cellular' || !isPlus()) return;
+  startDownload(nx); toast('Smart Downloads: getting ' + epLabel(nx) + ' ready');
+}
 function movieById(id) { return S.movies.find(x => x.id === id); }
 function patchMovie(nm) { const i = S.movies.findIndex(x => x.id === nm.id); if (i >= 0) S.movies[i] = Object.assign({}, S.movies[i], nm); }
 function raiseTop() { const o = topOv(); if (o) o.style.zIndex = 95; return o; }
@@ -3718,7 +3844,7 @@ function cinCont(list) {
   const pr = S.st.prog[S.pid] || {};
   const one = m => { const p = pr[m.id] || {}; const pct = p.d ? Math.min(100, p.t / p.d * 100) : 0; const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m);
     return `<div class="ccw" data-m="${esc(m.id)}" role="button" tabindex="0"><span class="ci" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"></span><span class="cshade"></span>
-      <span class="cplay" data-play="${esc(m.id)}" role="button" aria-label="Play ${esc(m.title)}">${CIC.play}</span><span class="ctx"><b>${esc(isEp(m) ? m.show + ' · ' + epLabel(m) : m.title)}</b><small>${esc(leftTxt(p))}</small></span><span class="cbar"><i style="width:${pct.toFixed(1)}%"></i></span></div>`; };
+      <span class="cplay" data-play="${esc(m.id)}" role="button" aria-label="Play ${esc(m.title)}">${CIC.play}</span><span class="ctx"><b>${esc(isEp(m) ? m.show + ' · ' + epLabel(m) : m.title)}</b><small>${esc(leftTxt(p))}</small></span><span class="cmore" data-cwm="${esc(m.id)}" role="button" aria-label="More options">•••</span><span class="cbar"><i style="width:${pct.toFixed(1)}%"></i></span></div>`; };
   return `<section class="csec">${cinHead('Continue Watching', list.length > 3 ? 'data-go="list"' : '')}<div class="ccgrid${list.length === 1 ? ' solo' : ''}">${list.slice(0, 8).map(one).join('')}</div></section>`;
 }
 function cinGenres(ready) {
@@ -3733,7 +3859,7 @@ function cinSlide(m, i, top, prog) {
   const badge = m.featured ? `${CIC.star} Featured` : r >= 0 ? `🔥 Trending Now` : isNew(m) ? '✨ New' : `${CIC.star} Featured`;
   return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}"><div class="cbg${img && !m.backdrop ? ' po' : ''}" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"></div><div class="cfade"></div>
     <video class="htr" muted playsinline loop preload="none"></video>
-    <div class="cin-in"><span class="cbadge">${badge}</span><h1 class="${(isEp(m) ? m.show : m.title).length > 16 ? 'long' : ''}">${esc(isEp(m) ? m.show : m.title)}</h1><p class="d">${esc(m.desc || [m.year, m.genre].filter(Boolean).join(' · '))}</p>
+    <div class="cin-in"><span class="cbadge">${badge}</span>${logoOf(m) ? `<h1 class="clogoh"><img class="clogo" alt="${esc(isEp(m) ? m.show : m.title)}" src="${esc(logoOf(m))}"></h1>` : `<h1 class="${(isEp(m) ? m.show : m.title).length > 16 ? 'long' : ''}">${esc(isEp(m) ? m.show : m.title)}</h1>`}<p class="d">${esc(m.desc || [m.year, m.genre].filter(Boolean).join(' · '))}</p>
       <div class="cacts"><button class="cwatch" data-play="${esc(m.id)}">${CIC.play}<span>${prog[m.id] ? 'Resume' : 'Watch Now'}</span></button><button class="cplus" data-cl="${esc(m.id)}" aria-label="${inList ? 'Remove from My List' : 'Add to My List'}" aria-pressed="${inList}">${inList ? CIC.check : CIC.plus}</button></div></div></div>`;
 }
 
@@ -3757,6 +3883,9 @@ function cinTint(i) {
   }, 150);
 }
 window.addEventListener('scroll', () => { document.body.classList.toggle('scrolled', scrollY > 60); }, { passive: true });
+
+function loveBoost(x) { const t = (S.st.thumbs && S.st.thumbs[S.pid]) || {}; let b = 0; for (const id in t) { if (t[id] < 1) continue; const m = movieById(id); if (!m) continue; if (m.genre && m.genre === x.genre) b += t[id]; if (m.director && m.director === x.director) b += 1; } return Math.min(b, 4); }
+function forYou(ready) { return ready.filter(m => thumbOf(m.id) !== -1).map(m => [loveBoost(m), m]).filter(([b]) => b > 0).sort((a, b) => b[0] - a[0]).map(([, m]) => m).filter(m => !(S.st.prog[S.pid] || {})[m.id] && !thumbOf(m.id)).slice(0, 15); }
 function cinHome(main, ready) {
   const prog = S.st.prog[S.pid] || {};
   const feat = ready.filter(m => m.featured);
@@ -3773,10 +3902,11 @@ function cinHome(main, ready) {
   main.innerHTML = `${hero}<div class="rows cinrows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}
     ${cinCont(cont)}${cinGenres(ready)}
     ${cinRow('Trending Now', trending, 'r-trend', 'data-go="browse"')}
+    ${forYou(ready).length ? cinRow('Top Picks for You', forYou(ready), 'r-pick') : ''}
     ${shows.length ? cinRow('Series', shows, 'r-series', 'data-go="series"') : ''}
     ${cinRow('Recently Added', ready.filter(m => !isEp(m)).slice(0, 20), 'r-new', 'data-go="browse"')}
     ${cinRow('My List', my, 'r-my', 'data-go="list"')}
-    ${last && because.length ? cinRow('Because you watched ' + (last.show || last.title), because, 'r-bec') : ''}
+    ${last && because.length ? cinRow('Because you watched ' + (last.show || last.title), because.filter(m => thumbOf(m.id) !== -1), 'r-bec') : ''}
     ${cinRow('Coming Soon', soon, 'r-soon')}${shortsShelf()}${adBanner()}</div>`;
   main.querySelectorAll('[data-genre]').forEach(b => b.onclick = () => { S.bf = b.dataset.genre; setView('browse'); });
   main.querySelectorAll('.csee[data-go]').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.go === 'browse') S.bf = 'all'; setView(b.dataset.go); });
@@ -3785,6 +3915,7 @@ function cinHome(main, ready) {
   const ad = $('#annX'); if (ad) ad.onclick = () => { ls.set('gr-ann', S.ann.id); render(); };
   const icl = main.querySelector('#inboxClear'); if (icl) icl.onclick = async () => { try { await api('/api/inbox/seen', { method: 'POST', body: {} }); } catch {} S.inbox = []; render(); };
   main.querySelectorAll('.ccw').forEach(c => c.onkeydown = e => { if (e.key === 'Enter') openDetail(c.dataset.m); });
+  main.querySelectorAll('[data-cwm]').forEach(b => b.onclick = e => { e.stopPropagation(); const m = movieById(b.dataset.cwm); if (m) cwMenu(b, m); });
   HC.muted = true; wireCarousel(heroList.length);
   cinTint(0); const hb = $('#hcs'); let settleT = 0; if (hb) hb.addEventListener('scroll', () => { clearTimeout(settleT); settleT = setTimeout(() => { if (HC.touch && hb.matches(':active')) return; const w = hb.clientWidth || 1; const k = Math.round(hb.scrollLeft / w); const want = k * w; if (Math.abs(hb.scrollLeft - want) > 2) hb.scrollTo({ left: want, behavior: 'smooth' }); }, 220); }, { passive: true });
   if (hb) hb.addEventListener('scroll', () => { const c = hb.scrollLeft + hb.clientWidth / 2; let best = 0, bd = 1e9; [...hb.children].forEach((el, k) => { const dd = Math.abs(el.offsetLeft + el.clientWidth / 2 - c); if (dd < bd) { bd = dd; best = k; } }); cinTint(best); }, { passive: true });
@@ -3802,6 +3933,91 @@ function openBell() {
   if (S.ann && S.ann.id) ls.set('gr-ann', S.ann.id); const bell = $('#bellBtn'); if (bell) bell.classList.remove('has');
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#bellBtn')) openBell(); });
+
+// ---------- New & Hot (Netflix) ----------
+function renderHot(main, readyAll) {
+  const ready = collapseShows(readyAll); const tab = S.hotTab || 'soon';
+  const soon = visible(S.movies.filter(m => m.soon && !m.ready && !m.short));
+  const views = ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || (b.likes || 0) - (a.likes || 0));
+  const lists = {
+    soon: soon.length ? soon : [],
+    watch: views.filter(m => m.views > 0).slice(0, 20),
+    top: views.filter(m => !isEp(m)).slice(0, 10),
+    tops: views.filter(isEp).slice(0, 10),
+    fresh: ready.filter(m => Date.now() - (m.created || 0) < 30 * 864e5).sort((a, b) => b.created - a.created).slice(0, 30)
+  };
+  const tabs = [['soon', '🍿 Coming Soon'], ['watch', '🔥 Everyone\u2019s Watching'], ['top', '🔟 Top 10 Movies'], ['tops', '📺 Top 10 Series'], ['fresh', '✨ New on GlassReel']];
+  const list = lists[tab] || [];
+  const mon = t => new Date(t || Date.now()).toLocaleString('en', { month: 'short' }).toUpperCase(); const day = t => String(new Date(t || Date.now()).getDate()).padStart(2, '0');
+  const item = (m, i) => { const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m); const rem = remindList().includes(m.id); const rank = tab === 'top' || tab === 'tops' ? i + 1 : 0;
+    return `<article class="hot"><div class="hdate">${rank ? `<b class="hnum">${rank}</b>` : `<b>${mon(m.created)}</b><span>${day(m.created)}</span>`}</div><div class="hbody">
+      <div class="himg" data-m="${esc(m.id)}" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}">${m.ready ? `<span class="hplay">${ICON.play}</span>` : ''}</div>
+      <div class="hrow"><h3>${esc(isEp(m) ? m.show : m.title)}</h3><div class="hbtns">${m.ready ? `<button class="hb" data-play="${esc(m.id)}">${ICON.play}<span>Play</span></button>` : `<button class="hb" data-rem="${esc(m.id)}" aria-pressed="${rem}">${rem ? '✓' : '🔔'}<span>${rem ? 'Reminder set' : 'Remind Me'}</span></button>`}<button class="hb" data-m="${esc(m.id)}">${ICON.info}<span>Info</span></button></div></div>
+      <p class="hwhen">${m.ready ? (tab === 'fresh' ? 'New on GlassReel' : tab === 'watch' ? `${m.views || 0} watch${m.views === 1 ? '' : 'es'}` : isEp(m) ? 'Series' : 'Movie') : 'Coming soon'}</p>
+      <p class="hdesc">${esc(m.desc || '')}</p><div class="hgen">${[m.genre, m.rating, m.year].filter(Boolean).map(esc).join('<i></i>')}</div></div></article>`; };
+  main.innerHTML = `<div class="view hotv"><h1>New & Hot</h1><div class="chips hottabs" role="tablist">${tabs.map(([k, n]) => `<button class="chip" data-ht="${k}" aria-pressed="${k === tab}">${n}</button>`).join('')}</div>
+    ${list.length ? list.map(item).join('') : `<div class="empty glass"><h3>${tab === 'soon' ? 'Nothing coming soon yet' : 'Nothing here yet'}</h3><p class="mute">${tab === 'soon' ? (isAdmin() ? 'Add a movie with "Coming soon" ticked to show it here.' : 'Check back later.') : 'Watch some movies and this fills up.'}</p></div>`}</div>`;
+  main.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { S.hotTab = b.dataset.ht; render(); });
+  main.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { const l = remindList(); const k = l.indexOf(b.dataset.rem); if (k >= 0) l.splice(k, 1); else l.push(b.dataset.rem); saveState(); toast(k >= 0 ? 'Reminder removed' : 'We\u2019ll tell you when it\u2019s here'); render(); });
+}
+
+// ---------- Search like Netflix / Apple TV: recent searches, suggestions, genres when empty ----------
+function recentQ() { return ls.get('gr-recent-' + S.pid, []); }
+function addRecentQ(q) { q = String(q || '').trim(); if (q.length < 2) return; const l = recentQ().filter(x => x.toLowerCase() !== q.toLowerCase()); l.unshift(q); ls.set('gr-recent-' + S.pid, l.slice(0, 8)); }
+function renderSearch(main, readyAll) {
+  const ready = collapseShows(readyAll);
+  main.innerHTML = `<div class="view srch"><h1>Search</h1><div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="qIn" type="search" autocomplete="off" placeholder="Movies, shows, actors, genres" value="${esc(S.q)}"><button class="sx" id="qX" aria-label="Clear" ${S.q ? '' : 'hidden'}>✕</button></div><div id="qSug" class="qsug"></div><div id="qRes"></div></div>`;
+  const draw = () => {
+    const q = S.q.trim().toLowerCase(); const box = $('#qRes'), sug = $('#qSug'); $('#qX').hidden = !q;
+    if (!q) {
+      const rec = recentQ(); const genres = [...new Set(ready.map(m => m.genre).filter(Boolean))];
+      const top = ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 12);
+      sug.innerHTML = '';
+      box.innerHTML = `${rec.length ? `<div class="crh2"><h3>Recent searches</h3><button class="csee" id="qClr">Clear</button></div><div class="chips">${rec.map(r => `<button class="chip" data-rq="${esc(r)}">🕘 ${esc(r)}</button>`).join('')}</div>` : ''}
+        ${genres.length ? `<h3 class="sh3">Browse by genre</h3><div class="sgen">${genres.map(g => `<button class="sgt" data-sg="${esc(g)}" style="--gh:${genreHue(g)}">${gIcon(g)}<b>${esc(g)}</b></button>`).join('')}</div>` : ''}
+        <h3 class="sh3">Top searches</h3><div class="slist">${top.map(m => `<div class="sli" data-m="${esc(m.id)}"><span class="slimg" style="background:${artBg(m)};${(m.backdrop || poster(m)) ? `background-image:url('${esc(m.backdrop ? mediaUrl(m.backdrop) : poster(m))}')` : ''}"></span><b>${esc(isEp(m) ? m.show : m.title)}</b><span class="slp" data-play="${esc(m.id)}">${ICON.play}</span></div>`).join('')}</div>`;
+      box.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => { S.q = b.dataset.rq; $('#qIn').value = S.q; draw(); });
+      box.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { S.bf = b.dataset.sg; setView('browse'); });
+      const cl = $('#qClr'); if (cl) cl.onclick = () => { ls.set('gr-recent-' + S.pid, []); draw(); };
+      return;
+    }
+    const hay = m => (m.title + ' ' + (m.show || '') + ' ' + m.genre + ' ' + (m.year || '') + ' ' + (m.cast || '') + ' ' + (m.director || '') + ' ' + (m.collection || '')).toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const res = collapseShows(readyAll.filter(m => words.every(w => hay(m).includes(w))));
+    // suggestions: matching titles, people and genres
+    const people = new Set(); readyAll.forEach(m => [m.director, ...String(m.cast || '').split(',')].forEach(x => { x = String(x || '').trim(); if (x && x.toLowerCase().includes(q)) people.add(x); }));
+    const gs = [...new Set(readyAll.map(m => m.genre).filter(g => g && g.toLowerCase().includes(q)))];
+    const sugs = [...gs.map(g => ['🎞️', g]), ...[...people].slice(0, 4).map(x => ['👤', x])].slice(0, 6);
+    sug.innerHTML = sugs.length ? `<div class="chips">${sugs.map(([i, x]) => `<button class="chip" data-sq="${esc(x)}">${i} ${esc(x)}</button>`).join('')}</div>` : '';
+    sug.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => { S.q = b.dataset.sq; $('#qIn').value = S.q; addRecentQ(S.q); draw(); });
+    box.innerHTML = res.length ? `<h3 class="sh3">${res.length} result${res.length === 1 ? '' : 's'}</h3><div class="grid">${res.map(m => card(m)).join('')}</div>` : `<div class="empty glass"><h3>Nothing matches "${esc(S.q)}"</h3><p class="mute">Try a different title, actor or genre.</p></div>`;
+  };
+  let rt = 0;
+  $('#qIn').oninput = e => { S.q = e.target.value; draw(); clearTimeout(rt); rt = setTimeout(() => addRecentQ(S.q), 1500); };
+  $('#qIn').onkeydown = e => { if (e.key === 'Enter') { addRecentQ(S.q); e.target.blur(); } };
+  $('#qX').onclick = () => { S.q = ''; $('#qIn').value = ''; draw(); $('#qIn').focus(); };
+  $('#qRes').addEventListener('click', e => { if (S.q && e.target.closest('[data-m]')) addRecentQ(S.q); }, true);
+  draw(); if (!TV) setTimeout(() => $('#qIn').focus(), 50);
+}
+// ---------- Continue Watching menu: remove from row, hide from history, rate, info ----------
+function cwMenu(anchor, m) {
+  const ov = overlay(`<h3>${esc(isEp(m) ? m.show + ' · ' + epLabel(m) : m.title)}</h3><div class="formcol" style="margin-top:6px">
+    <button class="btn gl" data-cw="info" style="justify-content:flex-start">${ICON.info} Episodes & info</button>
+    <button class="btn gl" data-cw="rate" style="justify-content:flex-start">${thumbIcon(thumbOf(m.id))} Rate this</button>
+    <button class="btn gl" data-cw="remove" style="justify-content:flex-start">✕ Remove from Continue Watching</button>
+    <button class="btn gl" data-cw="hide" style="justify-content:flex-start">🙈 Hide from viewing history</button></div><div class="acts"><button class="btn gl" data-a="x">Close</button></div>`, 'dlg');
+  ov.querySelector('[data-a="x"]').onclick = () => closeOv(ov);
+  ov.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => { const a = b.dataset.cw;
+    if (a === 'info') { closeOv(ov); openDetail(m.id); return; }
+    if (a === 'rate') { thumbPicker(b, m.id, () => { closeOv(ov); render(); }); return; }
+    const ids = isEp(m) ? showEps(m.show).map(x => x.id) : [m.id];
+    const pr = S.st.prog[S.pid] || {}; ids.forEach(id => delete pr[id]);
+    if (a === 'hide') { const h = S.st.hist[S.pid] || []; S.st.hist[S.pid] = h.filter(id => !ids.includes(id)); const d = stMap('done'); ids.forEach(id => delete d[id]); }
+    saveState(); closeOv(ov); toast(a === 'hide' ? 'Hidden from your history' : 'Removed from Continue Watching'); render(); });
+}
+
+// title logo (falls back to another episode of the same show)
+function logoOf(m) { if (!m) return ''; if (m.logo) return mediaUrl(m.logo); if (isEp(m)) { const o = S.movies.find(x => x.show === m.show && x.logo); if (o) return mediaUrl(o.logo); } return ''; }
 // ---------- TV shows, Play Something, More like this, Remind me, Cast to TV ----------
 const isEp = m => !!(m && m.show);
 const epLabel = m => isEp(m) ? `S${m.season || 1} E${m.episode || 1}` : '';
@@ -3870,7 +4086,7 @@ function moreLike(m) {
   const cast = new Set(words(m.cast));
   const pool = collapseShows(visible(S.movies.filter(x => x.ready && !x.short && x.id !== m.id && !(isEp(m) && x.show === m.show))));
   return pool.map(x => { let sc = 0; if (m.genre && x.genre === m.genre) sc += 3; if (m.collection && x.collection === m.collection) sc += 4; if (m.director && x.director === m.director) sc += 3; words(x.cast).forEach(c => { if (cast.has(c)) sc += 2; }); if (isEp(m) === isEp(x)) sc += 1; return [sc, x]; })
-    .filter(([sc]) => sc > 1).sort((a, b) => b[0] - a[0] || (b[1].views || 0) - (a[1].views || 0)).slice(0, 12).map(([, x]) => x);
+    .map(([sc, x]) => [sc + (thumbOf(x.id) === -1 ? -99 : 0) + loveBoost(x), x]).filter(([sc]) => sc > 1).sort((a, b) => b[0] - a[0] || (b[1].views || 0) - (a[1].views || 0)).slice(0, 12).map(([, x]) => x);
 }
 
 // Remind me (Coming soon)
@@ -3924,8 +4140,9 @@ async function openCast(m) {
 function detailMore(ov, m, box) {
   const h2 = ov.querySelector('.dbody h2');
   let html = '';
+  if (h2 && logoOf(m)) { h2.classList.add('dlogo'); h2.dataset.t = h2.textContent; h2.innerHTML = `<img alt="${esc(isEp(m) ? m.show : m.title)}" src="${esc(logoOf(m))}">`; }
   if (isEp(m)) {
-    if (h2) h2.innerHTML = `${esc(m.show)}<div class="eplab">${esc(epLabel(m))} · ${esc(m.title)}</div>`;
+    if (h2) h2.innerHTML = `${logoOf(m) ? `<img alt="${esc(m.show)}" src="${esc(logoOf(m))}">` : esc(m.show)}<div class="eplab">${esc(epLabel(m))} · ${esc(m.title)}</div>`;
     const eps = showEps(m.show); const seasons = [...new Set(eps.map(x => x.season || 1))];
     const cur = ov._season || m.season || 1; const pr = S.st.prog[S.pid] || {}, done = stMap('done');
     html += `<div class="eps"><div class="epsh"><h3>Episodes</h3>${seasons.length > 1 ? `<div class="chips">${seasons.map(s => `<button class="chip" data-sea="${s}" aria-pressed="${s === cur}">Season ${s}</button>`).join('')}</div>` : `<span class="mute small">Season ${cur}</span>`}</div>
