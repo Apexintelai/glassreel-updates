@@ -1,0 +1,13 @@
+name: Verify deploy
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in $(seq 1 14); do
+            n=$(curl -s --max-time 90 https://glassreel.onrender.com/ | grep -c "function gNote")
+            echo "try $i new screens found: $n"; [ "$n" -gt 0 ] && break; sleep 30
+          done
+          echo "info: $(curl -s https://glassreel.onrender.com/api/info)"
+          [ "$n" -gt 0 ]
