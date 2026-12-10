@@ -1189,6 +1189,18 @@ html[data-ui="cinema"] .chip .gi{display:none}
 }
 html[data-ui="cinema"] .cin-in h1.long{font-size:clamp(28px,4.2vw,50px);letter-spacing:.08em}
 @media(max-width:760px){html[data-ui="cinema"]:not(.tv) .ltag{font-size:11px}}
+
+/* fixes from the tablet video */
+html[data-ui="cinema"] .cinhc .cbg,html[data-ui="cinema"] .ccw .ci,html[data-ui="cinema"] .cgt .cgi,.ep .eimg{background-size:cover!important;background-repeat:no-repeat!important}
+html[data-ui="cinema"] .cinhc .cbg{background-position:70% 25%!important}
+html[data-ui="cinema"] .cinhc .cbg.po{background-position:center 20%!important}
+html[data-ui="cinema"] .cinhc .hcs{position:relative;gap:0!important;padding:0!important;scroll-padding:0!important}
+html[data-ui="cinema"] .cinhc .hsl{scroll-snap-align:start!important;scroll-snap-stop:always;flex:0 0 100%!important;width:100%!important;border-radius:0!important;box-shadow:none!important}
+html[data-ui="cinema"]:not(.tv) #app::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--sat) + 8px);background:linear-gradient(180deg,#05060c 60%,rgba(5,6,12,0));z-index:19;pointer-events:none;opacity:0;transition:opacity .25s}
+html[data-ui="cinema"]:not(.tv) body.scrolled #app::before{opacity:1}
+@media(min-width:761px){html[data-ui="cinema"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}html[data-ui="cinema"] .cgt{aspect-ratio:1.6/1}}
+html[data-ui="cinema"] .ov .sheet,html[data-ui="cinema"] .ov .dlg{background:linear-gradient(160deg,rgba(28,30,46,.94),rgba(10,11,20,.97))!important;-webkit-backdrop-filter:blur(30px)!important;backdrop-filter:blur(30px)!important}
+#fCard>svg{width:30px;height:30px;flex:none}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -3774,7 +3786,8 @@ function cinHome(main, ready) {
   const icl = main.querySelector('#inboxClear'); if (icl) icl.onclick = async () => { try { await api('/api/inbox/seen', { method: 'POST', body: {} }); } catch {} S.inbox = []; render(); };
   main.querySelectorAll('.ccw').forEach(c => c.onkeydown = e => { if (e.key === 'Enter') openDetail(c.dataset.m); });
   HC.muted = true; wireCarousel(heroList.length);
-  cinTint(0); const hb = $('#hcs'); if (hb) hb.addEventListener('scroll', () => { const c = hb.scrollLeft + hb.clientWidth / 2; let best = 0, bd = 1e9; [...hb.children].forEach((el, k) => { const dd = Math.abs(el.offsetLeft + el.clientWidth / 2 - c); if (dd < bd) { bd = dd; best = k; } }); cinTint(best); }, { passive: true });
+  cinTint(0); const hb = $('#hcs'); let settleT = 0; if (hb) hb.addEventListener('scroll', () => { clearTimeout(settleT); settleT = setTimeout(() => { if (HC.touch && hb.matches(':active')) return; const w = hb.clientWidth || 1; const k = Math.round(hb.scrollLeft / w); const want = k * w; if (Math.abs(hb.scrollLeft - want) > 2) hb.scrollTo({ left: want, behavior: 'smooth' }); }, 220); }, { passive: true });
+  if (hb) hb.addEventListener('scroll', () => { const c = hb.scrollLeft + hb.clientWidth / 2; let best = 0, bd = 1e9; [...hb.children].forEach((el, k) => { const dd = Math.abs(el.offsetLeft + el.clientWidth / 2 - c); if (dd < bd) { bd = dd; best = k; } }); cinTint(best); }, { passive: true });
   main.querySelectorAll('[data-cl]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.cl; const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const k = l.indexOf(id); k >= 0 ? l.splice(k, 1) : l.unshift(id); saveState(); b.innerHTML = k >= 0 ? CIC.plus : CIC.check; b.setAttribute('aria-pressed', k < 0); toast(k >= 0 ? 'Removed from My List' : 'Added to My List'); });
   const bell = $('#bellBtn'); if (bell) bell.classList.toggle('has', !!((S.inbox && S.inbox.length) || (S.ann && S.ann.text && ls.get('gr-ann', '') !== S.ann.id)));
   refreshInbox(() => { if (S.view === 'home') render(); });
