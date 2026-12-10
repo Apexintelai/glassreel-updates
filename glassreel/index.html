@@ -3953,14 +3953,15 @@ try { if (NATIVE && NATIVE.downloadsInProgress) Object.assign(S.dlProg, JSON.par
 window.__gr = S;
 boot();
 
-}
-
 window.onOtaResult = async (v, err, manual) => {
   const ob = document.getElementById('otaBtn'); if (ob) { ob.disabled = false; ob.textContent = 'Check now'; }
   if (v > 0) { if (await ask('Update ready', 'New looks and fixes have downloaded.', 'Restart now', 'Later')) { try { stopAllVideo(); } catch {} NATIVE.otaReload(); } }
   else if (manual) toast(err ? 'Couldn\u2019t check for updates: ' + err : 'You have the latest version');
 };
+// Tell the app these screens started fine, so it keeps this update (otherwise it rolls back next launch)
+try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {}
 setTimeout(() => { try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {} }, 3000);
+}
 </script>
 </body>
 </html>
