@@ -702,7 +702,7 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
   <div class="sp"></div>
   <button class="spill" data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search movies, shows…</button>
   <button class="icb" data-go="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-  <button class="btn gl sm hide-m" id="adminBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg>Upload</button>
+  <button class="btn gl sm hide-m" id="adminBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg><span class="ul">Upload</span></button>
   <button class="icb" id="randBtn" aria-label="Random movie" title="Random movie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
   <button class="icb" id="bellBtn" aria-label="Notifications"></button>
   <button class="me" id="meBtn" aria-label="Account"></button>
@@ -1271,6 +1271,25 @@ html[data-ui="cinema"] .ccw .cmore{position:absolute;right:14px;bottom:30px;widt
 .clogo{display:block;max-width:min(440px,70vw);max-height:clamp(90px,16vh,170px);width:auto;height:auto;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
 .hin .clogo{margin:0 auto}
 .dbody h2.dlogo img{display:block;max-width:min(360px,80%);max-height:110px;object-fit:contain;object-position:left;filter:drop-shadow(0 4px 16px rgba(0,0,0,.5))}
+
+#pScrub{flex:1 0 100%;order:-1;position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none;margin-bottom:2px}
+#pScrub .psT{position:relative;width:100%;height:5px;border-radius:5px;background:rgba(255,255,255,.25);transition:height .15s}
+#pScrub:hover .psT{height:8px}
+#psFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:var(--acc)}
+#psKnob{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5);opacity:0;transition:opacity .15s}#pScrub:hover #psKnob{opacity:1}
+#psTip{position:absolute;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#psTip canvas{width:192px;height:108px;border-radius:10px;background:#000;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#psTip span{font-weight:700;font-size:14px;text-shadow:0 1px 6px #000}
+#pctl{flex-wrap:wrap}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);cursor:pointer}.row2 input{width:22px;height:22px;flex:none}
+
+.lsh,.lsh2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:26px max(5vw,18px) 10px}.lsh h2{margin:0;font-size:24px}.lsh2{padding-top:14px}.lsh2 h3{margin:0;font-size:19px}
+
+/* nav: menu shrinks and scrolls instead of sliding under the buttons */
+html body .nav .links{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+html body .nav .links::-webkit-scrollbar{display:none}
+html body .nav .links button{flex:none;white-space:nowrap}
+@media(max-width:1100px){#adminBtn .ul{display:none}#adminBtn{padding:0 12px}}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -1282,7 +1301,7 @@ html[data-ui="cinema"] .ccw .cmore{position:absolute;right:14px;bottom:30px;widt
  <div id="ldv" hidden><div class="glass">Loading…</div></div>
  <div id="tvbar"><div class="tr"><i id="tvFill"></i></div><div class="tt"><span id="tvCur">0:00</span><span id="tvDur">0:00</span></div></div>
  </div>
- <div id="pPause" hidden><div class="ppin"><span>You’re watching</span><b id="ppT"></b><i id="ppM"></i><p id="ppD"></p><small>Paused</small></div></div><div class="pctl glass" id="pctl"><button id="pEps" hidden aria-label="Episodes">Episodes</button><button id="pNext" hidden aria-label="Next episode">Next ⏭</button><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
+ <div id="pPause" hidden><div class="ppin"><span>You’re watching</span><b id="ppT"></b><i id="ppM"></i><p id="ppD"></p><small>Paused</small></div></div><div class="pctl glass" id="pctl"><div id="pScrub" aria-hidden="true"><div class="psT"><i id="psFill"></i><b id="psKnob"></b></div><div id="psTip" hidden><canvas id="psCv" width="192" height="108"></canvas><span id="psTime">0:00</span></div></div><button id="pSnd" aria-label="Sound settings">Sound</button><button id="pEps" hidden aria-label="Episodes">Episodes</button><button id="pNext" hidden aria-label="Next episode">Next ⏭</button><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
  <div id="pInfo"></div>
  <div id="nextUp" class="glass" hidden><div class="np" id="nuPo"></div><div style="flex:1"><div class="mute small">Next up in <span id="nuSec">8</span></div><b id="nuT"></b><div class="acts" style="margin-top:8px;gap:8px"><button class="btn light sm" id="nuGo">Play now</button><button class="btn gl sm" id="nuNo">Cancel</button></div></div></div>
  <div id="adv" hidden>
@@ -1493,7 +1512,7 @@ async function boot() {
   const cacheOk = cache && cache.base === S.base && cache.user && S.user && cache.user.id === S.user.id && Array.isArray(cache.movies);
   if (cacheOk && !S.fromCache) {
     S.fromCache = true; S.movies = cache.movies; S.st = normState(cache.st); S.ann = cache.ann || {}; S.driveStream = !!cache.driveStream; S.offline = false;
-    showWho();
+    showWho(true);
     freshLoad(0);
     return;
   }
@@ -1504,7 +1523,7 @@ async function boot() {
     S.ann = an;
     S.movies = mv; S.st = normState(st); S.offline = false;
     saveCache();
-    showWho();
+    showWho(true);
   } catch (e) {
     if (e.net) { if (S.user && isPlus() && hasDownloads()) { goOffline(); toast('You are offline. Showing your downloads.'); } else if (CLOUD) { show('setup'); $('#modePick').hidden = true; $('#finding').hidden = false; $('#findMsg').textContent = 'Can\u2019t reach GlassReel online. Check your internet, then tap Try again.'; $('#findBack').hidden = true; } else if (IS_FILE) { S.base = ''; connect(); } else showAuth(e.message); }
     else if (S.token) showAuth(e.message);
@@ -1512,7 +1531,7 @@ async function boot() {
 }
 function normState(st) {
   st = st && typeof st === 'object' ? st : {};
-  return { profiles: Array.isArray(st.profiles) ? st.profiles.slice(0, 5) : [], list: st.list || {}, prog: st.prog || {}, hist: st.hist || {}, bm: st.bm || {}, done: st.done || {}, pref: st.pref || {}, remind: st.remind && typeof st.remind === 'object' ? st.remind : {}, thumbs: st.thumbs && typeof st.thumbs === 'object' ? st.thumbs : {}, hidden: st.hidden && typeof st.hidden === 'object' ? st.hidden : {}, parentPin: typeof st.parentPin === 'string' ? st.parentPin : '' };
+  return { profiles: Array.isArray(st.profiles) ? st.profiles.slice(0, 5) : [], list: st.list || {}, prog: st.prog || {}, hist: st.hist || {}, bm: st.bm || {}, done: st.done || {}, pref: st.pref || {}, remind: st.remind && typeof st.remind === 'object' ? st.remind : {}, thumbs: st.thumbs && typeof st.thumbs === 'object' ? st.thumbs : {}, lists: st.lists && typeof st.lists === 'object' ? st.lists : {}, hidden: st.hidden && typeof st.hidden === 'object' ? st.hidden : {}, parentPin: typeof st.parentPin === 'string' ? st.parentPin : '' };
 }
 
 function showSetup() {
@@ -1619,7 +1638,9 @@ function paintMe(p) {
 }
 function avatar(p, size) {
   if (S.user && S.user.avatarV && p && p.name === S.user.name) return `<span class="av photo" style="${size ? `width:${size}px;height:${size}px;border-radius:16px;flex:none;display:block` : ''}"><img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}"></span>`; return `<span class="av" style="background:linear-gradient(150deg,${esc(p.color)},#0b0b12);${size ? `width:${size}px;height:${size}px` : ''}">${esc((p.name || '?')[0].toUpperCase())}</span>`; }
-async function showWho() {
+async function showWho(boot) {
+  // opening the app on a locked Kids profile goes straight in: the PIN is only for leaving Kids
+  if (boot === true && S.pid && S.st.profiles.some(p => p.id === S.pid) && isKids() && S.st.parentPin) { enterApp(); return; }
   if (S.pid && isKids() && S.st.parentPin && !await parentOk('Enter the parent PIN to leave the Kids profile.')) return;
   S.pid = ''; applyTheme();
   if (!S.st.profiles.length) { S.st.profiles.push({ id: 'p' + Date.now().toString(36), name: S.user.name.slice(0, 20), color: COLORS[0] }); saveState(); }
@@ -2112,7 +2133,13 @@ function render() {
   } else if (v === 'hot') { renderHot(main, ready);
   } else if (v === 'list') {
     const my = (S.st.list[S.pid] || []).map(id => ready.find(m => m.id === id)).filter(Boolean);
-    main.innerHTML = `<div class="view"><h1>My List</h1>${my.length ? `<div class="grid">${my.map(m => card(m)).join('')}</div>` : `<div class="empty glass"><h3>Your list is empty</h3><p class="mute">Tap "My List" on any movie to save it here.</p></div>`}</div>`;
+    const cl = myLists();
+    main.innerHTML = `<div class="view"><h1>My List</h1>${my.length ? `<div class="grid">${my.map(m => card(m)).join('')}</div>` : `<div class="empty glass"><h3>Your list is empty</h3><p class="mute">Tap "My List" on any movie to save it here.</p></div>`}
+      <div class="lsh"><h2>Your lists</h2><button class="btn gl sm" id="lNew">＋ New list</button></div>
+      ${cl.length ? cl.map(l => { const items = l.items.map(id => ready.find(m => m.id === id)).filter(Boolean); return `<section class="ulist"><div class="lsh2"><h3>${esc(l.name)} <span class="mute small">${items.length}</span></h3><span><button class="btn gl sm" data-lren="${esc(l.id)}">Rename</button> <button class="btn gl sm" data-ldel="${esc(l.id)}">Delete</button></span></div>${items.length ? `<div class="grid">${items.map(m => card(m)).join('')}</div>` : '<p class="mute small">Empty. Open any movie and tap "Add to a list".</p>'}</section>`; }).join('') : '<p class="mute" style="padding:0 max(5vw,18px)">Make lists like "Friday Night" or "Kids" and add movies to them from any movie page.</p>'}</div>`;
+    $('#lNew').onclick = async () => { const n = await ask('New list', 'Name your list, like Friday Night', 'Create', 'Cancel', ''); if (n && n.trim()) { myLists().push({ id: 'l' + Date.now().toString(36), name: n.trim().slice(0, 40), items: [] }); saveState(); render(); } };
+    main.querySelectorAll('[data-lren]').forEach(b => b.onclick = async () => { const l = myLists().find(x => x.id === b.dataset.lren); const n = await ask('Rename list', '', 'Save', 'Cancel', l.name); if (n && n.trim()) { l.name = n.trim().slice(0, 40); saveState(); render(); } });
+    main.querySelectorAll('[data-ldel]').forEach(b => b.onclick = async () => { const l = myLists().find(x => x.id === b.dataset.ldel); if (await ask('Delete "' + l.name + '"?', 'The movies stay in GlassReel. Only the list goes.', 'Delete')) { S.st.lists[S.pid] = myLists().filter(x => x !== l); saveState(); render(); } });
   } else if (v === 'downloads') renderDownloads();
   else if (v === 'account') renderAccount();
 }
@@ -3912,6 +3939,7 @@ function cinHome(main, ready) {
     ${shows.length ? cinRow('Series', shows, 'r-series', 'data-go="series"') : ''}
     ${cinRow('Recently Added', ready.filter(m => !isEp(m)).slice(0, 20), 'r-new', 'data-go="browse"')}
     ${cinRow('My List', my, 'r-my', 'data-go="list"')}
+    ${listRows(ready).map((x, i) => cinRow(x.l.name, x.items, 'r-ul' + i, 'data-go="list"')).join('')}
     ${last && because.length ? cinRow('Because you watched ' + (last.show || last.title), because.filter(m => thumbOf(m.id) !== -1), 'r-bec') : ''}
     ${cinRow('Coming Soon', soon, 'r-soon')}${shortsShelf()}${adBanner()}</div>`;
   main.querySelectorAll('[data-genre]').forEach(b => b.onclick = () => { S.bf = b.dataset.genre; setView('browse'); });
@@ -4038,6 +4066,69 @@ function logoOf(m) { if (!m) return ''; if (m.logo) return mediaUrl(m.logo); if 
     ov.querySelector('[data-a="x"]').onclick = done; ov.querySelector('[data-a="ok"]').onclick = done;
   }, 2500);
 })();
+
+// ---------- Scrub bar with picture previews (Netflix) ----------
+const SCRUB = { v: null, cache: new Map(), want: -1, busy: false, drag: false };
+function scrubVid() {
+  const src = vid.currentSrc || vid.src; if (!src) return null;
+  if (SCRUB.v && SCRUB.v.dataset.src === src) return SCRUB.v;
+  if (SCRUB.v) { try { SCRUB.v.removeAttribute('src'); SCRUB.v.load(); } catch {} }
+  const v = document.createElement('video'); v.muted = true; v.preload = 'metadata'; v.playsInline = true; v.dataset.src = src; v.src = src; SCRUB.v = v; SCRUB.cache.clear();
+  v.addEventListener('seeked', () => { const cv = $('#psCv'); try { const g = cv.getContext('2d'); g.drawImage(v, 0, 0, cv.width, cv.height); } catch {} SCRUB.busy = false; if (SCRUB.want >= 0 && Math.abs(SCRUB.want - v.currentTime) > 4) { const w = SCRUB.want; SCRUB.want = -1; seekThumb(w); } });
+  return v;
+}
+function seekThumb(t) { const v = scrubVid(); if (!v) return; if (SCRUB.busy) { SCRUB.want = t; return; } SCRUB.busy = true; try { v.currentTime = t; } catch { SCRUB.busy = false; } setTimeout(() => { SCRUB.busy = false; }, 1500); }
+function scrubAt(ev) { const bar = $('#pScrub .psT'); const r = bar.getBoundingClientRect(); const x = Math.max(0, Math.min(1, ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width)); return { x, t: x * (vid.duration || 0), r }; }
+function showTip(ev) { if (!vid.duration) return; const { x, t, r } = scrubAt(ev); const tip = $('#psTip'); tip.hidden = false; tip.style.left = Math.max(100, Math.min(r.width - 100, x * r.width)) + 'px'; $('#psTime').textContent = fmtT(t); seekThumb(t); return t; }
+(function wireScrub() {
+  const sc = $('#pScrub'); if (!sc) return;
+  sc.addEventListener('pointermove', e => { showTip(e); if (SCRUB.drag) { const { t } = scrubAt(e); $('#psFill').style.width = (t / vid.duration * 100) + '%'; } });
+  sc.addEventListener('pointerleave', () => { if (!SCRUB.drag) $('#psTip').hidden = true; });
+  sc.addEventListener('pointerdown', e => { if (!vid.duration) return; SCRUB.drag = true; sc.setPointerCapture(e.pointerId); showTip(e); });
+  sc.addEventListener('pointerup', e => { if (!SCRUB.drag) return; SCRUB.drag = false; const { t } = scrubAt(e); vid.currentTime = t; $('#psTip').hidden = true; });
+  vid.addEventListener('timeupdate', () => { if (SCRUB.drag || !vid.duration) return; const p = vid.currentTime / vid.duration * 100; $('#psFill').style.width = p + '%'; $('#psKnob').style.left = p + '%'; });
+})();
+// ---------- Sound: Reduce Loud Sounds + Clear Dialogue (Apple TV) ----------
+const SND = { ac: null, src: null, comp: null, eq: null };
+function soundGraph() {
+  const want = SET.loudLess || SET.dialogue; if (!want && !SND.ac) return;
+  try {
+    if (!SND.ac) { SND.ac = new (window.AudioContext || window.webkitAudioContext)(); SND.src = SND.ac.createMediaElementSource(vid);
+      SND.comp = SND.ac.createDynamicsCompressor(); SND.comp.threshold.value = -28; SND.comp.knee.value = 18; SND.comp.ratio.value = 6; SND.comp.attack.value = .004; SND.comp.release.value = .25;
+      SND.eq = SND.ac.createBiquadFilter(); SND.eq.type = 'peaking'; SND.eq.frequency.value = 2400; SND.eq.Q.value = .9; SND.gain = SND.ac.createGain(); }
+    SND.src.disconnect(); SND.comp.disconnect(); SND.eq.disconnect(); SND.gain.disconnect();
+    let node = SND.src;
+    SND.eq.gain.value = SET.dialogue ? 7 : 0; node.connect(SND.eq); node = SND.eq;
+    if (SET.loudLess) { node.connect(SND.comp); node = SND.comp; SND.gain.gain.value = 1.6; } else SND.gain.gain.value = 1;
+    node.connect(SND.gain); SND.gain.connect(SND.ac.destination);
+    if (SND.ac.state === 'suspended') SND.ac.resume();
+  } catch (e) { console.warn('sound', e); }
+}
+$('#pSnd').onclick = () => {
+  const ov = overlay(`<h3>Sound</h3><div class="formcol" style="margin-top:6px">
+    <label class="row2"><span><b>Reduce Loud Sounds</b><br><small class="mute">Keeps explosions and music from getting too loud. Good at night.</small></span><input type="checkbox" id="sLoud" ${SET.loudLess ? 'checked' : ''}></label>
+    <label class="row2"><span><b>Clear Dialogue</b><br><small class="mute">Makes voices easier to hear.</small></span><input type="checkbox" id="sDia" ${SET.dialogue ? 'checked' : ''}></label></div><div class="acts"><button class="btn light" data-a="x">Done</button></div>`, 'dlg'); raiseTop();
+  ov.querySelector('#sLoud').onchange = e => { SET.loudLess = e.target.checked; saveSet(); soundGraph(); };
+  ov.querySelector('#sDia').onchange = e => { SET.dialogue = e.target.checked; saveSet(); soundGraph(); };
+  ov.querySelector('[data-a="x"]').onclick = () => closeOv(ov);
+};
+vid.addEventListener('play', () => { if (SET.loudLess || SET.dialogue) soundGraph(); });
+
+// ---------- Your own lists ----------
+function myLists() { const L = S.st.lists = S.st.lists || {}; return L[S.pid] = L[S.pid] || []; }
+function openListPicker(m) {
+  const draw = () => `<h3>Add to a list</h3><p class="mute small">${esc(isEp(m) ? m.show : m.title)}</p><div class="formcol" style="margin-top:8px">${myLists().map(l => `<label class="row2"><span><b>${esc(l.name)}</b> <small class="mute">${l.items.length}</small></span><input type="checkbox" data-lt="${esc(l.id)}" ${l.items.includes(m.id) ? 'checked' : ''}></label>`).join('') || '<p class="mute small">No lists yet.</p>'}
+    <div style="display:flex;gap:8px"><input class="input" id="lnName" maxlength="40" placeholder="New list name, like Friday Night"><button class="btn gl" id="lnAdd">Create</button></div></div><div class="acts"><button class="btn light" data-a="x">Done</button></div>`;
+  const ov = overlay(draw(), 'dlg');
+  const wire = () => {
+    ov.querySelector('[data-a="x"]').onclick = () => closeOv(ov);
+    ov.querySelectorAll('[data-lt]').forEach(c => c.onchange = () => { const l = myLists().find(x => x.id === c.dataset.lt); const k = l.items.indexOf(m.id); if (c.checked && k < 0) l.items.unshift(m.id); if (!c.checked && k >= 0) l.items.splice(k, 1); saveState(); });
+    const add = () => { const n = ov.querySelector('#lnName').value.trim(); if (!n) return; myLists().push({ id: 'l' + Date.now().toString(36), name: n.slice(0, 40), items: [m.id] }); saveState(); toast('Added to ' + n); ov.firstElementChild.innerHTML = draw(); wire(); };
+    ov.querySelector('#lnAdd').onclick = add; ov.querySelector('#lnName').onkeydown = e => { if (e.key === 'Enter') add(); };
+  };
+  wire();
+}
+function listRows(ready) { return myLists().map(l => ({ l, items: l.items.map(id => ready.find(m => m.id === id)).filter(Boolean) })).filter(x => x.items.length); }
 // ---------- TV shows, Play Something, More like this, Remind me, Cast to TV ----------
 const isEp = m => !!(m && m.show);
 const epLabel = m => isEp(m) ? `S${m.season || 1} E${m.episode || 1}` : '';
@@ -4172,8 +4263,9 @@ function detailMore(ov, m, box) {
   const acts = [];
   if (m.ready === false && !S.offline) { const on = remindList().includes(m.id); acts.push(`<button class="btn gl sm" id="dRem" aria-pressed="${on}">${on ? '🔔 Reminder set' : '🔔 Remind me'}</button>`); }
   if (m.ready && !S.offline && !TV) acts.push(`<button class="btn gl sm" id="dCast">📺 Play on TV</button>`);
+  if (!S.offline) acts.push(`<button class="btn gl sm" id="dLists">☰ Add to a list</button>`);
   const partyRow = box.querySelector('#dParty') && box.querySelector('#dParty').parentElement;
-  if (partyRow && acts.length) { partyRow.querySelectorAll('#dCast,#dRem').forEach(x => x.remove()); partyRow.insertAdjacentHTML('beforeend', acts.join('')); acts.length = 0; }
+  if (partyRow && acts.length) { partyRow.querySelectorAll('#dCast,#dRem,#dLists').forEach(x => x.remove()); partyRow.insertAdjacentHTML('beforeend', acts.join('')); acts.length = 0; }
   if (acts.length) html = `<div class="acts" style="justify-content:flex-start;margin-top:10px">${acts.join('')}</div>` + html;
   const ml = S.offline ? [] : moreLike(m);
   if (ml.length) html += `<h3 style="font-size:19px;margin-top:20px">More like this</h3><div class="mlgrid">${ml.map(x => card(x)).join('')}</div>`;
@@ -4184,6 +4276,7 @@ function detailMore(ov, m, box) {
   el.querySelectorAll('.mlgrid [data-m]').forEach(b => b.onclick = () => { closeOv(ov); setTimeout(() => openDetail(b.dataset.m), 200); });
   const rb = box.querySelector('#dRem'); if (rb) rb.onclick = () => { const l = remindList(); const k = l.indexOf(m.id); if (k >= 0) l.splice(k, 1); else l.push(m.id); saveState(); toast(k >= 0 ? 'Reminder removed' : 'We’ll tell you when it’s here'); detailMore(ov, m, box); };
   const cb = box.querySelector('#dCast'); if (cb) cb.onclick = () => openCast(m);
+  const lb = box.querySelector('#dLists'); if (lb) lb.onclick = () => openListPicker(m);
 }
 window.__auto = AUTO;
 try { if (NATIVE && NATIVE.downloadsInProgress) Object.assign(S.dlProg, JSON.parse(NATIVE.downloadsInProgress() || "{}")); } catch {}
