@@ -1,5 +1,5 @@
 {
-  "app.glassreel.admin": {"v": 33, "file": "GlassReel-Admin.apk", "note": "Super Pipe is now built into GlassReel. Tap the Super Pipe tab and it opens right here, no second app needed. Press Back to return."},
+  "app.glassreel.admin": {"v": 34, "file": "GlassReel-Admin.apk", "note": "Super Pipe looks like YouTube now: big video cards, a Shorts row, pill buttons for likes and actions, and GlassReel in the ☰ menu to go back."},
   "app.glassreel": {"v": 32, "file": "GlassReel.apk", "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel."},
   "app.glassreel.tv": {"v": 32, "file": "GlassReel-TV.apk", "note": "Small fixes."}
 }
