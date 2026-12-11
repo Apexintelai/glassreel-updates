@@ -2272,7 +2272,7 @@ function openSettings() {
    ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
    ${row('Subtitle size', '', seg('subsize', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
-   ${IN_APP && spPkg() ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
+   ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
    ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
    ${row('Sleep timer', 'Start every movie with a sleep timer.', `<select class="input" data-p="sleepDef" style="width:auto;min-height:42px">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1½ hours']].map(([v, n]) => `<option value="${v}" ${+SET.sleepDef === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
@@ -4147,7 +4147,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && NA
 function openSuperPipe() {
   const pkg = spPkg(); if (!pkg) return toast('Super Pipe isn\u2019t installed on this device');
   const big = Math.min(screen.width, screen.height) >= 600;
-  const side = big && SET.spSide !== false;
+  const side = pkg !== 'inapp' && big && SET.spSide !== false;
   try { NATIVE.openApp(pkg, side); } catch { return toast('Couldn\u2019t open Super Pipe'); }
   if (side) toast('Opening Super Pipe beside GlassReel'); 
 }
