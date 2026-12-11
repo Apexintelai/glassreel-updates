@@ -1,5 +1,5 @@
 {
-  "app.glassreel.admin": {"v": 35, "file": "GlassReel-Admin.apk", "note": "Super Pipe: new-look settings, Themes (colours + moving backgrounds) and Plans in test mode."},
+  "app.glassreel.admin": {"v": 36, "file": "GlassReel-Admin.apk", "note": "Super Pipe is now GlassTube, with GlassReel's look: same colours and glow, a new menu and glassier settings."},
   "app.glassreel": {"v": 32, "file": "GlassReel.apk", "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel."},
   "app.glassreel.tv": {"v": 32, "file": "GlassReel-TV.apk", "note": "Small fixes."}
 }

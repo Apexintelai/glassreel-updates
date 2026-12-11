@@ -1743,10 +1743,10 @@ function setView(v) {
   S.view = v;
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
-  $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('') + (spPkg() && !S.offline && !isKids() ? '<button data-go="superpipe">Super Pipe</button>' : '');
+  $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('') + (spPkg() && !S.offline && !isKids() ? `<button data-go="superpipe">${spName()}</button>` : '');
   const tabs = isCin() && !S.offline ? [['home', 'Home', ICON.home], ['browse', 'Movies', CIC.film], ['series', 'Series', CIC.tv], ['hot', 'New & Hot', ICON.hot], ['list', 'My List', ICON.list], ['account', 'Settings', CIC.gear]] : avail.filter(x => x[0] !== 'account' || S.offline);
-  if (spPkg() && !S.offline && !isKids()) tabs.push(['superpipe', 'Super Pipe', SP_ICON]);
-  const SHORT = { hot: 'Hot', list: 'List', superpipe: 'Pipe', downloads: 'Saved', browse: CIN_SHORT_BROWSE(), account: 'Settings' };
+  if (spPkg() && !S.offline && !isKids()) tabs.push(['superpipe', spName(), SP_ICON]);
+  const SHORT = { hot: 'Hot', list: 'List', superpipe: spPkg() === 'inapp' ? 'Tube' : 'Pipe', downloads: 'Saved', browse: CIN_SHORT_BROWSE(), account: 'Settings' };
   $('#tabbar').innerHTML = '<i class="pill"></i>' + tabs.map(([k, n, ic]) => `<button data-go="${k}" aria-label="${n}" aria-current="${k === v}">${ic}<span class="tl">${n}</span><span class="ts">${SHORT[k] || n}</span></button>`).join('');
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
@@ -4190,6 +4190,7 @@ function listRows(ready) { return myLists().map(l => ({ l, items: l.items.map(id
 
 function CIN_SHORT_BROWSE() { return isCin() ? 'Movies' : 'Browse'; }
 // ---------- Super Pipe (the user's own video app) from the bottom bar ----------
+function spName() { return spPkg() === 'inapp' ? 'GlassTube' : 'Super Pipe'; }
 const SP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>';
 let SP_PKG = null;
 function spPkg() { if (SP_PKG !== null) return SP_PKG; try { SP_PKG = (NATIVE && NATIVE.superPipe && NATIVE.superPipe()) || ''; } catch { SP_PKG = ''; } return SP_PKG; }
