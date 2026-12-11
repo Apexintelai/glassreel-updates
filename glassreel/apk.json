@@ -1,5 +1,5 @@
 {
-  "app.glassreel.admin": { "v": 31, "file": "GlassReel-Admin.apk", "note": "New player: pause screen, episodes list and Next Episode." },
-  "app.glassreel": { "v": 31, "file": "GlassReel.apk", "note": "New player: pause screen, episodes list and Next Episode." },
-  "app.glassreel.tv": { "v": 31, "file": "GlassReel-TV.apk", "note": "New player: pause screen, episodes list and Next Episode." }
+  "app.glassreel.admin": { "v": 32, "file": "GlassReel-Admin.apk", "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel." },
+  "app.glassreel": { "v": 32, "file": "GlassReel.apk", "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel." },
+  "app.glassreel.tv": { "v": 32, "file": "GlassReel-TV.apk", "note": "Small fixes." }
 }

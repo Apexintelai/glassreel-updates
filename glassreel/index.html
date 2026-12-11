@@ -1290,6 +1290,10 @@ html body .nav .links{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidde
 html body .nav .links::-webkit-scrollbar{display:none}
 html body .nav .links button{flex:none;white-space:nowrap}
 @media(max-width:1100px){#adminBtn .ul{display:none}#adminBtn{padding:0 12px}}
+
+.tabbar .ts{display:none}
+@media(max-width:480px){.tabbar button:nth-last-child(7) ~ button .tl,.tabbar button:nth-last-child(7) .tl{display:none}.tabbar button:nth-last-child(7) ~ button .ts,.tabbar button:nth-last-child(7) .ts{display:inline}
+ .tabbar button .ts{font-size:10.5px;white-space:nowrap}}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -1396,7 +1400,7 @@ const THEMES = {
   candy: { n: 'Candy', acc: '#ff5ec4', acc2: '#5ee6ff', b: ['#6a0d52', '#0d4a6a', '#1a0616'] }
 };
 const GLASS = { clear: { n: 'Clear', blur: '4px', g: 'linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.01))' }, normal: { n: 'Normal', blur: '22px', g: '' }, frosted: { n: 'Frosted', blur: '52px', g: 'linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.14))' } };
-const SET_DEF = { smartDl: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true };
+const SET_DEF = { spSide: true, smartDl: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (SET.mode === 'retro') { SET.mode = 'cinema'; try { ls.set('gr-settings', SET); } catch {} }
 if (!ls.get('gr-settings', {}).mode) { if (SET.ui === 'solid') SET.mode = 'classic'; if (SET.ui === 'extreme') SET.extreme = true; }
@@ -1686,12 +1690,15 @@ async function refreshData(force) {
 setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 45000);
 function enterApp() { applyTheme(); markSeen(); refreshData(true); show('app'); setView(S.offline ? 'downloads' : 'home'); if (!S.offline) { startCastLink(); setTimeout(checkReminders, 1200); } }
 function setView(v) {
+  if (v === 'superpipe') { openSuperPipe(); return; }
   S.view = v;
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
-  $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('');
+  $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('') + (spPkg() && !S.offline && !isKids() ? '<button data-go="superpipe">Super Pipe</button>' : '');
   const tabs = isCin() && !S.offline ? [['home', 'Home', ICON.home], ['browse', 'Movies', CIC.film], ['series', 'Series', CIC.tv], ['hot', 'New & Hot', ICON.hot], ['list', 'My List', ICON.list], ['account', 'Settings', CIC.gear]] : avail.filter(x => x[0] !== 'account' || S.offline);
-  $('#tabbar').innerHTML = '<i class="pill"></i>' + tabs.map(([k, n, ic]) => `<button data-go="${k}" aria-current="${k === v}">${ic}<span>${n}</span></button>`).join('');
+  if (spPkg() && !S.offline && !isKids()) tabs.push(['superpipe', 'Super Pipe', SP_ICON]);
+  const SHORT = { hot: 'Hot', list: 'List', superpipe: 'Pipe', downloads: 'Saved', browse: CIN_SHORT_BROWSE(), account: 'Settings' };
+  $('#tabbar').innerHTML = '<i class="pill"></i>' + tabs.map(([k, n, ic]) => `<button data-go="${k}" aria-label="${n}" aria-current="${k === v}">${ic}<span class="tl">${n}</span><span class="ts">${SHORT[k] || n}</span></button>`).join('');
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
   paintMe(p);
@@ -2265,6 +2272,7 @@ function openSettings() {
    ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
    ${row('Subtitle size', '', seg('subsize', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
+   ${IN_APP && spPkg() ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
    ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
    ${row('Sleep timer', 'Start every movie with a sleep timer.', `<select class="input" data-p="sleepDef" style="width:auto;min-height:42px">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1½ hours']].map(([v, n]) => `<option value="${v}" ${+SET.sleepDef === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
@@ -4129,6 +4137,20 @@ function openListPicker(m) {
   wire();
 }
 function listRows(ready) { return myLists().map(l => ({ l, items: l.items.map(id => ready.find(m => m.id === id)).filter(Boolean) })).filter(x => x.items.length); }
+
+function CIN_SHORT_BROWSE() { return isCin() ? 'Movies' : 'Browse'; }
+// ---------- Super Pipe (the user's own video app) from the bottom bar ----------
+const SP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>';
+let SP_PKG = null;
+function spPkg() { if (SP_PKG !== null) return SP_PKG; try { SP_PKG = (NATIVE && NATIVE.superPipe && NATIVE.superPipe()) || ''; } catch { SP_PKG = ''; } return SP_PKG; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && NATIVE && NATIVE.superPipe) { const before = SP_PKG; SP_PKG = null; if (spPkg() !== before && S.view) setView(S.view); } });
+function openSuperPipe() {
+  const pkg = spPkg(); if (!pkg) return toast('Super Pipe isn\u2019t installed on this device');
+  const big = Math.min(screen.width, screen.height) >= 600;
+  const side = big && SET.spSide !== false;
+  try { NATIVE.openApp(pkg, side); } catch { return toast('Couldn\u2019t open Super Pipe'); }
+  if (side) toast('Opening Super Pipe beside GlassReel'); 
+}
 // ---------- TV shows, Play Something, More like this, Remind me, Cast to TV ----------
 const isEp = m => !!(m && m.show);
 const epLabel = m => isEp(m) ? `S${m.season || 1} E${m.episode || 1}` : '';
