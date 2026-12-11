@@ -3825,7 +3825,7 @@ function genreHue(g) { const fixed = { action: 355, comedy: 215, drama: 280, 'sc
 const APK_BASE = 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/';
 async function apkCheck(manual) {
   if (!NATIVE || !NATIVE.installApk) return;
-  if (!manual) { const last = ls.get('gr-apkchk', 0); if (Date.now() - last < 6 * 3600e3) return; ls.set('gr-apkchk', Date.now()); }
+  if (!manual) { const last = ls.get('gr-apkchk', 0); if (Date.now() - last < 10 * 60e3) return; ls.set('gr-apkchk', Date.now()); }
   let info = null; try { const r = await fetch(APK_BASE + 'apk.json?t=' + Date.now()); if (r.ok) info = await r.json(); } catch {}
   const mine = info && info[NATIVE.appId()];
   if (!mine || !(mine.v > NATIVE.appVersion())) { if (manual) toast(info ? 'You have the newest app' : 'Couldn\u2019t check for updates'); return; }
