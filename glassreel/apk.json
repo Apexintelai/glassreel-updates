@@ -1,5 +1,5 @@
 {
-  "app.glassreel.admin": {"v": 37, "file": "GlassReel-Admin.apk", "note": "GlassTube polish: new logo, better menu, Back closes the menu, glass settings, GlassReel colours on every screen."},
+  "app.glassreel.admin": {"v": 38, "file": "GlassReel-Admin.apk", "note": "Fixes the lighter strip at the bottom of the screen on newer Android."},
   "app.glassreel": {"v": 32, "file": "GlassReel.apk", "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel."},
   "app.glassreel.tv": {"v": 32, "file": "GlassReel-TV.apk", "note": "Small fixes."}
 }
