@@ -528,6 +528,29 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
 <style>
 #amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #fxbg{position:absolute;inset:0;width:100%;height:100%;display:none}
+.animth{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:8px}
+.animcard{position:relative;overflow:hidden;height:96px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:radial-gradient(120% 90% at 0% 0%,var(--b0),transparent 60%),radial-gradient(120% 90% at 100% 100%,var(--b1),transparent 60%),var(--b2);color:#fff;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
+.animcard.on{border:2px solid var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 30%,transparent)}
+.animcard b{position:relative;font-size:14.5px}.animcard small{position:relative;opacity:.8;font-size:12px}
+.anfx{position:absolute;inset:0;opacity:.85;pointer-events:none}
+.anfx::before,.anfx::after{content:"";position:absolute;border-radius:50%}
+.anfx-aurora{background:linear-gradient(170deg,transparent 20%,var(--a1) 40%,transparent 55%,var(--a2) 65%,transparent 80%);filter:blur(10px);opacity:.55;animation:anDrift 6s ease-in-out infinite alternate}
+.anfx-meteors::before{width:60px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);top:20%;left:60%;transform:rotate(-35deg);animation:anShoot 3.2s linear infinite}
+.anfx-meteors::after{width:3px;height:3px;background:#fff;top:30%;left:25%;box-shadow:40px 10px #fff,80px -6px #fff,110px 20px #fff,20px 30px #fff}
+.anfx-embers::before,.anfx-bubbles::before,.anfx-snow::before,.anfx-fireflies::before{width:5px;height:5px;left:20%;bottom:-6px;background:var(--a1);box-shadow:30px 10px 0 var(--a2),60px 4px 0 var(--a1),90px 14px 0 #fff,110px 2px 0 var(--a2);animation:anRise 4s linear infinite}
+.anfx-snow::before{background:#fff;box-shadow:30px 10px 0 #fff,60px 4px 0 #fff,90px 14px 0 #fff,110px 2px 0 #fff;animation:anFall 4s linear infinite;top:-6px;bottom:auto}
+.anfx-bubbles::before{width:12px;height:12px;background:transparent;border:2px solid var(--a1)}
+.anfx-fireflies::before{background:#fff6a8;box-shadow:30px 10px 6px #fff6a8,60px 4px 6px var(--a2),90px 14px 6px #fff6a8,110px 2px 6px #fff6a8;animation:anBlink 2.4s ease-in-out infinite;bottom:40%}
+.anfx-rain{background:repeating-linear-gradient(105deg,transparent 0 9px,color-mix(in srgb,var(--a2) 55%,transparent) 9px 10px);opacity:.4;animation:anRain 1s linear infinite}
+.anfx-galaxy{background:conic-gradient(from 0deg at 50% 45%,transparent,var(--a1),transparent,var(--a2),transparent);filter:blur(12px);opacity:.5;animation:anSpin 12s linear infinite}
+@keyframes anDrift{to{transform:translateX(-14%) translateY(6%)}}
+@keyframes anShoot{0%{transform:translate(0,0) rotate(-35deg);opacity:0}10%{opacity:1}40%,100%{transform:translate(-90px,60px) rotate(-35deg);opacity:0}}
+@keyframes anRise{to{transform:translateY(-110px);opacity:0}}
+@keyframes anFall{to{transform:translateY(110px)}}
+@keyframes anBlink{50%{opacity:.2}}
+@keyframes anRain{to{background-position:14px 40px}}
+@keyframes anSpin{to{transform:rotate(360deg)}}
+html[data-motion="reduced"] .anfx{animation:none!important}
 html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
 #amb i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 22s ease-in-out infinite alternate}
 #amb i:nth-child(1){width:55vmax;height:55vmax;left:-15vmax;top:-20vmax;background:var(--b1,#7a0f25)}
@@ -683,7 +706,7 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
 .themes i{width:44px;height:44px;border-radius:50%;display:block;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent}.swatch[aria-pressed=true]{border-color:#fff}
 .announce{margin:0 max(5vw,18px);padding:14px 18px;border-radius:20px;display:flex;gap:12px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 14px;padding:0 max(5vw,18px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 14px;padding:0 max(5vw,18px);align-items:start}
 .grid .mc{flex:none}
 .view{padding-top:calc(100px + var(--sat))}
 .view>h1{font-size:clamp(30px,5vw,44px);padding:0 max(5vw,18px);margin-bottom:20px}
@@ -1411,12 +1434,16 @@ const THEMES = {
 };
 const GLASS = { clear: { n: 'Clear', blur: '4px', g: 'linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.01))' }, normal: { n: 'Normal', blur: '22px', g: '' }, frosted: { n: 'Frosted', blur: '52px', g: 'linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.14))' } };
 // ---------- Moving backgrounds (Settings > Moving background) ----------
-const FX_LIST = [['off', 'Off'], ['stars', 'Starfield'], ['waves', 'Waves'], ['bubbles', 'Bubbles'], ['snow', 'Snow'], ['embers', 'Embers'], ['orbs', 'Glow orbs']];
+const FX_LIST = [['off', 'Off'], ['stars', 'Starfield'], ['snow', 'Snow'], ['waves', 'Waves'], ['bubbles', 'Bubbles', 1], ['embers', 'Embers', 1], ['orbs', 'Glow orbs', 1], ['aurora', 'Aurora', 1], ['fireflies', 'Fireflies', 1], ['rain', 'Rain', 1], ['meteors', 'Shooting stars', 1], ['galaxy', 'Galaxy swirl', 1]];
+// Animated themes: a colour theme with matching movement (paid plans, test mode)
+const ANIM_THEMES = [['northern', 'Northern Lights', 'galaxy', 'aurora'], ['nightsky', 'Night Sky', 'midnight', 'meteors'], ['campfire', 'Campfire', 'coffee', 'embers'], ['winter', 'Winter', 'arctic', 'snow'], ['deepsea', 'Deep Sea', 'ocean', 'bubbles'], ['cyberrain', 'Cyber Rain', 'cyber', 'rain'], ['fireforest', 'Firefly Forest', 'forest', 'fireflies'], ['cosmos', 'Cosmos', 'royal', 'galaxy']];
+const paidFx = () => isAdmin() || TIER() !== 'free';
+const fxLocked = k => { const f = FX_LIST.find(x => x[0] === k); return !!(f && f[2]) && !paidFx(); };
 let FX = { raf: 0, last: 0, parts: null, kind: '' };
 function fxColors() { const cs = getComputedStyle(document.documentElement); return [cs.getPropertyValue('--acc').trim() || '#ff2e4d', cs.getPropertyValue('--acc2').trim() || '#2fd6e0']; }
 function fxStart() {
   const cv = document.getElementById('fxbg'); if (!cv) return;
-  const kind = SET.fx || 'off';
+  let kind = SET.fx || 'off'; if (fxLocked(kind)) kind = 'off';
   const off = kind === 'off' || SET.motion === 'reduced' || document.documentElement.classList.contains('tv') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   cancelAnimationFrame(FX.raf); FX.raf = 0;
   if (off) { const c = cv.getContext('2d'); c && c.clearRect(0, 0, cv.width, cv.height); return; }
@@ -1433,7 +1460,7 @@ function fxDraw(cv, kind, t) {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   const [a1, a2] = fxColors();
-  const N = { stars: 140, bubbles: 28, snow: 110, embers: 70, orbs: 6, waves: 0 }[kind] || 0;
+  const N = { stars: 140, bubbles: 28, snow: 110, embers: 70, orbs: 6, waves: 0, aurora: 0, fireflies: 46, rain: 130, meteors: 120, galaxy: 260 }[kind] || 0;
   if (!FX.parts || FX.parts.length !== N) FX.parts = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), s: .3 + Math.random() * .7, p: Math.random() * 6.28 }));
   const P = FX.parts;
   if (kind === 'stars') {
@@ -1446,6 +1473,17 @@ function fxDraw(cv, kind, t) {
     c.fillStyle = '#fff'; P.forEach(o => { const y = ((o.y + t * .04 * o.s) % 1) * H, x = (o.x * W + Math.sin(t * .6 + o.p) * 20 * o.s + W) % W; c.globalAlpha = .35 + o.s * .45; c.beginPath(); c.arc(x, y, 1 + o.s * 2.4, 0, 7); c.fill(); });
   } else if (kind === 'embers') {
     P.forEach((o, i) => { const y = H - ((o.y + t * .05 * o.s) % 1) * H, x = o.x * W + Math.sin(t * 1.3 + o.p) * 10; const life = 1 - (H - y) / H; c.globalAlpha = Math.max(0, life) * .9; c.fillStyle = i % 2 ? a1 : '#ffb347'; c.beginPath(); c.arc(x, y, 1 + o.s * 2, 0, 7); c.fill(); });
+  } else if (kind === 'aurora') {
+    for (let l = 0; l < 3; l++) { const g = c.createLinearGradient(0, 0, 0, H * .7); const col = l === 1 ? a2 : a1; g.addColorStop(0, 'transparent'); g.addColorStop(.5, col); g.addColorStop(1, 'transparent'); c.globalAlpha = .13 + l * .03; c.fillStyle = g; c.beginPath(); c.moveTo(0, H * .1); for (let x = 0; x <= W + 10; x += 10) { const y = H * (.18 + l * .07) + Math.sin(x / W * 5 + t * (.25 + l * .1) + l) * H * .06 + Math.sin(x / W * 11 - t * .4) * H * .02; c.lineTo(x, y); } for (let x = W + 10; x >= 0; x -= 10) { const y = H * (.42 + l * .07) + Math.sin(x / W * 4 - t * (.2 + l * .08)) * H * .05; c.lineTo(x, y); } c.closePath(); c.fill(); }
+  } else if (kind === 'fireflies') {
+    P.forEach((o, i) => { const x = W * (o.x + .05 * Math.sin(t * .3 * (1 + o.s) + o.p)), y = H * (o.y + .04 * Math.cos(t * .25 * (1 + o.s) + o.p * 2)), glow = .5 + .5 * Math.sin(t * (1.5 + o.s) + o.p); const r = 2 + o.s * 3; const g = c.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, i % 3 ? '#fff6a8' : a2); g.addColorStop(1, 'transparent'); c.globalAlpha = glow * .8; c.fillStyle = g; c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); });
+  } else if (kind === 'rain') {
+    c.strokeStyle = a2; c.lineWidth = 1.2; P.forEach(o => { const y = ((o.y + t * .9 * (.6 + o.s)) % 1.1) * H - H * .05, x = (o.x * W + y * .12) % W, len = 10 + o.s * 18; c.globalAlpha = .18 + o.s * .3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + len * .12, y + len); c.stroke(); });
+  } else if (kind === 'meteors') {
+    P.forEach((o, i) => { if (i < 100) { const tw = .4 + .6 * (.5 + .5 * Math.sin(t * (1 + o.s) + o.p)); c.globalAlpha = tw * .7; c.fillStyle = '#fff'; c.beginPath(); c.arc(o.x * W, o.y * H, .5 + o.s, 0, 7); c.fill(); return; }
+      const cyc = 6 + o.s * 6, ph = ((t + o.p * 3) % cyc) / cyc; if (ph > .18) return; const k = ph / .18, x0 = o.x * W * .8 + W * .2, y0 = o.y * H * .4, x = x0 - k * W * .45, y = y0 + k * H * .3; const g = c.createLinearGradient(x, y, x + 90, y - 60); g.addColorStop(0, '#fff'); g.addColorStop(1, 'transparent'); c.globalAlpha = 1 - k; c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 90, y - 60); c.stroke(); });
+  } else if (kind === 'galaxy') {
+    const cx = W * .5, cy = H * .38, R = Math.max(W, H) * .55; P.forEach((o, i) => { const arm = i % 3, d = o.s * o.s, ang = arm * 2.094 + d * 5.5 + t * (.05 + (1 - d) * .06) + o.p * .15; const x = cx + Math.cos(ang) * d * R, y = cy + Math.sin(ang) * d * R * .55; c.globalAlpha = .25 + (1 - d) * .55; c.fillStyle = i % 5 ? '#fff' : (arm ? a1 : a2); c.beginPath(); c.arc(x, y, .6 + (1 - d) * 1.4, 0, 7); c.fill(); });
   } else if (kind === 'orbs') {
     P.forEach((o, i) => { const x = W * (o.x + .2 * Math.sin(t * .07 * (1 + o.s) + o.p)), y = H * (o.y + .15 * Math.cos(t * .09 * (1 + o.s) + o.p)), r = Math.max(W, H) * (.18 + o.s * .14); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, i % 2 ? a1 : a2); g.addColorStop(1, 'transparent'); c.globalAlpha = .22; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); });
   }
@@ -2302,7 +2340,8 @@ function openSettings() {
    <h3 class="sech">Look</h3>
    ${row('Layout', 'Cinema has big rows and a banner. Grid is a simple library of posters.', seg('layout', [['cinema', 'Cinema'], ['grid', 'Grid']]))}
    ${row('Colour theme', 'Changes the colours everywhere. “My profile’s theme” keeps each profile’s own colours.', `<select class="input" data-s2="theme" style="width:auto;min-height:42px">${[['', 'My profile’s theme'], ...Object.entries(THEMES).map(([k, t]) => [k, t.n])].map(([v, n]) => `<option value="${v}" ${(SET.theme || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${row('Moving background', 'Animated background behind everything. Uses a little more battery.', `<select class="input" data-s2="fx" style="width:auto;min-height:42px">${FX_LIST.map(([v, n]) => `<option value="${v}" ${(SET.fx || 'off') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+   ${row('Moving background', 'Animated background behind everything. Uses a little more battery.', `<select class="input" data-s2="fx" style="width:auto;min-height:42px">${FX_LIST.map(([v, n, paid]) => `<option value="${v}" ${(SET.fx || 'off') === v ? 'selected' : ''}>${paid && !paidFx() ? '🔒 ' : ''}${n}</option>`).join('')}</select>`)}
+   <h3 class="sech">Animated themes</h3><p class="mute small" style="margin:-4px 0 10px">Colours with matching movement.${paidFx() ? '' : ' Part of the paid plans (test mode).'}</p><div class="animth">${ANIM_THEMES.map(([id, n, th, fx]) => { const T = THEMES[th] || THEMES.crimson; const on = SET.theme === th && SET.fx === fx && !fxLocked(fx); return `<button class="animcard${on ? ' on' : ''}" data-anim="${id}" style="--a1:${T.acc};--a2:${T.acc2};--b0:${T.b[0]};--b1:${T.b[1]};--b2:${T.b[2]}"><span class="anfx anfx-${fx}"></span><b>${n}</b><small>${on ? 'In use' : paidFx() ? 'Tap to use' : '🔒 Plus'}</small></button>`; }).join('')}</div>
    <h3 class="sech">UI mode</h3>
    <p class="mute small" style="margin:0 0 4px">Each one restyles the whole app. Your colour theme works with all of them.</p>
    <div class="modes">${UI_MODES.map(([k, n, d, bg, nav, card]) => `<button class="modecard" data-k="mode" data-v="${k}" aria-pressed="${(UI_MODES.some(x => x[0] === SET.mode) ? SET.mode : 'liquid') === k}"><div class="mp" style="${bg}"><i class="n" style="${nav}"></i><i class="c1" style="${card}"></i><i class="c2" style="${card}"></i><i class="c3" style="${card}"></i><i class="t" style="${nav}"></i></div><b>${n}</b><span>${d}</span></button>`).join('')}</div>
@@ -2372,7 +2411,8 @@ function openSettings() {
   const nb = ov.querySelector('[data-nb]'); if (nb) nb.onchange = () => { try { NATIVE.setBootStart(nb.checked); } catch {} toast(nb.checked ? 'GlassReel will start sharing after a restart' : 'Off'); };
   ov.querySelectorAll('[data-t]').forEach(i => i.onchange = () => { SET[i.dataset.t] = i.checked; saveSet(); if (i.dataset.t === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(i.checked); } catch {} } if (i.dataset.t === 'heroRotate' && !i.checked) clearInterval(S.heroT); if (i.dataset.t === 'shortsTab') setView(!SET.shortsTab && S.view === 'shorts' ? 'home' : S.view); render(); });
   ov.querySelector('[data-s]').onchange = e => { SET.sort = e.target.value; S.bs = undefined; saveSet(); render(); };
-  ov.querySelectorAll('[data-s2]').forEach(sel => sel.onchange = () => { SET[sel.dataset.s2] = sel.value; if (sel.dataset.s2 === 'theme') SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); });
+  ov.querySelectorAll('[data-anim]').forEach(b => b.onclick = () => { const a = ANIM_THEMES.find(x => x[0] === b.dataset.anim); if (!a) return; if (!paidFx()) { closeSet(ov); return openPlus('Animated themes are part of the paid plans.'); } SET.theme = a[2]; SET.fx = a[3]; SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); toast(a[1] + ' is on'); });
+  ov.querySelectorAll('[data-s2]').forEach(sel => sel.onchange = () => { if (sel.dataset.s2 === 'fx' && fxLocked(sel.value)) { sel.value = SET.fx || 'off'; closeSet(ov); return openPlus('This moving background is part of the paid plans.'); } SET[sel.dataset.s2] = sel.value; if (sel.dataset.s2 === 'theme') SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); });
   wireDrive(ov);
   ov.querySelectorAll('[data-glset]').forEach(b => b.onclick = () => { const pp = prof(); if (!pp) return; pp.glass = b.dataset.glset; saveState(); applyTheme(); ov.querySelectorAll('[data-glset]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const ob = ov.querySelector('#otaBtn'); if (ob) ob.onclick = () => { ob.disabled = true; ob.textContent = 'Checking…'; NATIVE.otaCheck(); };
