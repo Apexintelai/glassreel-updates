@@ -527,7 +527,9 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
 
 <style>
 #amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#fxbg{position:absolute;inset:0;width:100%;height:100%;display:none}
+#fxbg{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:15;pointer-events:none;mix-blend-mode:screen}
+html[data-fx="aurora"] #fxbg,html[data-fx="galaxy"] #fxbg,html[data-fx="orbs"] #fxbg,html[data-fx="waves"] #fxbg{opacity:.75}
+html.tv #fxbg{display:none!important}
 .animth{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:8px}
 .animcard{position:relative;overflow:hidden;height:96px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:radial-gradient(120% 90% at 0% 0%,var(--b0),transparent 60%),radial-gradient(120% 90% at 100% 100%,var(--b1),transparent 60%),var(--b2);color:#fff;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
 .animcard.on{border:2px solid var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 30%,transparent)}
@@ -568,7 +570,7 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
 .formcol{display:grid;gap:14px}
 .err{color:#ff8a9b;font-size:14px;min-height:1.2em}
 </style>
-<div id="amb"><i></i><i></i><i></i><canvas id="fxbg"></canvas></div>
+<div id="amb"><i></i><i></i><i></i></div><canvas id="fxbg" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="half"><stop offset="50%" stop-color="#ffc94d"/><stop offset="50%" stop-color="rgba(255,255,255,.22)"/></linearGradient></defs></svg>
 
 <!-- choose mode (app) -->
@@ -1444,7 +1446,7 @@ function fxColors() { const cs = getComputedStyle(document.documentElement); ret
 function fxStart() {
   const cv = document.getElementById('fxbg'); if (!cv) return;
   let kind = SET.fx || 'off'; if (fxLocked(kind)) kind = 'off';
-  const off = kind === 'off' || SET.motion === 'reduced' || document.documentElement.classList.contains('tv') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const off = kind === 'off' || SET.motion === 'reduced' || document.documentElement.classList.contains('tv');
   cancelAnimationFrame(FX.raf); FX.raf = 0;
   if (off) { const c = cv.getContext('2d'); c && c.clearRect(0, 0, cv.width, cv.height); return; }
   if (FX.kind !== kind) { FX.parts = null; FX.kind = kind; }
@@ -1485,7 +1487,7 @@ function fxDraw(cv, kind, t) {
   } else if (kind === 'galaxy') {
     const cx = W * .5, cy = H * .38, R = Math.max(W, H) * .55; P.forEach((o, i) => { const arm = i % 3, d = o.s * o.s, ang = arm * 2.094 + d * 5.5 + t * (.05 + (1 - d) * .06) + o.p * .15; const x = cx + Math.cos(ang) * d * R, y = cy + Math.sin(ang) * d * R * .55; c.globalAlpha = .25 + (1 - d) * .55; c.fillStyle = i % 5 ? '#fff' : (arm ? a1 : a2); c.beginPath(); c.arc(x, y, .6 + (1 - d) * 1.4, 0, 7); c.fill(); });
   } else if (kind === 'orbs') {
-    P.forEach((o, i) => { const x = W * (o.x + .2 * Math.sin(t * .07 * (1 + o.s) + o.p)), y = H * (o.y + .15 * Math.cos(t * .09 * (1 + o.s) + o.p)), r = Math.max(W, H) * (.18 + o.s * .14); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, i % 2 ? a1 : a2); g.addColorStop(1, 'transparent'); c.globalAlpha = .22; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); });
+    P.forEach((o, i) => { const x = W * (o.x + .2 * Math.sin(t * .22 * (1 + o.s) + o.p)), y = H * (o.y + .15 * Math.cos(t * .27 * (1 + o.s) + o.p)), r = Math.max(W, H) * (.18 + o.s * .14); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, i % 2 ? a1 : a2); g.addColorStop(1, 'transparent'); c.globalAlpha = .22; c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); });
   }
   c.globalAlpha = 1;
 }
