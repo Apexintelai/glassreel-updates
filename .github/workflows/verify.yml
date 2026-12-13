@@ -1,8 +1,0 @@
-name: verify
-on: workflow_dispatch
-jobs:
-  v:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -s -D - --max-time 60 https://glassreel.onrender.com/api/info | sed 's/<[^>]*>/ /g' | tr -s ' \n' | head -c 1500; echo
