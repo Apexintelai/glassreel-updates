@@ -1537,7 +1537,30 @@ async function api(path, opt = {}) {
   return j;
 }
 const mediaUrl = p => p ? S.base + p : '';
-const videoUrl = m => `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
+// ---------- Drive mode: when the GlassReel server can't be reached, play straight from the Google Drive folder ----------
+const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
+const driveUrl = id => `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
+const videoUrl = m => m && m.driveFile ? driveUrl(m.driveFile) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
+async function enterDriveMode() {
+  if (S.driveMode) return true;
+  let files = [];
+  try {
+    const q = encodeURIComponent(`'${GDRIVE.folder}' in parents and trashed=false and mimeType contains 'video/'`);
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType)&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
+    const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Drive error'); files = j.files || [];
+  } catch (e) { toast('Can\u2019t reach GlassReel or Google Drive right now.'); return false; }
+  const norm = t => String(t || '').toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
+  S.movies = files.map(f => {
+    const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
+    return Object.assign({}, m || { id: 'd' + f.id, title: f.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').trim(), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
+  });
+  S.driveMode = true; S.offline = false; S.user = S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' };
+  if (!S.st) S.st = normState((ls.get('gr-cache', null) || {}).st);
+  toast('GlassReel server is down. Playing straight from Google Drive.');
+  try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
+  return true;
+}
 
 // ---------- toast & dialogs ----------
 let toastT;
@@ -1595,6 +1618,7 @@ async function freshLoad(tries) {
     if (!$('#app').hidden) { if (!topOv() && $('#player').hidden && S.view !== 'search') render(); try { paintMe(); } catch {} }
     else if (!$('#who').hidden) showWho();
   } catch (e) {
+    if (CLOUD && (e.status === 503 || ((e.net || e.status >= 500) && tries >= 2)) && !S.driveMode) { enterDriveMode(); return; }
     if (e.net || (e.status && e.status >= 500)) { if (tries < 30) setTimeout(() => freshLoad(tries + 1), tries < 3 ? 3000 : 6000); else { if (tries === 30) toast('Can\u2019t reach GlassReel right now. Showing your saved list.'); setTimeout(() => freshLoad(31), 30000); } }
     else { S.fromCache = false; ls.set('gr-cache', null); showAuth(e.message); }
   }
@@ -1620,6 +1644,7 @@ async function boot() {
     saveCache();
     showWho(true);
   } catch (e) {
+    if (CLOUD && (e.net || e.status >= 500) && await enterDriveMode()) return;
     if (e.net) { if (S.user && isPlus() && hasDownloads()) { goOffline(); toast('You are offline. Showing your downloads.'); } else if (CLOUD) { show('setup'); $('#modePick').hidden = true; $('#finding').hidden = false; $('#findMsg').textContent = 'Can\u2019t reach GlassReel online. Check your internet, then tap Try again.'; $('#findBack').hidden = true; } else if (IS_FILE) { S.base = ''; connect(); } else showAuth(e.message); }
     else if (S.token) showAuth(e.message);
   }
