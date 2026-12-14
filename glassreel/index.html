@@ -1636,8 +1636,8 @@ async function enterDriveMode() {
   let files = [];
   try {
     const q = encodeURIComponent(`'${GDRIVE.folder}' in parents and trashed=false and mimeType contains 'video/'`);
-    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType)&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
-    const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Drive error'); files = j.files || [];
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType,createdTime)&orderBy=createdTime%20desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
+    const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Drive error'); files = j.files || []; { const seen = new Set(); files = files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); } // same name twice: keep the newest copy
   } catch (e) { toast('Can\u2019t reach GlassReel or Google Drive right now.'); return false; }
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
