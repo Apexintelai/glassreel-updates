@@ -30,6 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 [hidden]{display:none!important}
+.acctrow{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 0;max-width:420px;padding:0 16px}.acctrow .who{font-size:13.5px;opacity:.7}.acctrow .accts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.acctrow .acct{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font:inherit;cursor:pointer}.acctrow .acct b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);font-size:13px}
 /* the page always fills the whole screen, so no lighter strip shows under short screens on phones */
 html{min-height:100%}body{min-height:100vh;min-height:100lvh}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(var(--blur,24px)) saturate(180%);backdrop-filter:blur(var(--blur,24px)) saturate(180%);border:1px solid var(--edge);
@@ -600,6 +601,7 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
  <div class="card glass">
   <div class="logo"><svg class="grlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg>Glass<b>Reel</b></div>
   <p class="mute small" id="authHint" style="margin:14px 0 0"></p><div class="tabs2" role="tablist"><button id="tLogin" role="tab" aria-selected="true">Log in</button><button id="tSign" role="tab" aria-selected="false">Create account</button></div>
+  <button type="button" class="btn gl small" id="authBack" hidden style="margin:10px auto 0;display:block">← Back to my account</button>
   <form id="authForm" class="formcol">
    <label class="f">Username<input class="input" id="uIn" autocomplete="username" autocapitalize="off" required></label>
    <label class="f">Password<input class="input" id="pIn" type="password" autocomplete="current-password" required></label>
@@ -626,6 +628,7 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
   <h1>Who's watching?</h1>
   <div class="profs" id="profs"></div>
   <p style="text-align:center;margin-top:30px"><button class="btn gl" id="manageBtn">Manage profiles</button></p>
+  <div id="acctRow" class="acctrow"></div>
  </div>
 </section>
 
@@ -1736,7 +1739,7 @@ $('#findBack').onclick = () => { try { NATIVE.stopFind(); } catch {} showSetup()
 $('#offlineBtn').onclick = () => goOffline();
 
 function showAuth(msg) {
-  show('auth'); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
+  show('auth'); $('#authBack').hidden = !(S.addingAcct && ACCTS().length); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
   $('#authHint').textContent = S.mode === 'host' && !S.hasAdmin ? 'Create your admin account. Only you can upload movies.' : '';
 }
 function setAuthMode(sign) {
@@ -1749,12 +1752,37 @@ $('#authForm').onsubmit = async e => {
   e.preventDefault(); const btn = $('#authGo'); btn.disabled = true; $('#authErr').textContent = '';
   try {
     const r = await api(S.signup ? '/api/signup' : '/api/login', { method: 'POST', body: { username: $('#uIn').value.trim(), password: $('#pIn').value } });
-    S.token = r.token; S.user = r.user; S.hasAdmin = true; ls.set('gr-token', S.token); ls.set('gr-user', S.user); $('#pIn').value = '';
+    S.token = r.token; S.user = r.user; S.hasAdmin = true; ls.set('gr-token', S.token); ls.set('gr-user', S.user); $('#pIn').value = ''; S.addingAcct = false; S.pid = ''; ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false; rememberAcct();
     await boot();
   } catch (er) { $('#authErr').textContent = er.message; }
   btn.disabled = false;
 };
+// ---------- several accounts on one device ----------
+const ACCTS = () => ls.get('gr-accts', []) || [];
+function rememberAcct() {
+  if (!S.token || !S.user) return;
+  const list = ACCTS().filter(a => a.user && a.user.id !== S.user.id);
+  list.unshift({ token: S.token, user: S.user, base: S.base }); ls.set('gr-accts', list.slice(0, 8));
+}
+function forgetAcct(id) { ls.set('gr-accts', ACCTS().filter(a => a.user && a.user.id !== id)); }
+async function switchAcct(a) {
+  if (!a) return; closeAllOv();
+  S.token = a.token; S.user = a.user; S.pid = ''; ls.set('gr-token', a.token); ls.set('gr-user', a.user); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false; S.driveMode = false;
+  await boot();
+}
+function drawAccts() {
+  const box = $('#acctRow'); if (!box) return; if (S.user && S.token && !S.driveMode) rememberAcct();
+  if (!S.user || S.driveMode) { box.innerHTML = S.driveMode ? '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>' : ''; return; }
+  const others = ACCTS().filter(a => a.user && a.user.id !== S.user.id && (!a.base || a.base === S.base));
+  box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.name || S.user.username || '')}</b></div>`
+    + (others.length ? `<div class="accts">${others.map((a, i) => `<button class="acct" data-acct="${i}"><b>${esc(String(a.user.name || '?').slice(0, 1).toUpperCase())}</b>${esc(a.user.name || a.user.username || 'Account')}</button>`).join('')}</div>` : '')
+    + `<button class="btn gl small" id="otherAcct">Sign in to another account</button>`;
+  box.querySelectorAll('[data-acct]').forEach(b => b.onclick = () => switchAcct(others[+b.dataset.acct]));
+  $('#otherAcct').onclick = () => { rememberAcct(); S.addingAcct = true; S.signup = false; showAuth(''); $('#uIn').value = ''; $('#pIn').value = ''; $('#uIn').focus(); };
+}
+$('#authBack').onclick = () => { const a = ACCTS()[0]; S.addingAcct = false; if (a) switchAcct(a); };
 function logout(expired) {
+  if (S.user) forgetAcct(S.user.id);
   if (S.token && !expired) api('/api/logout', { method: 'POST' }).catch(() => {});
   S.token = ''; S.user = null; S.pid = ''; ls.del('gr-token'); ls.del('gr-user'); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false;
   closeAllOv(); showAuth(expired ? 'Please log in again.' : '');
@@ -1804,7 +1832,7 @@ async function showWho(boot) {
 function drawWho() {
   $('#profs').innerHTML = S.st.profiles.map(p => `<button class="prof" data-p="${esc(p.id)}"><span style="position:relative">${avatar(p)}${p.kids ? '<span class="kid">KIDS</span>' : ''}${p.pin && !S.manage ? '<span class="kid" style="left:auto;right:-6px;background:#fff;color:#111">PIN</span>' : ''}${S.manage ? `<span class="x">${ICON.x}</span>` : ''}</span>${esc(p.name)}</button>`).join('')
     + (S.st.profiles.length < 5 ? `<button class="prof" id="addProf"><span class="av add">+</span>Add profile</button>` : '');
-  $('#manageBtn').textContent = S.manage ? 'Done' : 'Manage profiles';
+  $('#manageBtn').textContent = S.manage ? 'Done' : 'Manage profiles'; drawAccts();
   document.querySelectorAll('#profs [data-p]').forEach(b => b.onclick = async () => {
     const p = S.st.profiles.find(x => x.id === b.dataset.p); if (!p) return;
     if (S.manage) {
