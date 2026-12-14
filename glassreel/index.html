@@ -1590,7 +1590,7 @@ async function enterDriveMode() {
     return Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
   });
   S.driveMode = true; S.offline = false; S.user = S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' };
-  if (!S.st) S.st = normState((ls.get('gr-cache', null) || {}).st);
+  S.st = normState(S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st);
   if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: 'Me' }];
   toast('GlassReel server is down. Playing straight from Google Drive.'); driveBanners();
   try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
