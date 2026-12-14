@@ -246,6 +246,22 @@ html[data-compact="1"] .grid{grid-template-columns:repeat(auto-fill,minmax(112px
 .sbatch{display:grid;gap:10px}
 .sbatch .one{display:grid;gap:6px;padding:12px 14px;border-radius:18px}
 
+
+/* Sign-in screen always looks like Netflix's: black + red, no theme colours or moving effects */
+#auth.nfauth{z-index:30;isolation:isolate;background:#000!important;color:#fff!important;font-family:Inter,system-ui,sans-serif!important}
+body:has(#auth.nfauth:not([hidden])) #fxbg,body:has(#auth.nfauth:not([hidden])) #amb{display:none!important}
+#auth.nfauth *{font-family:Inter,system-ui,sans-serif!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#auth.nfauth .logo b,#auth.nfauth .logo{color:#e50914!important}
+#auth.nfauth .nfhead{display:flex!important;justify-content:flex-start!important;text-align:left!important}
+#auth.nfauth .nfcard{background:rgba(0,0,0,.75)!important;border:0!important;box-shadow:none!important;color:#fff!important}
+#auth.nfauth .nfcard h1{color:#fff!important}
+#auth.nfauth .nff input{background:rgba(22,22,22,.7)!important;color:#fff!important;border:1px solid rgba(128,128,128,.7)!important;border-radius:4px!important;box-shadow:none!important}
+#auth.nfauth .nff input:focus{border-color:#fff!important;box-shadow:0 0 0 1px #fff!important}
+#auth.nfauth .nff span{color:#b3b3b3!important}
+#auth.nfauth .nfgo{background:#e50914!important;color:#fff!important;border:0!important;border-radius:4px!important;box-shadow:none!important;background-image:none!important}
+#auth.nfauth .nfgo:hover{background:#c11119!important}
+#auth.nfauth a,#auth.nfauth button:not(.nfgo){color:#fff!important}
+#auth.nfauth .small,#auth.nfauth p{color:#b3b3b3!important}
 </style>
 <style>
 /* ---------- mini player (picture-in-picture inside the app) ---------- */
@@ -561,7 +577,6 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
 #amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #fxbg{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:15;pointer-events:none;mix-blend-mode:screen}
 html[data-fx="aurora"] #fxbg,html[data-fx="galaxy"] #fxbg,html[data-fx="orbs"] #fxbg,html[data-fx="waves"] #fxbg{opacity:.75}
-html.tv #fxbg{display:none!important}
 .animth{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:8px}
 .animcard{position:relative;overflow:hidden;overflow:clip;height:96px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:radial-gradient(120% 90% at 0% 0%,var(--b0),transparent 60%),radial-gradient(120% 90% at 100% 100%,var(--b1),transparent 60%),var(--b2);color:#fff;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
 .animcard.on{border:2px solid var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 30%,transparent)}
@@ -1488,13 +1503,13 @@ function fxColors() { const cs = getComputedStyle(document.documentElement); ret
 function fxStart() {
   const cv = document.getElementById('fxbg'); if (!cv) return;
   let kind = SET.fx || 'off'; if (fxLocked(kind)) kind = 'off';
-  const off = kind === 'off' || SET.motion === 'reduced' || document.documentElement.classList.contains('tv');
+  const off = kind === 'off' || SET.motion === 'reduced';
   cancelAnimationFrame(FX.raf); FX.raf = 0;
   if (off) { const c = cv.getContext('2d'); c && c.clearRect(0, 0, cv.width, cv.height); return; }
   if (FX.kind !== kind) { FX.parts = null; FX.kind = kind; }
   const loop = t => {
     FX.raf = requestAnimationFrame(loop);
-    if (document.hidden || t - FX.last < 33) return; // ~30 fps is plenty for a background
+    if (document.hidden || t - FX.last < (document.documentElement.classList.contains('tv') ? 50 : 33)) return; // ~30 fps is plenty for a background
     FX.last = t; fxDraw(cv, kind, t / 1000);
   };
   FX.raf = requestAnimationFrame(loop);
