@@ -30,6 +30,34 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 [hidden]{display:none!important}
+/* Netflix-style sign-in */
+#auth.nfauth{display:block;min-height:100vh;min-height:100dvh;position:relative;background:#000;padding:0}
+#auth.nfauth[hidden]{display:none!important}
+.nfbg{position:absolute;inset:0;overflow:hidden;background:#000 center/cover;opacity:.55}
+.nfbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 40%,rgba(0,0,0,.85) 100%),radial-gradient(80% 60% at 50% 45%,transparent,rgba(0,0,0,.6))}
+.nfbg .wall{position:absolute;inset:-6%;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;transform:rotate(-8deg) scale(1.12)}
+.nfbg .wall i{aspect-ratio:2/3;border-radius:6px;background:#222 center/cover}
+.nfhead{position:relative;z-index:2;padding:22px max(4vw,20px)}
+.nfhead .logo{display:flex;justify-content:flex-start;width:max-content;margin:0!important;transform:scale(1.15);transform-origin:left center}
+.nfcard{position:relative;z-index:2;width:min(450px,100% - 32px);margin:2vh auto 60px;background:rgba(0,0,0,.72);border-radius:8px;padding:48px 56px 56px;color:#fff}
+.nfcard h1{font:700 32px/1.2 Inter,system-ui,sans-serif;margin:0 0 26px;letter-spacing:0}
+.nfhint{color:#b3b3b3;font-size:14px;margin:-12px 0 18px}.nfhint:empty{display:none}
+.nfform{display:flex;flex-direction:column;gap:16px}
+.nff{position:relative;display:block}
+.nff input{width:100%;height:56px;box-sizing:border-box;border:1px solid rgba(128,128,128,.7);border-radius:4px;background:rgba(22,22,22,.7);color:#fff;font:400 16px Inter,system-ui,sans-serif;padding:24px 16px 6px;outline:none;transition:border-color .15s}
+.nff input:focus{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.nff span{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#b3b3b3;font-size:16px;pointer-events:none;transition:all .15s}
+.nff input:focus+span,.nff input:not(:placeholder-shown)+span{top:16px;font-size:12px}
+.nfshow{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:#b3b3b3;font:600 12px Inter,sans-serif;cursor:pointer;letter-spacing:.04em}
+.nfgo{height:46px;border:0;border-radius:4px;background:#e50914;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;margin-top:8px}
+.nfgo:hover{background:#c11119}.nfgo:disabled{opacity:.6}
+.nfcard .err{color:#e87c03;font-size:14px;min-height:0}.nfcard .err:empty{display:none}
+.nflink{background:none;border:0;color:#fff;font:500 15px Inter,sans-serif;cursor:pointer;margin:18px 0 0;padding:0}
+.nflink:hover{text-decoration:underline}
+.nfswitch{color:#b3b3b3;font-size:16px;margin:26px 0 0}.nfswitch a{color:#fff;font-weight:600;cursor:pointer;text-decoration:none}.nfswitch a:hover{text-decoration:underline}
+@media (max-width:600px){.nfcard{background:transparent;padding:16px 8px 40px;margin-top:0}.nfbg{opacity:.3}}
+html.tv .nfcard{margin-top:4vh}
+
 .acctrow{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 0;max-width:420px;padding:0 16px}.acctrow .who{font-size:13.5px;opacity:.7}.acctrow .accts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.acctrow .acct{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font:inherit;cursor:pointer}.acctrow .acct b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);font-size:13px}
 /* the page always fills the whole screen, so no lighter strip shows under short screens on phones */
 html{min-height:100%}body{min-height:100vh;min-height:100lvh}
@@ -99,7 +127,10 @@ html.tv #amb{display:none}
 html.tv .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(140deg,rgba(62,62,78,.92),rgba(20,20,28,.94))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.5)}
 html.tv .btn.gl{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.12)}
 html.tv *{transition-property:transform,opacity!important;transition-duration:.15s!important}
-html.tv :focus{outline:3px solid #fff!important;outline-offset:3px}
+html.tv :focus{outline:3px solid #fff!important;outline-offset:4px;border-radius:14px}
+html.tv .prof:focus,html.tv .acct:focus,html.tv .animcard:focus{outline:none!important}
+html.tv .prof:focus .av{box-shadow:0 0 0 4px #fff,0 0 34px color-mix(in srgb,var(--acc) 70%,transparent)!important;transform:translateY(-4px) scale(1.08)}
+html.tv .acct:focus,html.tv .animcard:focus{box-shadow:0 0 0 3px #fff,0 0 24px color-mix(in srgb,var(--acc) 60%,transparent)}
 html.tv .mc:hover{transform:none}
 html.tv .mc:focus{transform:scale(1.08);outline:none!important}
 html.tv .mc:focus .po{box-shadow:0 0 0 4px #fff}
@@ -597,17 +628,21 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
 </section>
 
 <!-- login / sign up -->
-<section id="auth" class="screen" hidden>
- <div class="card glass">
-  <div class="logo"><svg class="grlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg>Glass<b>Reel</b></div>
-  <p class="mute small" id="authHint" style="margin:14px 0 0"></p><div class="tabs2" role="tablist"><button id="tLogin" role="tab" aria-selected="true">Log in</button><button id="tSign" role="tab" aria-selected="false">Create account</button></div>
-  <button type="button" class="btn gl small" id="authBack" hidden style="margin:10px auto 0;display:block">← Back to my account</button>
-  <form id="authForm" class="formcol">
-   <label class="f">Username<input class="input" id="uIn" autocomplete="username" autocapitalize="off" required></label>
-   <label class="f">Password<input class="input" id="pIn" type="password" autocomplete="current-password" required></label>
+<section id="auth" class="screen nfauth" hidden>
+ <div class="nfbg" id="nfBg" aria-hidden="true"></div>
+ <header class="nfhead"><div class="logo"><svg class="grlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg>Glass<b>Reel</b></div></header>
+ <div class="nfcard">
+  <h1 id="authTitle">Sign In</h1>
+  <p class="nfhint" id="authHint"></p>
+  <div class="tabs2" role="tablist" hidden><button id="tLogin" role="tab" aria-selected="true">Log in</button><button id="tSign" role="tab" aria-selected="false">Create account</button></div>
+  <form id="authForm" class="nfform">
+   <label class="nff"><input id="uIn" autocomplete="username" autocapitalize="off" placeholder=" " required><span>Username</span></label>
+   <label class="nff"><input id="pIn" type="password" autocomplete="current-password" placeholder=" " required><span>Password</span><button type="button" class="nfshow" id="pShow">SHOW</button></label>
    <div class="err" id="authErr"></div>
-   <button class="btn pri" type="submit" id="authGo">Log in</button>
+   <button class="nfgo" type="submit" id="authGo">Sign In</button>
   </form>
+  <button type="button" class="nflink" id="authBack" hidden>&larr; Back to my account</button>
+  <p class="nfswitch" id="authSwitch"></p>
   <button class="btn gl sm" id="changeSrv" style="margin-top:14px" hidden>Change mode</button>
  </div>
 </section>
@@ -1408,7 +1443,9 @@ const TIER_N = Object.fromEntries(TIER_LIST);
 const IS_DESKTOP = location.hostname === '127.0.0.1' && location.port === '47821';
 const TIER = () => IS_DESKTOP ? 'pro' : S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
 const isPlus = () => IS_DESKTOP || !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
-const adFree = () => !!(S.user && (S.user.admin || ['premium', 'pro'].includes(TIER())));
+// No ads for everyone for 4 days (until Fri 18 Dec 2026, 2:06 p.m. Vancouver time); ads come back on their own after that
+const NO_ADS_UNTIL = Date.parse('2026-12-18T22:06:00Z');
+const adFree = () => Date.now() < NO_ADS_UNTIL || !!(S.user && (S.user.admin || ['premium', 'pro'].includes(TIER())));
 const mobileOK = () => !!(S.user && (S.user.admin || ['plusPremium', 'plus', 'premium', 'pro'].includes(TIER())));
 const AD_SECONDS = { free: 100, plusPremium: 40, plus: 40 };
 const adSeconds = () => adFree() ? 0 : (AD_SECONDS[TIER()] || 0);
@@ -1744,8 +1781,22 @@ function showAuth(msg) {
 }
 function setAuthMode(sign) {
   S.signup = sign; $('#tLogin').setAttribute('aria-selected', !sign); $('#tSign').setAttribute('aria-selected', sign);
-  $('#authGo').textContent = sign ? 'Create account' : 'Log in'; $('#pIn').autocomplete = sign ? 'new-password' : 'current-password';
+  $('#authTitle').textContent = sign ? 'Sign Up' : 'Sign In';
+  $('#authGo').textContent = sign ? 'Create account' : 'Sign In'; $('#pIn').autocomplete = sign ? 'new-password' : 'current-password';
+  $('#authSwitch').innerHTML = sign ? 'Already have an account? <a id="swAuth" tabindex="0">Sign in.</a>' : 'New to GlassReel? <a id="swAuth" tabindex="0">Sign up now.</a>';
+  const sw = $('#swAuth'); sw.onclick = () => setAuthMode(!sign); sw.onkeydown = e => { if (e.key === 'Enter') setAuthMode(!sign); };
+  try { authWall(); } catch {}
 }
+// dim wall of posters behind the sign-in box, from movies this device has seen
+function authWall() {
+  const bg = $('#nfBg'); if (!bg || bg.dataset.done) return;
+  const ms = ((ls.get('gr-cache', null) || {}).movies || S.movies || []).filter(m => m.poster || m.backdrop);
+  if (!ms.length) return;
+  const pics = []; while (pics.length < 48) pics.push(...ms);
+  bg.innerHTML = '<div class="wall">' + pics.slice(0, 48).map(m => `<i style="background-image:url('${esc(mediaUrl(m.poster || m.backdrop))}')"></i>`).join('') + '</div>';
+  bg.dataset.done = '1';
+}
+$('#pShow').onclick = () => { const i = $('#pIn'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('#pShow').textContent = on ? 'HIDE' : 'SHOW'; };
 $('#tLogin').onclick = () => setAuthMode(false); $('#tSign').onclick = () => setAuthMode(true);
 $('#changeSrv').onclick = () => { S.base = ''; try { NATIVE.stopFind(); } catch {} showSetup(); };
 $('#authForm').onsubmit = async e => {
