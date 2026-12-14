@@ -1581,7 +1581,8 @@ async function api(path, opt = {}) {
 const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 // ---------- Drive mode: when the GlassReel server can't be reached, play straight from the Google Drive folder ----------
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
-const driveUrl = id => `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
+// the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
+const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
 const videoUrl = m => m && m.driveFile ? driveUrl(m.driveFile) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
 // Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
 const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
