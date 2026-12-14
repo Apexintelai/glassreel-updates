@@ -1401,8 +1401,10 @@ const S = {
 };
 const TIER_LIST = [['free', 'Free'], ['plusPremium', 'Plus Lite'], ['plus', 'Plus'], ['premium', 'Premium'], ['pro', 'Pro']];
 const TIER_N = Object.fromEntries(TIER_LIST);
-const TIER = () => S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
-const isPlus = () => !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
+// GlassReel for Windows (the .exe) runs the page at 127.0.0.1:47821: everyone there gets Pro
+const IS_DESKTOP = location.hostname === '127.0.0.1' && location.port === '47821';
+const TIER = () => IS_DESKTOP ? 'pro' : S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
+const isPlus = () => IS_DESKTOP || !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
 const adFree = () => !!(S.user && (S.user.admin || ['premium', 'pro'].includes(TIER())));
 const mobileOK = () => !!(S.user && (S.user.admin || ['plusPremium', 'plus', 'premium', 'pro'].includes(TIER())));
 const AD_SECONDS = { free: 100, plusPremium: 40, plus: 40 };
@@ -1544,10 +1546,18 @@ const videoUrl = m => m && m.driveFile ? driveUrl(m.driveFile) : `${S.base}/medi
 // Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
 const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
 const DB = { map: null, at: 0 };
-const bannerKey = t => String(t || '').toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// "Dog Man-CLEAN.mp4" -> "Dog Man"
+const cleanTitle = n => String(n || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_ .]*\b(clean|1080p|720p|2160p|4k|hd|web[- ]?dl|bluray|x26[45]|hevc)\b.*$/i, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
+const bannerKey = t => cleanTitle(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function bannerFor(title) {
+  const k = bannerKey(title); if (!k || !DB.map) return '';
+  if (DB.map[k]) return DB.map[k];
+  for (const b in DB.map) if (b.length >= 3 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return DB.map[b];
+  return '';
+}
 function applyBanners(list) {
   if (!DB.map || !Array.isArray(list)) return false; let changed = false;
-  for (const m of list) { const u = m && (DB.map[bannerKey(m.title)] || (m.show && DB.map[bannerKey(m.show)])); if (u && m.backdrop !== u) { m.backdrop = u; changed = true; } }
+  for (const m of list) { const u = m && (bannerFor(m.title) || (m.show && bannerFor(m.show))); if (u && m.backdrop !== u) { m.backdrop = u; changed = true; } }
   return changed;
 }
 // whenever the movie list is replaced (server refresh, edits, Drive mode), put the Drive banners back on
@@ -1573,11 +1583,11 @@ async function enterDriveMode() {
     const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType)&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
     const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Drive error'); files = j.files || [];
   } catch (e) { toast('Can\u2019t reach GlassReel or Google Drive right now.'); return false; }
-  const norm = t => String(t || '').toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   S.movies = files.map(f => {
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
-    return Object.assign({}, m || { id: 'd' + f.id, title: f.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').trim(), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
+    return Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
   });
   S.driveMode = true; S.offline = false; S.user = S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' };
   if (!S.st) S.st = normState((ls.get('gr-cache', null) || {}).st);
