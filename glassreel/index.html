@@ -2807,8 +2807,51 @@ function tvRoot() {
   return topOv() || ['setup', 'auth', 'who', 'app'].map(id => $('#' + id)).find(e => !e.hidden) || document.body;
 }
 function tvList(root) { return [...root.querySelectorAll(FOCUSABLE)].filter(e => { if (e.closest('[hidden]') || e.type === 'hidden' || e.type === 'file') return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); }
-function tvFocus(el) { if (!el) return; el.focus({ preventScroll: true }); el.scrollIntoView({ block: el.closest('.nav') ? 'nearest' : 'center', inline: 'nearest' }); }
-function tvMove(dir) {
+// TV: smooth, steady scrolling. Rows slide sideways only when the highlight nears an edge, and the
+// highlighted row settles at the same height on screen (like Netflix) instead of jumping to the middle.
+function tvScroller(el, axis) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const cs = getComputedStyle(p), ov = axis === 'x' ? cs.overflowX : cs.overflowY;
+    if ((ov === 'auto' || ov === 'scroll') && (axis === 'x' ? p.scrollWidth > p.clientWidth + 2 : p.scrollHeight > p.clientHeight + 2)) return p;
+  }
+  return null;
+}
+// Smooth remote scrolling: one glide per scroller that re-aims on every key press, so holding a direction never stutters.
+function glide(sc, axis, delta, instant) {
+  const win = !sc, host = sc || window, st = (host.__gl = host.__gl || {});
+  const get = () => win ? (axis === 'y' ? scrollY : scrollX) : (axis === 'y' ? sc.scrollTop : sc.scrollLeft);
+  const set = v => { const o = axis === 'y' ? { top: v, behavior: 'instant' } : { left: v, behavior: 'instant' }; (win ? window : sc).scrollTo(o); };
+  const max = win ? (axis === 'y' ? document.documentElement.scrollHeight - innerHeight : document.documentElement.scrollWidth - innerWidth) : (axis === 'y' ? sc.scrollHeight - sc.clientHeight : sc.scrollWidth - sc.clientWidth);
+  const base = st[axis] && st[axis].raf ? st[axis].target : get();
+  const target = Math.max(0, Math.min(max, base + delta));
+  if (instant) { if (st[axis]) cancelAnimationFrame(st[axis].raf); st[axis] = null; set(target); return; }
+  const g = st[axis] = st[axis] || {}; g.target = target;
+  if (g.raf) return;
+  const step = () => { const cur = get(), d = g.target - cur; if (Math.abs(d) < 1) { set(g.target); g.raf = 0; return; } set(cur + d * .24); g.raf = requestAnimationFrame(step); };
+  g.raf = requestAnimationFrame(step);
+}
+function tvFocus(el, fast) {
+  if (!el) return; el.focus({ preventScroll: true });
+  const instant = SET.motion === 'reduced';
+  if (el.closest('.nav')) { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return; }
+  const row = tvScroller(el, 'x');
+  if (row) {
+    // keep a whole card visible on each side of the highlighted one
+    const r = row.getBoundingClientRect(), b = el.getBoundingClientRect(), pad = Math.max(60, b.width * 1.15);
+    const pending = row.__gl && row.__gl.x && row.__gl.x.raf ? row.__gl.x.target - row.scrollLeft : 0;
+    const left = b.left - pending, right = b.right - pending;
+    if (left < r.left + pad) glide(row, 'x', left - r.left - pad, instant);
+    else if (right > r.right - pad) glide(row, 'x', right - r.right + pad, instant);
+  }
+  // keep the highlighted row at the same height on screen, so the page glides under it
+  const box = tvScroller(el, 'y'), b = el.getBoundingClientRect();
+  const sc = box || null, top = box ? box.getBoundingClientRect().top : 0, h = box ? box.clientHeight : innerHeight;
+  const g = (box || window).__gl, pendingY = g && g.y && g.y.raf ? g.y.target - (box ? box.scrollTop : scrollY) : 0;
+  const bt = b.top - pendingY, big = b.height > h * .5;
+  const want = top + h * (big ? .1 : .36) + (big ? 0 : -b.height / 2), dy = bt - want;
+  if (Math.abs(dy) > 8) glide(sc, 'y', dy, instant);
+}
+function tvMove(dir, fast) {
   const root = tvRoot(); const list = tvList(root); const cur = document.activeElement;
   if (!cur || cur === document.body || !root.contains(cur)) return tvFocus(list[0]);
   const a = cur.getBoundingClientRect(); const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
@@ -2826,7 +2869,7 @@ function tvMove(dir) {
     const score = main + side * ((dir === 'u' || dir === 'd') ? 0.6 : 2.5);
     if (score < bd) { bd = score; best = el; }
   }
-  if (best) tvFocus(best);
+  if (best) tvFocus(best, fast);
   else if (dir === 'u' && !$('#app').hidden && !topOv() && $('#player').hidden) { window.scrollTo(0, 0); tvFocus($('#links [aria-current=true]') || $('#links button')); }
 }
 function tvPlayerKey(k) {
@@ -2894,7 +2937,7 @@ if (TV) {
     const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && (dir === 'l' || dir === 'r') && a.value) return;
     if (a && a.tagName === 'SELECT' && (dir === 'u' || dir === 'd')) return;
-    e.preventDefault(); tvMove(dir);
+    e.preventDefault(); const now = performance.now(); if (e.repeat && now - (window.__tvLast || 0) < 110) return; window.__tvLast = now; tvMove(dir, e.repeat);
   }, true);
   // after each screen change, put the highlight somewhere sensible
   new MutationObserver(() => { const a = document.activeElement; if ((!a || a === document.body || !document.body.contains(a) || a.closest('[hidden]') || !tvRoot().contains(a)) && $('#player').hidden) { const root = tvRoot(); const pref = root.querySelector('.hero .btn.light, #profs [data-p], #uIn, .btn.pri, .mc'); tvFocus(pref || tvList(root)[0]); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
