@@ -1,5 +1,17 @@
 {
-  "app.glassreel.admin": {"v": 38, "file": "GlassReel-Admin.apk", "note": "Fixes the lighter strip at the bottom of the screen on newer Android."},
-  "app.glassreel": {"v": 32, "file": "GlassReel.apk", "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel."},
-  "app.glassreel.tv": {"v": 33, "file": "GlassReel-TV.apk", "note": "Smoother remote scrolling, Drive mode, Drive banners and the newest features built in."}
+ "app.glassreel.admin": {
+  "v": 38,
+  "file": "GlassReel-Admin.apk",
+  "note": "Fixes the lighter strip at the bottom of the screen on newer Android."
+ },
+ "app.glassreel": {
+  "v": 32,
+  "file": "GlassReel.apk",
+  "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel."
+ },
+ "app.glassreel.tv": {
+  "v": 34,
+  "file": "GlassReel-TV.apk",
+  "note": "If a movie stream drops or Google throttles it, the player waits and resumes from the same spot instead of closing."
+ }
 }
