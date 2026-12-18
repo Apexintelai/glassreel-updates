@@ -1,17 +1,17 @@
 {
  "app.glassreel.admin": {
-  "v": 40,
+  "v": 42,
   "file": "GlassReel-Admin.apk",
-  "note": "Email sign-in with your own GlassReel account. Profiles and progress follow you to every device."
+  "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  },
  "app.glassreel": {
-  "v": 36,
+  "v": 40,
   "file": "GlassReel.apk",
-  "note": "Email sign-in with your own GlassReel account. Profiles and progress follow you to every device."
+  "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  },
  "app.glassreel.tv": {
-  "v": 37,
+  "v": 41,
   "file": "GlassReel-TV.apk",
-  "note": "Email sign-in with your own GlassReel account. Profiles and progress follow you to every device."
+  "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  }
 }

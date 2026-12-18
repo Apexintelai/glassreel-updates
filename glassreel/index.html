@@ -1664,6 +1664,12 @@ const FB = (() => {
   const api = {
     has: () => !!(sess && sess.uid && sess.refresh && sess.ver),
     pending: () => !!(sess && sess.uid && sess.refresh && !sess.ver),
+    // sign in again (proves it's you), wipe the cloud copy, then delete the account itself
+    remove: async pw => {
+      const j = await post('signInWithPassword', { email: sess.email, password: pw, returnSecureToken: true });
+      const t = j.idToken; try { await fetch(api.doc(), { method: 'DELETE', headers: { authorization: 'Bearer ' + t } }); } catch {}
+      await post('delete', { idToken: t }); api.clear();
+    },
     sendVerify: async () => { const t = await api.token(); return post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: t }); },
     // true once the emailed link has been tapped; then the sign-in is fully accepted
     checkVerified: async () => {
@@ -1972,6 +1978,22 @@ function drawAccts() {
   $('#otherAcct').onclick = () => { rememberAcct(); S.addingAcct = true; S.signup = false; showAuth(''); $('#uIn').value = ''; $('#pIn').value = ''; $('#uIn').focus(); };
 }
 $('#authBack').onclick = () => { const a = ACCTS()[0]; S.addingAcct = false; if (a) switchAcct(a); };
+function deleteAccount() {
+  const ov = overlay(`<h3>Delete your account?</h3><p class="mute">This permanently deletes <b>${esc((FB.user() || {}).email || '')}</b> and its saved profiles, progress and My List. It can\u2019t be undone. Type your password to confirm.</p>
+    <input class="input" id="delPw" type="password" autocomplete="current-password" placeholder="Password"><div class="err" id="delErr"></div>
+    <div class="acts"><button class="btn gl" data-a="0">Cancel</button><button class="btn pri" data-a="1" style="background:#d33">Delete forever</button></div>`, 'dlg');
+  const pw = ov.querySelector('#delPw'); setTimeout(() => pw.focus(), 50);
+  ov.querySelector('[data-a="0"]').onclick = () => closeOv(ov);
+  const go = ov.querySelector('[data-a="1"]');
+  go.onclick = async () => {
+    if (!pw.value) { ov.querySelector('#delErr').textContent = 'Enter your password.'; return; }
+    go.disabled = true; ov.querySelector('#delErr').textContent = '';
+    try { await FB.remove(pw.value); } catch (e) { ov.querySelector('#delErr').textContent = e.message; go.disabled = false; return; }
+    try { const u = ls.get('gr-fb-gone', null); ls.del('gr-pid'); } catch {}
+    closeOv(ov); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; closeAllOv(); S.signup = false; showAuth(''); toast('Your account was deleted.');
+  };
+  pw.onkeydown = e => { if (e.key === 'Enter') go.click(); };
+}
 function logout(expired) {
   if (SERVERLESS) { if (FB.has()) { try { if (!expired) FB.push(S.st).catch(() => {}); } catch {} } FB.clear(); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; ls.del('gr-pid'); closeAllOv(); S.signup = false; showAuth(expired ? 'Please sign in again.' : ''); try { $('#uIn').value = ''; $('#pIn').value = ''; } catch {} return; }
   if (S.user) forgetAcct(S.user.id);
@@ -2578,7 +2600,7 @@ function renderAccount() {
    ${S.offline ? '' : `<div class="glass"><h3>Password</h3><div class="rowx"><button class="btn gl sm" id="chPw">Change password</button></div></div>`}
    ${IS_FILE && !CLOUD ? `<div class="glass"><h3>This phone</h3><p class="mute small" style="margin:0">${S.mode === 'host' ? 'Hosting: sharing movies on your Wi-Fi. Keep GlassReel running so others can watch.' : 'Watching movies shared on your Wi-Fi.'}</p>${FIXED ? '' : '<div class="rowx"><button class="btn gl sm" id="chSrv">Change mode</button></div>'}</div>` : ''}
    <div id="setInline"></div>
-   <div class="glass"><div class="rowx" style="margin:0"><button class="btn gl sm" id="lo">Log out</button></div></div></div></div>`;
+   <div class="glass"><div class="rowx" style="margin:0"><button class="btn gl sm" id="lo">Log out</button>${SERVERLESS && FB.has() ? '<button class="btn gl sm" id="delAcct" style="margin-left:10px;color:#ff8a8a">Delete account</button>' : ''}</div></div></div></div>`;
   $('#swProf').onclick = () => showWho();
   const ah = $('#acHist'); if (ah) ah.onclick = () => openHistory();
   const asb = $('#acSubs'); if (asb) asb.onclick = () => openSubscriptions();
@@ -2611,6 +2633,7 @@ function renderAccount() {
   const pw = $('#chPw'); if (pw) pw.onclick = changePw;
   const cs = $('#chSrv'); if (cs) cs.onclick = async () => { if (S.mode === 'host' && !await ask('Stop hosting?', 'People on your Wi-Fi won\u2019t be able to watch until you host again.', 'Change mode', 'Cancel')) return; closeAllOv(); try { NATIVE.stopHost(); } catch {} S.base = ''; S.token = ''; ls.del('gr-token'); showSetup(); };
   $('#lo').onclick = () => logout();
+  const da = $('#delAcct'); if (da) da.onclick = deleteAccount;
   openSettings();
 }
 function openSettings() {
