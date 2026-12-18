@@ -1761,6 +1761,7 @@ function showSetup() {
 }
 let findT = null;
 async function connect() {
+  if (SERVERLESS) { S.mode = S.mode || 'cloud'; return boot(); }
   if (CLOUD) { S.mode = 'cloud'; S.base = CLOUD_BASE; return boot(); }
   if (S.mode === 'host') {
     let ok = false; try { ok = NATIVE.startHost(); } catch {}
@@ -1802,6 +1803,7 @@ $('#findBack').onclick = () => { try { NATIVE.stopFind(); } catch {} showSetup()
 $('#offlineBtn').onclick = () => goOffline();
 
 function showAuth(msg) {
+  if (SERVERLESS) { if (S.driveMode) { try { showWho(true); } catch {} } else boot(); return; } // no accounts without a server: profiles only
   show('auth'); $('#authBack').hidden = !(S.addingAcct && ACCTS().length); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
   $('#authHint').textContent = S.mode === 'host' && !S.hasAdmin ? 'Create your admin account. Only you can upload movies.' : '';
 }
