@@ -1954,13 +1954,13 @@ function setView(v) {
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
   paintMe(p);
-  $('#adminBtn').hidden = !isAdmin() || S.offline || isKids();
+  $('#adminBtn').hidden = !(isAdmin() || S.driveMode) || (S.offline && !S.driveMode) || isKids();
   render(); placePill(); window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setView(b.dataset.go); });
 $('#meBtn').onclick = () => setView('account');
 $('#randBtn').onclick = () => { const pool = S.movies.filter(m => m.ready && !m.short); if (!pool.length) return toast('No movies yet'); openDetail(pool[Math.floor(Math.random() * pool.length)].id); };
-$('#adminBtn').onclick = () => openAdmin();
+$('#adminBtn').onclick = () => (S.driveMode && !isAdmin()) ? openDriveAdd() : openAdmin();
 
 let seenBefore = 0;
 function markSeen() { const k = 'gr-seen-' + S.pid; seenBefore = ls.get(k, 0) || Date.now(); ls.set(k, Date.now()); }
@@ -2448,7 +2448,7 @@ function renderAccount() {
   const main = $('#main'); const p = prof();
   main.innerHTML = `<div class="view"><h1>${isCin() ? 'Settings' : 'Account'}</h1>${isCin() ? `<div class="chips" style="margin-bottom:14px">${SET.shortsTab ? '<button class="chip" data-go="shorts">Shorts</button>' : ''}${TV ? '' : '<button class="chip" data-go="downloads">Downloads</button>'}<button class="chip" data-go="search">Search</button></div>` : ''}<div class="acc">
    <div class="glass"><div style="display:flex;gap:14px;align-items:center">${S.user && S.user.avatarV ? `<img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}" style="width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none">` : (p ? avatar(p, 56).replace('class="av"', 'class="av" style="border-radius:16px;font:800 24px Outfit;display:grid;place-items:center"') : '')}<div><h3>${esc(S.user ? S.user.name : '')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><div class="mute small">${isAdmin() ? 'Owner account' : isPlus() ? 'Plus member' : 'Free account'}${p ? ' · watching as ' + esc(p.name) : ''}</div></div></div>
-    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${isAdmin() && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}Add or edit movies</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
+    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${(isAdmin() || S.driveMode) && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}${S.driveMode && !isAdmin() ? 'Add movies and banners' : 'Add or edit movies'}</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
    ${S.offline ? '' : `<div class="glass"><h3>More</h3><div class="rowx"><button class="btn gl sm" id="acHist">Watch history</button>${isAdmin() ? '<button class="btn gl sm" id="acGemini">Gemini key</button>' : ''}<button class="btn gl sm" id="acSubs">Subscriptions</button><button class="btn gl sm" id="acParty">Join a watch party</button><button class="btn gl sm" id="acPin">${S.st.parentPin ? 'Change parent PIN' : 'Set a parent PIN'}</button>${isAdmin() ? '<button class="btn gl sm" id="acPays">Payments (test)</button><button class="btn pri sm" id="acTools">Owner tools</button>' : ''}</div></div>`}
    <div class="glass"><h3>Theme</h3><p class="mute small" style="margin:0">Just for ${esc(p ? p.name : 'this profile')}.</p>
     <div class="themes" role="group" aria-label="Theme">${Object.entries(THEMES).map(([k, t]) => `<button data-th="${k}" aria-pressed="${((p && p.theme) || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 70%)"></i>${t.n}</button>`).join('')}</div>
@@ -2472,7 +2472,7 @@ function renderAccount() {
   main.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { if (!p) return; p.glass = b.dataset.gl; saveState(); applyTheme(); render(); });
   const rq = $('#rqGo'); if (rq) { const loadRq = async () => { try { const l = await api('/api/requests'); $('#rqList').innerHTML = l.length ? l.map(r => `<div class="small" style="display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)"><span style="flex:1">${esc(r.title)}</span><span class="${r.status === 'added' ? '' : 'mute'}" style="${r.status === 'added' ? 'color:#7ce38b;font-weight:700' : ''}">${r.status === 'added' ? 'Added' : r.status === 'declined' ? 'Not available' : 'Waiting'}</span></div>`).join('') : ''; } catch {} };
     loadRq(); rq.onclick = async () => { const t = $('#rqT').value.trim(); if (!t) return toast('Type a movie name'); try { await api('/api/requests', { method: 'POST', body: { title: t, note: $('#rqN').value.trim() } }); $('#rqT').value = ''; $('#rqN').value = ''; toast('Request sent'); loadRq(); } catch (e) { toast(e.message); } }; }
-  const a2 = $('#adm2'); if (a2) a2.onclick = () => openAdmin();
+  const a2 = $('#adm2'); if (a2) a2.onclick = () => (S.driveMode && !isAdmin()) ? openDriveAdd() : openAdmin();
   const chPhotoBtn = $('#chPhoto'), photoInput = $('#photoIn');
   if (chPhotoBtn && photoInput) {
     chPhotoBtn.onclick = () => photoInput.click();
@@ -2521,6 +2521,7 @@ function openSettings() {
    ${tog('heroRotate', 'Rotate the banner on Home', 'Changes the big movie every 8 seconds')}
    ${tog('haptics', 'Vibrate on taps', 'A tiny buzz when you press buttons')}
    ${tog('intro', 'Intro animation', 'The GlassReel logo when the app opens')}
+   ${NATIVE && NATIVE.gStatus ? `<h3 class="sech">Google</h3><div id="gaBox" class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><div id="gaStat" class="mute small">…</div><div id="gaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div>` : ''}
    <h3 class="sech">Playback</h3>
    ${row('Default speed', 'Every movie starts at this speed.', `<select class="input" data-p="speed" style="width:auto;min-height:42px">${[[0.75, '0.75×'], [1, '1×'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']].map(([v, n]) => `<option value="${v}" ${SET.speed == v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
@@ -3228,6 +3229,17 @@ async function autoFillMovie(mv) {
   if (!mv.desc && m.desc) patch.desc = m.desc; if (!mv.year && m.year) patch.year = m.year;
   if (Object.keys(patch).length) await api('/api/movies/' + mv.id, { method: 'PATCH', body: patch });
   return true;
+}
+
+function openDriveAdd() {
+  const link = id => 'https://drive.google.com/drive/folders/' + id;
+  const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 24px 24px">
+   <h2 style="font-size:28px">Add movies and banners</h2>
+   <p class="mute small" style="margin:8px 0 16px">The GlassReel server is off, so everything comes straight from Google Drive. Put files in these folders and they show up here on their own.</p>
+   <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Movies</b><p class="mute small" style="margin:6px 0 10px">Drop the video in the movies folder.</p><a class="btn pri sm" href="${link(GDRIVE.folder)}" target="_blank" rel="noopener">Open the movies folder</a></div>
+   <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Banners</b><p class="mute small" style="margin:6px 0 10px">Drop a picture in the banners folder with exactly the same name as the movie. To change a banner, upload the new picture there (delete the old one).</p><a class="btn pri sm" href="${link(GBANNERS)}" target="_blank" rel="noopener">Open the banners folder</a></div>
+   <button class="btn gl" id="drRef">Refresh the list now</button><p class="mute small" id="drRefMsg" style="margin:8px 0 0"></p></div>`);
+  ov.querySelector('#drRef').onclick = async () => { const m = ov.querySelector('#drRefMsg'); m.textContent = 'Checking…'; try { S.driveMode = false; await enterDriveMode(); m.textContent = 'Updated.'; try { render(); } catch {} } catch (e) { m.textContent = 'Couldn\u2019t refresh. Try again.'; } };
 }
 function openAdmin(edit) {
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 24px 24px">
@@ -4605,6 +4617,41 @@ function detailMore(ov, m, box) {
 window.__auto = AUTO;
 try { if (NATIVE && NATIVE.downloadsInProgress) Object.assign(S.dlProg, JSON.parse(NATIVE.downloadsInProgress() || "{}")); } catch {}
 window.__gr = S;
+/* ---- Google sign-in on the phone / TV pairing ---- */
+(() => {
+  if (!(window.GlassReelNative && window.GlassReelNative.gStatus)) return;
+  const N = window.GlassReelNative; let pairMsg = '', tvCode = '';
+  const st = () => { try { return JSON.parse(N.gStatus()); } catch { return {}; } };
+  const draw = () => {
+    const box = document.getElementById('gaBox'); if (!box) return;
+    const i = st(), stat = box.querySelector('#gaStat'), b = box.querySelector('#gaBtns');
+    const bt = (id, t, cls) => `<button class="btn ${cls || ''}" id="${id}">${t}</button>`;
+    if (i.tv) {
+      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. Movies play without Google\u2019s download limit.' : 'Not signed in. Sign in on your phone, then pair it here. No typing on the TV.';
+      b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : '') + bt('gaTvPair', i.in ? 'Pair again' : 'Show pairing code', 'primary') + (tvCode ? `<span style="font-size:34px;font-weight:800;letter-spacing:.3em;margin-left:8px">${tvCode}</span>` : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
+    } else {
+      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. Movies play without Google\u2019s download limit.' : 'Sign in with Google so movies don\u2019t hit Google\u2019s daily download limit.';
+      b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : bt('gaIn', 'Sign in with Google', 'primary')) + (i.in ? `<input class="input" id="gaCode" inputmode="numeric" maxlength="4" placeholder="TV code" style="width:110px;min-height:42px">` + bt('gaSend', 'Send to TV') : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
+    }
+  };
+  window.onGoogle = () => { pairMsg = ''; draw(); };
+  window.onGPair = (k, v) => {
+    if (k === 'code') tvCode = v; else if (k === 'done') { tvCode = ''; pairMsg = 'Paired.'; try { toast('Signed in from your phone'); } catch {} }
+    else if (k === 'sent') { pairMsg = 'Sent. The TV is signed in.'; try { toast('Sent to the TV'); } catch {} }
+    else if (k === 'error') { pairMsg = v; }
+    draw();
+  };
+  document.addEventListener('click', async e => {
+    const t = e.target.closest && e.target.closest('#gaIn,#gaOut,#gaTvPair,#gaSend'); if (!t) return;
+    if (t.id === 'gaIn') N.gSignIn();
+    else if (t.id === 'gaOut') { if (!await ask('Sign out of Google?', 'Movies go back to playing from the public link.', 'Sign out', 'Cancel')) return; N.gSignOut(); }
+    else if (t.id === 'gaTvPair') { pairMsg = 'Waiting for your phone\u2026'; N.tvPairStart(); }
+    else if (t.id === 'gaSend') { const c = (document.getElementById('gaCode') || {}).value || ''; if (!/^\d{4}$/.test(c.trim())) { pairMsg = 'Type the 4 numbers shown on the TV.'; return draw(); } pairMsg = 'Looking for the TV\u2026'; N.phonePair(c.trim()); }
+    draw();
+  });
+  new MutationObserver(() => { if (document.getElementById('gaBox') && !document.getElementById('gaBox').dataset.d) { document.getElementById('gaBox').dataset.d = 1; draw(); } }).observe(document.body, { childList: true, subtree: true });
+})();
+
 boot();
 
 window.onOtaResult = async (v, err, manual) => {
