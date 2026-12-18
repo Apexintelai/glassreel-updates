@@ -657,6 +657,7 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
    <div class="err" id="authErr"></div>
    <button class="nfgo" type="submit" id="authGo">Sign In</button>
   </form>
+  <div id="verBox" hidden><p class="nfhint" id="verMsg" style="font-size:16px;line-height:1.5"></p><div class="err" id="verErr"></div><button class="nfgo" type="button" id="verCheck" style="margin-top:14px">I&rsquo;ve verified my email</button><button type="button" class="nflink" id="verResend">Send the email again</button><br><button type="button" class="nflink" id="verBack">Use a different email</button></div>
   <button type="button" class="nflink" id="authForgot">Forgot password?</button>
   <button type="button" class="nflink" id="authBack" hidden>&larr; Back to my account</button>
   <p class="nfswitch" id="authSwitch"></p>
@@ -1659,9 +1660,17 @@ const FB = (() => {
     return j;
   };
   const post = (ep, body) => call(IT + ep + '?key=' + KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  const keep = j => { sess = { uid: j.localId, email: j.email, refresh: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; ls.set(SK, sess); return sess; };
+  const keep = j => { sess = { uid: j.localId, email: j.email, refresh: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000, ver: false }; ls.set(SK, sess); return sess; };
   const api = {
-    has: () => !!(sess && sess.uid && sess.refresh),
+    has: () => !!(sess && sess.uid && sess.refresh && sess.ver),
+    pending: () => !!(sess && sess.uid && sess.refresh && !sess.ver),
+    sendVerify: async () => { const t = await api.token(); return post('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: t }); },
+    // true once the emailed link has been tapped; then the sign-in is fully accepted
+    checkVerified: async () => {
+      const t = await api.token(); const j = await post('lookup', { idToken: t }); const u = (j.users || [])[0];
+      if (u && u.emailVerified) { sess.exp = 0; await api.token(); sess.ver = true; ls.set(SK, sess); return true; }
+      return false;
+    },
     user: () => sess,
     signIn: async (email, pw) => keep(await post('signInWithPassword', { email, password: pw, returnSecureToken: true })),
     signUp: async (email, pw) => keep(await post('signUp', { email, password: pw, returnSecureToken: true })),
@@ -1879,7 +1888,7 @@ $('#offlineBtn').onclick = () => goOffline();
 
 function showAuth(msg) {
   if (SERVERLESS && FB.has()) { if (S.driveMode) { try { showWho(true); } catch {} } else boot(); return; }
-  show('auth'); $('#authBack').hidden = !(S.addingAcct && ACCTS().length); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
+  show('auth'); try { showVerify(false); } catch {} $('#authBack').hidden = !(S.addingAcct && ACCTS().length); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
   $('#authHint').textContent = SERVERLESS ? '' : S.mode === 'host' && !S.hasAdmin ? 'Create your admin account. Only you can upload movies.' : '';
 }
 function setAuthMode(sign) {
@@ -1889,6 +1898,7 @@ function setAuthMode(sign) {
   $('#authSwitch').innerHTML = sign ? 'Already have an account? <a id="swAuth" tabindex="0">Sign in.</a>' : 'New to GlassReel? <a id="swAuth" tabindex="0">Sign up now.</a>';
   const sw = $('#swAuth'); sw.onclick = () => setAuthMode(!sign); sw.onkeydown = e => { if (e.key === 'Enter') setAuthMode(!sign); };
   const fg = $('#authForgot'); if (fg) fg.hidden = !SERVERLESS || sign;
+  try { showVerify(false); } catch {}
   try { authWall(); } catch {}
 }
 // dim wall of posters behind the sign-in box, from movies this device has seen
@@ -1901,6 +1911,19 @@ function authWall() {
   bg.dataset.done = '1';
 }
 $('#pShow').onclick = () => { const i = $('#pIn'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('#pShow').textContent = on ? 'HIDE' : 'SHOW'; };
+function showVerify(sent) {
+  const on = SERVERLESS && FB.pending(); const box = $('#verBox'); if (!box) return;
+  box.hidden = !on; $('#authForm').hidden = on; $('#authSwitch').hidden = on; $('#authForgot').hidden = on || S.signup; $('#authTitle').textContent = on ? 'Check your email' : (S.signup ? 'Sign Up' : 'Sign In');
+  if (on) { $('#verMsg').innerHTML = (sent ? 'We sent a link to ' : 'Your account needs verifying. Tap the link we emailed to ') + '<b>' + esc((FB.user() || {}).email || '') + '</b>.' + (sent ? ' Tap it, then come back here and press the button.' : ' Then come back here and press the button.') + ' It can take a minute. Check spam too.'; $('#verErr').textContent = ''; }
+}
+$('#verCheck').onclick = async () => {
+  const b = $('#verCheck'); b.disabled = true; $('#verErr').textContent = '';
+  try { if (await FB.checkVerified()) { S.addingAcct = false; S.driveMode = false; S.pid = ''; ls.del('gr-pid'); showVerify(false); b.disabled = false; return boot(); } $('#verErr').textContent = 'Not verified yet. Tap the link in the email first.'; }
+  catch (e) { $('#verErr').textContent = e.message; }
+  b.disabled = false;
+};
+$('#verResend').onclick = async () => { try { await FB.sendVerify(); $('#verErr').textContent = 'Sent again. Check your inbox and spam.'; } catch (e) { $('#verErr').textContent = e.message; } };
+$('#verBack').onclick = () => { FB.clear(); S.signup = false; showAuth(''); };
 $('#authForgot').onclick = async () => {
   const em = $('#uIn').value.trim().toLowerCase(); if (!em) { $('#authErr').textContent = 'Type your email above first.'; return; }
   try { await FB.reset(em); $('#authErr').textContent = ''; toast('If that email has an account, a reset link is on its way. Check your inbox and spam.'); } catch (e) { $('#authErr').textContent = e.message; }
@@ -1912,8 +1935,8 @@ $('#authForm').onsubmit = async e => {
   if (SERVERLESS) {
     try {
       const em = $('#uIn').value.trim().toLowerCase(), pw = $('#pIn').value;
-      if (S.signup) await FB.signUp(em, pw); else await FB.signIn(em, pw);
-      $('#pIn').value = ''; S.addingAcct = false; S.driveMode = false; S.pid = ''; ls.del('gr-pid'); await boot();
+      if (S.signup) { await FB.signUp(em, pw); try { await FB.sendVerify(); } catch {} } else { await FB.signIn(em, pw); if (await FB.checkVerified()) { $('#pIn').value = ''; S.addingAcct = false; S.driveMode = false; S.pid = ''; ls.del('gr-pid'); btn.disabled = false; return boot(); } try { await FB.sendVerify(); } catch {} }
+      $('#pIn').value = ''; showVerify(true);
     } catch (er) { $('#authErr').textContent = er.message; }
     btn.disabled = false; return;
   }
