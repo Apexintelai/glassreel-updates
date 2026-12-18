@@ -652,11 +652,12 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
   <p class="nfhint" id="authHint"></p>
   <div class="tabs2" role="tablist" hidden><button id="tLogin" role="tab" aria-selected="true">Log in</button><button id="tSign" role="tab" aria-selected="false">Create account</button></div>
   <form id="authForm" class="nfform">
-   <label class="nff"><input id="uIn" autocomplete="username" autocapitalize="off" placeholder=" " required><span>Username</span></label>
+   <label class="nff"><input id="uIn" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder=" " required><span>Email</span></label>
    <label class="nff"><input id="pIn" type="password" autocomplete="current-password" placeholder=" " required><span>Password</span><button type="button" class="nfshow" id="pShow">SHOW</button></label>
    <div class="err" id="authErr"></div>
    <button class="nfgo" type="submit" id="authGo">Sign In</button>
   </form>
+  <button type="button" class="nflink" id="authForgot">Forgot password?</button>
   <button type="button" class="nflink" id="authBack" hidden>&larr; Back to my account</button>
   <p class="nfswitch" id="authSwitch"></p>
   <button class="btn gl sm" id="changeSrv" style="margin-top:14px" hidden>Change mode</button>
@@ -1634,6 +1635,79 @@ async function driveBanners() {
   const changed = applyBanners(S.movies);
   if (changed) { try { saveCache(); } catch {} try { if (!$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search') render(); } catch {} }
 }
+// ---------- GlassReel accounts: Firebase email sign-in + cloud copy of profiles, progress and list ----------
+const FB = (() => {
+  const KEY = 'AIzaSyDjtnRISnMsJo4gqNshJulHJwlMGxZs79E', PROJ = 'glassreel-8bdc3', SK = 'gr-fb';
+  const IT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  let sess = ls.get(SK, null);
+  const nice = m => {
+    m = String(m || '');
+    if (/EMAIL_EXISTS/.test(m)) return 'That email already has an account. Try signing in.';
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)) return 'Wrong email or password.';
+    if (/WEAK_PASSWORD/.test(m)) return 'Pick a password with at least 6 characters.';
+    if (/INVALID_EMAIL|MISSING_EMAIL/.test(m)) return 'Enter a valid email address.';
+    if (/MISSING_PASSWORD/.test(m)) return 'Enter your password.';
+    if (/TOO_MANY_ATTEMPTS/.test(m)) return 'Too many tries. Wait a few minutes and try again.';
+    if (/USER_DISABLED/.test(m)) return 'This account is switched off.';
+    if (/OPERATION_NOT_ALLOWED/.test(m)) return 'Email sign-in is not switched on yet.';
+    return 'Something went wrong. Try again.';
+  };
+  const call = async (url, opt) => {
+    let r; try { r = await fetch(url, opt); } catch { throw Object.assign(new Error('No internet connection. Check it and try again.'), { net: true }); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(nice(j.error && j.error.message)), { code: (j.error && j.error.message) || '', status: r.status });
+    return j;
+  };
+  const post = (ep, body) => call(IT + ep + '?key=' + KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const keep = j => { sess = { uid: j.localId, email: j.email, refresh: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; ls.set(SK, sess); return sess; };
+  const api = {
+    has: () => !!(sess && sess.uid && sess.refresh),
+    user: () => sess,
+    signIn: async (email, pw) => keep(await post('signInWithPassword', { email, password: pw, returnSecureToken: true })),
+    signUp: async (email, pw) => keep(await post('signUp', { email, password: pw, returnSecureToken: true })),
+    reset: email => post('sendOobCode', { requestType: 'PASSWORD_RESET', email }),
+    clear: () => { sess = null; ls.del(SK); },
+    token: async () => {
+      if (!sess) throw new Error('Not signed in.');
+      if (sess.id && sess.exp > Date.now() + 60000) return sess.id;
+      try {
+        const j = await call('https://securetoken.googleapis.com/v1/token?key=' + KEY, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(sess.refresh) });
+        sess.id = j.id_token; sess.refresh = j.refresh_token || sess.refresh; sess.exp = Date.now() + (+j.expires_in || 3600) * 1000; ls.set(SK, sess); return sess.id;
+      } catch (e) { if (!e.net && /TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.code || '')) e.expired = true; throw e; }
+    },
+    doc: () => `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/users/${sess.uid}/data/state`,
+    pull: async () => {
+      const t = await api.token();
+      let r; try { r = await fetch(api.doc(), { headers: { authorization: 'Bearer ' + t } }); } catch { throw Object.assign(new Error('offline'), { net: true }); }
+      if (r.status === 404) return null;
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('sync ' + r.status);
+      const f = j.fields || {}; return { st: JSON.parse((f.json && f.json.stringValue) || 'null'), t: +((f.t && f.t.integerValue) || 0) };
+    },
+    push: async st => {
+      const t = await api.token();
+      const r = await fetch(api.doc() + '?updateMask.fieldPaths=json&updateMask.fieldPaths=t', { method: 'PATCH', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(st) }, t: { integerValue: String(Date.now()) } } }) });
+      if (!r.ok) throw new Error('sync ' + r.status);
+    }
+  };
+  return api;
+})();
+const fbName = () => { const u = FB.user(); const n = u ? String(u.email || '').split('@')[0] : ''; return n ? n.charAt(0).toUpperCase() + n.slice(1, 20) : 'Me'; };
+const fbKey = () => 'gr-local-state-' + (FB.user() || {}).uid;
+let fbPushT = 0;
+function fbPushSoon() {
+  if (!FB.has()) return; const uid = FB.user().uid; ls.set('gr-fb-dirty-' + uid, 1);
+  clearTimeout(fbPushT); fbPushT = setTimeout(async () => { try { await FB.push(S.st); ls.del('gr-fb-dirty-' + uid); } catch (e) { if (e.expired) { try { logout(true); } catch {} } } }, 1500);
+}
+// pull this account's copy from the cloud (or send ours up if it's newer / new)
+async function fbSyncDown() {
+  if (!FB.has()) return; const uid = FB.user().uid, dirty = ls.get('gr-fb-dirty-' + uid, null);
+  try {
+    if (dirty) { await FB.push(S.st); ls.del('gr-fb-dirty-' + uid); return; }
+    const c = await FB.pull();
+    if (c && c.st && c.st.profiles) { S.st = normState(c.st); ls.set(fbKey(), S.st); }
+    else { await FB.push(S.st); }
+  } catch (e) { if (e.expired) { throw e; } /* offline: use what's on this device */ }
+}
 async function enterDriveMode() {
   if (S.driveMode) return true;
   let files = [];
@@ -1654,9 +1728,10 @@ async function enterDriveMode() {
     o.backdrop = bannerFor(o.title) || (web(o.backdrop) ? o.backdrop : '') || thumb;
     return o;
   });
-  S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: 'drive', name: 'Me', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
-  S.st = normState(SERVERLESS ? (ls.get('gr-local-state', null) || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
-  if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: 'Me' }];
+  S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: (FB.user() || {}).uid || 'drive', name: fbName(), email: (FB.user() || {}).email || '', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
+  S.st = normState(SERVERLESS ? (ls.get(fbKey(), null) || (() => { const old = ls.get('gr-local-state', null); if (old) { ls.del('gr-local-state'); ls.set('gr-fb-dirty-' + (FB.user() || {}).uid, 1); } return old; })() || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
+  if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }];
+  if (SERVERLESS) { try { await Promise.race([fbSyncDown(), sleep(6000)]); } catch (e) { if (e.expired) { S.driveMode = false; logout(true); return true; } } if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }]; }
   if (!SERVERLESS) toast('GlassReel server is down. Playing straight from Google Drive.'); driveBanners();
   try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
   return true;
@@ -1724,7 +1799,7 @@ async function freshLoad(tries) {
   }
 }
 async function boot() {
-  if (SERVERLESS) { while (!(await enterDriveMode())) { await ask('Can\u2019t reach Google Drive', 'Check your internet connection, then try again.', 'Try again', null); } return; }
+  if (SERVERLESS) { if (!FB.has()) { S.driveMode = false; showAuth(); return; } while (!(await enterDriveMode())) { await ask('Can\u2019t reach Google Drive', 'Check your internet connection, then try again.', 'Try again', null); } return; }
   if (IS_FILE && !S.base) { return connect(); }
   if (!S.token) { try { await api('/api/info'); } catch (e) { if ((e.net || e.status >= 500) && await enterDriveMode()) return; } showAuth(); return; }
   // Instant open: show the last saved library straight away while the server answers (or wakes up).
@@ -1803,9 +1878,9 @@ $('#findBack').onclick = () => { try { NATIVE.stopFind(); } catch {} showSetup()
 $('#offlineBtn').onclick = () => goOffline();
 
 function showAuth(msg) {
-  if (SERVERLESS) { if (S.driveMode) { try { showWho(true); } catch {} } else boot(); return; } // no accounts without a server: profiles only
+  if (SERVERLESS && FB.has()) { if (S.driveMode) { try { showWho(true); } catch {} } else boot(); return; }
   show('auth'); $('#authBack').hidden = !(S.addingAcct && ACCTS().length); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
-  $('#authHint').textContent = S.mode === 'host' && !S.hasAdmin ? 'Create your admin account. Only you can upload movies.' : '';
+  $('#authHint').textContent = SERVERLESS ? '' : S.mode === 'host' && !S.hasAdmin ? 'Create your admin account. Only you can upload movies.' : '';
 }
 function setAuthMode(sign) {
   S.signup = sign; $('#tLogin').setAttribute('aria-selected', !sign); $('#tSign').setAttribute('aria-selected', sign);
@@ -1813,6 +1888,7 @@ function setAuthMode(sign) {
   $('#authGo').textContent = sign ? 'Create account' : 'Sign In'; $('#pIn').autocomplete = sign ? 'new-password' : 'current-password';
   $('#authSwitch').innerHTML = sign ? 'Already have an account? <a id="swAuth" tabindex="0">Sign in.</a>' : 'New to GlassReel? <a id="swAuth" tabindex="0">Sign up now.</a>';
   const sw = $('#swAuth'); sw.onclick = () => setAuthMode(!sign); sw.onkeydown = e => { if (e.key === 'Enter') setAuthMode(!sign); };
+  const fg = $('#authForgot'); if (fg) fg.hidden = !SERVERLESS || sign;
   try { authWall(); } catch {}
 }
 // dim wall of posters behind the sign-in box, from movies this device has seen
@@ -1825,10 +1901,22 @@ function authWall() {
   bg.dataset.done = '1';
 }
 $('#pShow').onclick = () => { const i = $('#pIn'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('#pShow').textContent = on ? 'HIDE' : 'SHOW'; };
+$('#authForgot').onclick = async () => {
+  const em = $('#uIn').value.trim().toLowerCase(); if (!em) { $('#authErr').textContent = 'Type your email above first.'; return; }
+  try { await FB.reset(em); $('#authErr').textContent = ''; toast('If that email has an account, a reset link is on its way. Check your inbox and spam.'); } catch (e) { $('#authErr').textContent = e.message; }
+};
 $('#tLogin').onclick = () => setAuthMode(false); $('#tSign').onclick = () => setAuthMode(true);
 $('#changeSrv').onclick = () => { S.base = ''; try { NATIVE.stopFind(); } catch {} showSetup(); };
 $('#authForm').onsubmit = async e => {
   e.preventDefault(); const btn = $('#authGo'); btn.disabled = true; $('#authErr').textContent = '';
+  if (SERVERLESS) {
+    try {
+      const em = $('#uIn').value.trim().toLowerCase(), pw = $('#pIn').value;
+      if (S.signup) await FB.signUp(em, pw); else await FB.signIn(em, pw);
+      $('#pIn').value = ''; S.addingAcct = false; S.driveMode = false; S.pid = ''; ls.del('gr-pid'); await boot();
+    } catch (er) { $('#authErr').textContent = er.message; }
+    btn.disabled = false; return;
+  }
   try {
     const r = await api(S.signup ? '/api/signup' : '/api/login', { method: 'POST', body: { username: $('#uIn').value.trim(), password: $('#pIn').value } });
     S.token = r.token; S.user = r.user; S.hasAdmin = true; ls.set('gr-token', S.token); ls.set('gr-user', S.user); $('#pIn').value = ''; S.addingAcct = false; S.pid = ''; ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false; rememberAcct();
@@ -1851,6 +1939,7 @@ async function switchAcct(a) {
 }
 function drawAccts() {
   const box = $('#acctRow'); if (!box) return; if (S.user && S.token && !S.driveMode) rememberAcct();
+  if (SERVERLESS && S.user && FB.has()) { box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.email || S.user.name)}</b></div><button class="btn gl small" id="otherAcct">Sign out</button>`; $('#otherAcct').onclick = () => logout(); return; }
   if (!S.user || S.driveMode) { box.innerHTML = S.driveMode ? (SERVERLESS ? '' : '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>') : ''; return; }
   const others = ACCTS().filter(a => a.user && a.user.id !== S.user.id && (!a.base || a.base === S.base));
   box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.name || S.user.username || '')}</b></div>`
@@ -1861,6 +1950,7 @@ function drawAccts() {
 }
 $('#authBack').onclick = () => { const a = ACCTS()[0]; S.addingAcct = false; if (a) switchAcct(a); };
 function logout(expired) {
+  if (SERVERLESS) { if (FB.has()) { try { if (!expired) FB.push(S.st).catch(() => {}); } catch {} } FB.clear(); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; ls.del('gr-pid'); closeAllOv(); S.signup = false; showAuth(expired ? 'Please sign in again.' : ''); try { $('#uIn').value = ''; $('#pIn').value = ''; } catch {} return; }
   if (S.user) forgetAcct(S.user.id);
   if (S.token && !expired) api('/api/logout', { method: 'POST' }).catch(() => {});
   S.token = ''; S.user = null; S.pid = ''; ls.del('gr-token'); ls.del('gr-user'); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false;
@@ -1872,7 +1962,7 @@ function closeAllOv() { $('#ovs').innerHTML = ''; }
 let saveT = null;
 function saveState() {
   clearTimeout(saveT); if (S.fromCache) { S.cacheDirty = true; return; }
-  saveT = setTimeout(() => { if (SERVERLESS) { try { ls.set('gr-local-state', S.st); saveCache(); } catch {} return; } if (!S.offline) api('/api/state', { method: 'PUT', body: S.st }).catch(() => {}); }, 700);
+  saveT = setTimeout(() => { if (SERVERLESS) { try { if (FB.has()) { ls.set(fbKey(), S.st); fbPushSoon(); } saveCache(); } catch {} return; } if (!S.offline) api('/api/state', { method: 'PUT', body: S.st }).catch(() => {}); }, 700);
 }
 function profDialog(p) {
   return new Promise(res => {
