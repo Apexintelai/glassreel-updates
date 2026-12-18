@@ -1455,13 +1455,14 @@ const S = {
 const TIER_LIST = [['free', 'Free'], ['plusPremium', 'Plus Lite'], ['plus', 'Plus'], ['premium', 'Premium'], ['pro', 'Pro']];
 const TIER_N = Object.fromEntries(TIER_LIST);
 // GlassReel for Windows (the .exe) runs the page at 127.0.0.1:47821: everyone there gets Pro
+const SERVERLESS = true; // no GlassReel server: movies and banners come from Google Drive, everything else is saved on the device
 const IS_DESKTOP = location.hostname === 'glassreel.localhost' || (location.hostname === '127.0.0.1' && location.port === '47821');
-const TIER = () => IS_DESKTOP ? 'pro' : S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
-const isPlus = () => IS_DESKTOP || !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
+const TIER = () => (IS_DESKTOP || SERVERLESS) ? 'pro' : S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
+const isPlus = () => IS_DESKTOP || SERVERLESS || !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
 // No ads for everyone for 4 days (until Fri 18 Dec 2026, 2:06 p.m. Vancouver time); ads come back on their own after that
 const NO_ADS_UNTIL = Date.parse('2026-12-18T22:06:00Z');
-const adFree = () => Date.now() < NO_ADS_UNTIL || !!(S.user && (S.user.admin || ['premium', 'pro'].includes(TIER())));
-const mobileOK = () => !!(S.user && (S.user.admin || ['plusPremium', 'plus', 'premium', 'pro'].includes(TIER())));
+const adFree = () => SERVERLESS || Date.now() < NO_ADS_UNTIL || !!(S.user && (S.user.admin || ['premium', 'pro'].includes(TIER())));
+const mobileOK = () => SERVERLESS || !!(S.user && (S.user.admin || ['plusPremium', 'plus', 'premium', 'pro'].includes(TIER())));
 const AD_SECONDS = { free: 100, plusPremium: 40, plus: 40 };
 const adSeconds = () => adFree() ? 0 : (AD_SECONDS[TIER()] || 0);
 const isAdmin = () => !!(S.user && S.user.admin);
@@ -1583,6 +1584,7 @@ const visible = list => isKids() ? list.filter(m => { const l = rateLevel(m.rati
 
 // ---------- api ----------
 async function api(path, opt = {}) {
+  if (SERVERLESS) throw Object.assign(new Error('That needs the GlassReel server, which isn\u2019t used any more.'), { status: 404, serverless: true });
   const h = {}; if (S.token) h.Authorization = 'Bearer ' + S.token;
   let body = opt.body; if (body && !(body instanceof Blob)) { h['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
   let r;
@@ -1638,7 +1640,7 @@ async function enterDriveMode() {
     const q = encodeURIComponent(`'${GDRIVE.folder}' in parents and trashed=false and mimeType contains 'video/'`);
     const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType,createdTime,thumbnailLink)&orderBy=createdTime%20desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
     const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Drive error'); files = j.files || []; { const seen = new Set(); files = files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); } // same name twice: keep the newest copy
-  } catch (e) { toast('Can\u2019t reach GlassReel or Google Drive right now.'); return false; }
+  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length) { toast('Can\u2019t reach Google Drive right now.'); return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   S.movies = files.map(f => {
@@ -1651,10 +1653,10 @@ async function enterDriveMode() {
     o.backdrop = bannerFor(o.title) || (web(o.backdrop) ? o.backdrop : '') || thumb;
     return o;
   });
-  S.driveMode = true; S.offline = false; S.user = S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' };
-  S.st = normState(S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st);
+  S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: 'drive', name: 'Me', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
+  S.st = normState(SERVERLESS ? (ls.get('gr-local-state', null) || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
   if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: 'Me' }];
-  toast('GlassReel server is down. Playing straight from Google Drive.'); driveBanners();
+  if (!SERVERLESS) toast('GlassReel server is down. Playing straight from Google Drive.'); driveBanners();
   try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
   return true;
 }
@@ -1721,6 +1723,7 @@ async function freshLoad(tries) {
   }
 }
 async function boot() {
+  if (SERVERLESS) { while (!(await enterDriveMode())) { await ask('Can\u2019t reach Google Drive', 'Check your internet connection, then try again.', 'Try again', null); } return; }
   if (IS_FILE && !S.base) { return connect(); }
   if (!S.token) { try { await api('/api/info'); } catch (e) { if ((e.net || e.status >= 500) && await enterDriveMode()) return; } showAuth(); return; }
   // Instant open: show the last saved library straight away while the server answers (or wakes up).
@@ -1845,7 +1848,7 @@ async function switchAcct(a) {
 }
 function drawAccts() {
   const box = $('#acctRow'); if (!box) return; if (S.user && S.token && !S.driveMode) rememberAcct();
-  if (!S.user || S.driveMode) { box.innerHTML = S.driveMode ? '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>' : ''; return; }
+  if (!S.user || S.driveMode) { box.innerHTML = S.driveMode ? (SERVERLESS ? '' : '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>') : ''; return; }
   const others = ACCTS().filter(a => a.user && a.user.id !== S.user.id && (!a.base || a.base === S.base));
   box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.name || S.user.username || '')}</b></div>`
     + (others.length ? `<div class="accts">${others.map((a, i) => `<button class="acct" data-acct="${i}"><b>${esc(String(a.user.name || '?').slice(0, 1).toUpperCase())}</b>${esc(a.user.name || a.user.username || 'Account')}</button>`).join('')}</div>` : '')
@@ -1866,7 +1869,7 @@ function closeAllOv() { $('#ovs').innerHTML = ''; }
 let saveT = null;
 function saveState() {
   clearTimeout(saveT); if (S.fromCache) { S.cacheDirty = true; return; }
-  saveT = setTimeout(() => { if (!S.offline) api('/api/state', { method: 'PUT', body: S.st }).catch(() => {}); }, 700);
+  saveT = setTimeout(() => { if (SERVERLESS) { try { ls.set('gr-local-state', S.st); saveCache(); } catch {} return; } if (!S.offline) api('/api/state', { method: 'PUT', body: S.st }).catch(() => {}); }, 700);
 }
 function profDialog(p) {
   return new Promise(res => {
