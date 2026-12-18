@@ -5,13 +5,13 @@
   "note": "Fixes the lighter strip at the bottom of the screen on newer Android."
  },
  "app.glassreel": {
-  "v": 32,
+  "v": 34,
   "file": "GlassReel.apk",
-  "note": "Super Pipe button in the bottom bar. On tablets it opens side by side with GlassReel."
+  "note": "Sign in with Google in Settings: movies play without Google's download limit. Pair your TV with a 4-digit code."
  },
  "app.glassreel.tv": {
-  "v": 34,
+  "v": 35,
   "file": "GlassReel-TV.apk",
-  "note": "If a movie stream drops or Google throttles it, the player waits and resumes from the same spot instead of closing."
+  "note": "Pair with your phone: Settings > Google > Show pairing code, then type it on your phone. No typing on the TV."
  }
 }
