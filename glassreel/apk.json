@@ -1,17 +1,17 @@
 {
  "app.glassreel.admin": {
-  "v": 39,
+  "v": 40,
   "file": "GlassReel-Admin.apk",
-  "note": "No server needed: opens straight from Google Drive with profiles on this device."
+  "note": "Email sign-in with your own GlassReel account. Profiles and progress follow you to every device."
  },
  "app.glassreel": {
-  "v": 35,
+  "v": 36,
   "file": "GlassReel.apk",
-  "note": "No server needed: opens straight from Google Drive with profiles on this device."
+  "note": "Email sign-in with your own GlassReel account. Profiles and progress follow you to every device."
  },
  "app.glassreel.tv": {
-  "v": 36,
+  "v": 37,
   "file": "GlassReel-TV.apk",
-  "note": "No server needed: opens straight from Google Drive with profiles on this device."
+  "note": "Email sign-in with your own GlassReel account. Profiles and progress follow you to every device."
  }
 }
