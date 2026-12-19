@@ -3191,10 +3191,11 @@ function tvPlayerKey(k) {
 async function diagnose(m) {
   let msg = 'This movie could not play.';
   try {
-    const r = await fetch(videoUrl(m), IS_DESKTOP ? { headers: { Range: 'bytes=0-1' } } : { method: 'HEAD' });
-    const why = r.headers.get('X-Gr-Reason') || '';
-    if (/quota|rate|limit/i.test(why)) { ask('Try again later', `Google has reached today's download limit for "${m.title}". It usually works again within 24 hours.`, 'OK', ''); return; }
-    if (r.status === 403 || r.status === 401) msg = `Google refused "${m.title}" (${why || 'no access'}). Check that you're signed in with the Google account that owns the movie.`;
+    const r = await fetch(videoUrl(m), IS_DESKTOP || m.driveFile ? { headers: { Range: 'bytes=0-1' } } : { method: 'HEAD' });
+    let why = r.headers.get('X-Gr-Reason') || '';
+    if (!r.ok && m.driveFile) { try { const j = await r.clone().json(); why = (j.error && ((j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || j.error.message)) || why; } catch {} }
+    if (/quota|rate|limit|download/i.test(why) && !/notFound/i.test(why)) { ask('Try again later', `Google has reached the download limit for "${m.title}". It usually works again within 24 hours. Other movies may still play.`, 'OK', ''); return; }
+    if (r.status === 403 || r.status === 401) msg = `Google refused "${m.title}" (${why || 'no access'}).${SERVERLESS ? '' : ' Check that you\'re signed in with the Google account that owns the movie.'}`;
     else if (r.status === 404) msg = isAdmin() ? `The video file for "${m.title}" is missing. Open it in Admin → Library and tap "Add video file".` : `"${m.title}" isn't ready yet. Ask the admin to add its video again.`;
     else if (NATIVE && NATIVE.probe) { const info = JSON.parse(NATIVE.probe(videoUrl(m)) || '{}');
       if (info.ok && info.video && info.canVideo === false) msg = `This device can't play the picture format of "${m.title}" (${VNAME[info.video] || info.video}).${isAdmin() ? ' Convert it to H.264 MP4 with HandBrake and replace the video file.' : ''}`;

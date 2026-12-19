@@ -5,12 +5,12 @@
   "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  },
  "app.glassreel": {
-  "v": 44,
+  "v": 46,
   "file": "GlassReel.apk",
   "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  },
  "app.glassreel.tv": {
-  "v": 45,
+  "v": 47,
   "file": "GlassReel-TV.apk",
   "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  }
