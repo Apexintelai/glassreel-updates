@@ -271,6 +271,25 @@ body:has(#auth.nfauth:not([hidden])) #fxbg,body:has(#auth.nfauth:not([hidden])) 
 #auth.nfauth .nfgo:hover{background:#c11119!important}
 #auth.nfauth a,#auth.nfauth button:not(.nfgo){color:#fff!important}
 #auth.nfauth .small,#auth.nfauth p{color:#b3b3b3!important}
+
+/* banners shown whole over a blurred copy; slightly bigger on phones; no wrapping or overlap */
+.mc .po{position:relative;overflow:hidden;background:#111}
+.mc .po::before{content:"";position:absolute;inset:-12%;background:var(--bg,none) center/cover;filter:blur(16px) brightness(.65);z-index:0}
+.mc .po img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain!important}
+.hpair i{background-size:contain!important;background-repeat:no-repeat;background-position:center}
+@media(max-width:600px){
+ html body .row .mc{flex:0 0 clamp(138px,40vw,176px)!important;width:clamp(138px,40vw,176px)!important}
+ .acts{flex-wrap:wrap;gap:10px}
+ .acts .btn{min-height:44px;padding:0 16px;font-size:15px;white-space:nowrap}
+ .btn svg{flex:none;margin-right:2px}
+ .mc .t{font-size:13px;line-height:1.25}
+}
+@media(max-width:600px){
+ .acts [data-surprise],.acts #surprise{display:none}
+ .chip.ps{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+ .chip.ps .gi{margin:0;font-style:normal;line-height:1}
+ .hmute{bottom:auto;top:8px}
+}
 </style>
 <style>
 /* ---------- mini player (picture-in-picture inside the app) ---------- */
@@ -1625,7 +1644,14 @@ const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
 // the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
-const videoUrl = m => m && m.driveFile ? driveUrl(m.driveFile) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
+const STREAM_BASE = ''; // the GlassReel stream helper on Cloudflare (set once it is switched on)
+const SGN = {};
+async function ensureStream(m) {
+  if (!STREAM_BASE || !m || !m.driveFile || !FB.has()) return;
+  const c = SGN[m.driveFile]; if (c && c.exp > Date.now() / 1000 + 600) return;
+  try { const t = await FB.token(); const r = await fetch(STREAM_BASE + '/sign', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ file: m.driveFile }) }); if (r.ok) { const j = await r.json(); SGN[m.driveFile] = { url: j.url, exp: j.expires }; } } catch {}
+}
+const videoUrl = m => m && m.driveFile ? ((SGN[m.driveFile] && SGN[m.driveFile].exp > Date.now() / 1000 + 300) ? SGN[m.driveFile].url : driveUrl(m.driveFile)) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
 // Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
 const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
 const DB = { map: null, at: 0 };
@@ -2141,7 +2167,7 @@ function card(m, extra = '') {
   const src = S.offline ? (S.dlMeta[m.id] && localPoster(m.id)) : poster(m);
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const pct = pr && pr.d ? Math.min(100, pr.t / pr.d * 100) : 0;
-  return `<button class="mc" data-m="${esc(m.id)}"><div class="po">${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span><span class="ft">${esc(m.show || m.title)}</span>`}
+  return `<button class="mc" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span><span class="ft">${esc(m.show || m.title)}</span>`}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${[m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 function topRow(list) {
@@ -2670,24 +2696,7 @@ function openSettings() {
    <h3 class="sech">Look</h3>
    ${row('Layout', 'Cinema has big rows and a banner. Grid is a simple library of posters.', seg('layout', [['cinema', 'Cinema'], ['grid', 'Grid']]))}
    ${row('Colour theme', 'Changes the colours everywhere. “My profile’s theme” keeps each profile’s own colours.', `<select class="input" data-s2="theme" style="width:auto;min-height:42px">${[['', 'My profile’s theme'], ...Object.entries(THEMES).map(([k, t]) => [k, t.n])].map(([v, n]) => `<option value="${v}" ${(SET.theme || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${row('Moving background', 'Animated background behind everything. Uses a little more battery.', `<select class="input" data-s2="fx" style="width:auto;min-height:42px">${FX_LIST.map(([v, n, paid]) => `<option value="${v}" ${(SET.fx || 'off') === v ? 'selected' : ''}>${paid && !paidFx() ? '🔒 ' : ''}${n}</option>`).join('')}</select>`)}
-   <h3 class="sech">Animated themes</h3><p class="mute small" style="margin:-4px 0 10px">Colours with matching movement.${paidFx() ? '' : ' Part of the paid plans (test mode).'}</p><div class="animth">${ANIM_THEMES.map(([id, n, th, fx]) => { const T = THEMES[th] || THEMES.crimson; const on = SET.theme === th && SET.fx === fx && !fxLocked(fx); return `<button class="animcard${on ? ' on' : ''}" data-anim="${id}" style="--a1:${T.acc};--a2:${T.acc2};--b0:${T.b[0]};--b1:${T.b[1]};--b2:${T.b[2]}"><span class="anfx anfx-${fx}"></span><b>${n}</b><small>${on ? 'In use' : paidFx() ? 'Tap to use' : '🔒 Plus'}</small></button>`; }).join('')}</div>
-   <h3 class="sech">UI mode</h3>
-   <p class="mute small" style="margin:0 0 4px">Each one restyles the whole app. Your colour theme works with all of them.</p>
-   <div class="modes">${UI_MODES.map(([k, n, d, bg, nav, card]) => `<button class="modecard" data-k="mode" data-v="${k}" aria-pressed="${(UI_MODES.some(x => x[0] === SET.mode) ? SET.mode : 'liquid') === k}"><div class="mp" style="${bg}"><i class="n" style="${nav}"></i><i class="c1" style="${card}"></i><i class="c2" style="${card}"></i><i class="c3" style="${card}"></i><i class="t" style="${nav}"></i></div><b>${n}</b><span>${d}</span></button>`).join('')}</div>
-   ${tog('hoverPreview', 'Preview on hover', 'With a mouse, hovering a movie plays a silent preview. Uses more data.')}
-   ${row('Glass', 'How see-through the glass is: Clear, Normal or Frosted.', `<div class="seg" role="group" aria-label="Glass">${Object.entries(GLASS).map(([k, g]) => `<button data-glset="${k}" aria-pressed="${((prof() || {}).glass || 'normal') === k}">${g.n}</button>`).join('')}</div>`)}
-   ${SET.mode === 'bubble' ? row('Bubble colour', 'The colour of the glass and buttons in Bubble.', `<div class="bubsw" role="group" aria-label="Bubble colour">${Object.entries(BUBBLE).map(([k, [n, c]]) => `<button data-k="bubble" data-v="${k}" aria-pressed="${(SET.bubble || 'blue') === k}" aria-label="${n}" title="${n}" style="--c:${c}"><i></i><span>${n}</span></button>`).join('')}</div>`) : ''}
-   ${SET.mode === 'liquid' || !UI_MODES.some(x => x[0] === SET.mode) ? tog('extreme', 'Extreme liquid', 'Glossier and more see-through') : ''}
    ${row('Text size', '', seg('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
-   ${row('Motion', 'Reduced turns off animations.', seg('motion', [['full', 'Full'], ['reduced', 'Reduced']]))}
-   ${tog('compact', 'Compact posters', 'Smaller posters, more per row')}
-   ${row('Accent colour', 'Your own colour for buttons and highlights.', `<div style="display:flex;gap:8px;align-items:center"><input type="color" data-acc value="${esc(SET.accent || (THEMES[SET.theme || (prof() || {}).theme] || THEMES.crimson).acc)}" style="width:52px;height:42px;border:0;background:none;padding:0" aria-label="Accent colour">${SET.accent ? '<button class="btn gl sm" data-accx>Reset</button>' : ''}</div>`)}
-   ${row('Home style', 'Netflix is the classic look. Apple TV uses wide cards. YouTube is a feed.', seg('home', [['netflix', 'Netflix'], ['appletv', 'Apple TV'], ['youtube', 'YouTube']]))}
-   ${tog('heroTrailer', 'Play trailers in the banner', 'Plays a muted preview of the featured movie; off shows stills only')}
-   ${tog('heroRotate', 'Rotate the banner on Home', 'Changes the big movie every 8 seconds')}
-   ${tog('haptics', 'Vibrate on taps', 'A tiny buzz when you press buttons')}
-   ${tog('intro', 'Intro animation', 'The GlassReel logo when the app opens')}
    ${NATIVE && NATIVE.gStatus ? `<h3 class="sech">Google</h3><div id="gaBox" class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><div id="gaStat" class="mute small">…</div><div id="gaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div>` : ''}
    <h3 class="sech">Playback</h3>
    ${row('Default speed', 'Every movie starts at this speed.', `<select class="input" data-p="speed" style="width:auto;min-height:42px">${[[0.75, '0.75×'], [1, '1×'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']].map(([v, n]) => `<option value="${v}" ${SET.speed == v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
@@ -2696,20 +2705,12 @@ function openSettings() {
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
    ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
    ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
-   ${row('Sleep timer', 'Start every movie with a sleep timer.', `<select class="input" data-p="sleepDef" style="width:auto;min-height:42px">${[[0, 'Off'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1½ hours']].map(([v, n]) => `<option value="${v}" ${+SET.sleepDef === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
    <h3 class="sech">Shorts</h3>
    ${tog('shortsTab', 'Show the Shorts tab', 'Turn off to hide Shorts everywhere')}
-   ${tog('shMute', 'Start Shorts muted', 'Tap a Short to pause or play it')}
-   ${tog('shAuto', 'Go to the next Short automatically', 'Off makes each Short loop')}
-   ${tog('shCC', 'Captions on Shorts', 'When a Short has captions')}
    <h3 class="sech">Browsing</h3>
    ${row('Default sort', 'Used when you open Browse.', `<select class="input" data-s="sort" style="width:auto;min-height:42px">${[['new', 'Newest'], ['az', 'A–Z'], ['views', 'Most watched'], ['stars', 'Top rated'], ['year', 'Release year']].map(([v, n]) => `<option value="${v}" ${SET.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${tog('ratings', 'Show ratings on posters', 'Age rating and stars under each title')}
-   ${tog('news', 'Show NEW badges', 'Marks recently added movies')}
-   ${tog('cont', 'Show Continue watching', 'The row on Home')}
    ${tog('hideDone', 'Hide movies I\u2019ve finished', 'They still show in My List and Watch history')}
-   ${tog('hover', 'Play a preview when I point at a poster', 'On computers with a mouse')}
    ${NATIVE && NATIVE.getBootStart && isAdmin() && !CLOUD ? `<h3 class="sech">This phone</h3>${row('Start sharing when the phone turns on', 'GlassReel starts hosting after a restart, so movies are ready without opening the app.', `<label class="sw"><input type="checkbox" data-nb ${NATIVE.getBootStart() ? 'checked' : ''} aria-label="Start sharing when the phone turns on"><span></span></label>`)}
     <p class="mute small" style="margin:0 0 10px">Tip: add the GlassReel tile to your Quick Settings to open it with one tap.</p>` : ''}
    <div id="dfBox">${isAdmin() && !S.offline ? `<h3 class="sech">Movie folder</h3>
@@ -2980,6 +2981,7 @@ async function playNow(m, forceWeb) {
   try { NATIVE && NATIVE.setPlaying(true); } catch {}
   if (!isPlus() && !forceWeb) await runAd();
   if (!P.m) return;
+  await ensureStream(m);
   if (NATIVE && NATIVE.playNative && !forceWeb) {
     // Hand the movie to Android's own player: smoother, and it plays Dolby (AC3/E-AC3) sound the web player can't
     const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? pr0.t : 0; P.startAt = null;
