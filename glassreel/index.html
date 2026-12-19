@@ -57,6 +57,15 @@ button{cursor:pointer;border:0;background:none}
 .nfswitch{color:#b3b3b3;font-size:16px;margin:26px 0 0}.nfswitch a{color:#fff;font-weight:600;cursor:pointer;text-decoration:none}.nfswitch a:hover{text-decoration:underline}
 @media (max-width:600px){.nfcard{background:transparent;padding:16px 8px 40px;margin-top:0}.nfbg{opacity:.3}}
 html.tv .nfcard{margin-top:4vh}
+#verBox{display:flex;flex-direction:column;align-items:stretch;gap:0}
+#verBox .vbig{width:96px;height:96px;align-self:center;margin:4px 0 18px;filter:drop-shadow(0 6px 22px rgba(229,9,20,.45))!important;animation:vpop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes vpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#verBox .nfhint{font-size:16px;line-height:1.5;margin:0 0 14px;text-align:left}
+#verBox .nfgo{width:100%;margin-top:6px}
+#verBox .nflink{display:block;text-align:left;margin:16px 0 0;padding:6px 0}
+#auth.nfauth .nfhead .logo{gap:0!important}#auth.nfauth .nfhead .logo .grlogo{margin-right:8px}
+@media (max-width:600px){.nfhead{padding:18px 20px 20px}.nfcard{padding:10px 20px 40px!important}.nfcard h1{font-size:28px}}
+
 
 .acctrow{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 0;max-width:420px;padding:0 16px}.acctrow .who{font-size:13.5px;opacity:.7}.acctrow .accts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.acctrow .acct{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font:inherit;cursor:pointer}.acctrow .acct b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);font-size:13px}
 /* the page always fills the whole screen, so no lighter strip shows under short screens on phones */
@@ -657,7 +666,7 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
    <div class="err" id="authErr"></div>
    <button class="nfgo" type="submit" id="authGo">Sign In</button>
   </form>
-  <div id="verBox" hidden><p class="nfhint" id="verMsg" style="font-size:16px;line-height:1.5"></p><div class="err" id="verErr"></div><button class="nfgo" type="button" id="verCheck" style="margin-top:14px">I&rsquo;ve verified my email</button><button type="button" class="nflink" id="verResend">Send the email again</button><br><button type="button" class="nflink" id="verBack">Use a different email</button></div>
+  <div id="verBox" hidden><svg class="grlogo vbig" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg><p class="nfhint" id="verMsg"></p><div class="err" id="verErr"></div><button class="nfgo" type="button" id="verCheck">I&rsquo;ve verified my email</button><button type="button" class="nflink" id="verResend">Send the email again</button><button type="button" class="nflink" id="verBack">Use a different email</button></div>
   <button type="button" class="nflink" id="authForgot">Forgot password?</button>
   <button type="button" class="nflink" id="authBack" hidden>&larr; Back to my account</button>
   <p class="nfswitch" id="authSwitch"></p>
