@@ -1430,6 +1430,11 @@ html body .nav .links button{flex:none;white-space:nowrap}
 .tabbar .ts{display:none}
 @media(max-width:480px){.tabbar button:nth-last-child(7) ~ button .tl,.tabbar button:nth-last-child(7) .tl{display:none}.tabbar button:nth-last-child(7) ~ button .ts,.tabbar button:nth-last-child(7) .ts{display:inline}
  .tabbar button .ts{font-size:10.5px;white-space:nowrap}}
+@media(max-width:600px){
+ html:not(.tv) body .hpair{flex:0 0 auto!important}
+ html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
+ html:not(.tv) body .hpair i{width:min(72vw,320px)!important;height:auto!important;max-height:none!important;max-width:none!important;aspect-ratio:2/3!important;border-radius:18px!important}
+}
 </style>
 <div id="player" hidden>
  <div id="pStage">
