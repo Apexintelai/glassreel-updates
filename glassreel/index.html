@@ -290,6 +290,16 @@ body:has(#auth.nfauth:not([hidden])) #fxbg,body:has(#auth.nfauth:not([hidden])) 
  .chip.ps .gi{margin:0;font-style:normal;line-height:1}
  .hmute{bottom:auto;top:8px}
 }
+.accrow{flex-wrap:wrap}
+.accbox{display:flex;gap:10px;align-items:center}
+.accsw{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex:none;cursor:pointer}
+.accsw.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.accmore{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:16px;display:grid;place-items:center;flex:none}
+.accfull{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px}
+.accfull[hidden]{display:none}
+.accpick{position:relative;width:32px;height:32px;border-radius:50%;border:2px dashed rgba(255,255,255,.5);display:grid;place-items:center;font-size:16px;color:#fff;cursor:pointer;overflow:hidden}
+.accpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+html[data-ui="light"] .accmore,html[data-ui="light"] .accpick{color:#222;border-color:#999}
 </style>
 <style>
 /* ---------- mini player (picture-in-picture inside the app) ---------- */
@@ -2696,6 +2706,8 @@ function openSettings() {
    <h3 class="sech">Look</h3>
    ${row('Layout', 'Cinema has big rows and a banner. Grid is a simple library of posters.', seg('layout', [['cinema', 'Cinema'], ['grid', 'Grid']]))}
    ${row('Colour theme', 'Changes the colours everywhere. “My profile’s theme” keeps each profile’s own colours.', `<select class="input" data-s2="theme" style="width:auto;min-height:42px">${[['', 'My profile’s theme'], ...Object.entries(THEMES).map(([k, t]) => [k, t.n])].map(([v, n]) => `<option value="${v}" ${(SET.theme || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+   <h3 class="sech">Animated themes</h3><p class="mute small" style="margin:-4px 0 10px">Colours with matching movement.</p><div class="animth">${ANIM_THEMES.filter(a => a[0] !== 'cyberrain').map(([id, n, th, fx]) => { const T = THEMES[th] || THEMES.crimson; const on = SET.theme === th && SET.fx === fx && !fxLocked(fx); return `<button class="animcard${on ? ' on' : ''}" data-anim="${id}" style="--a1:${T.acc};--a2:${T.acc2};--b0:${T.b[0]};--b1:${T.b[1]};--b2:${T.b[2]}"><span class="anfx anfx-${fx}"></span><b>${n}</b><small>${on ? 'In use' : 'Tap to use'}</small></button>`; }).join('')}</div>
+   ${(() => { const cur = (SET.accent || (THEMES[SET.theme || (prof() || {}).theme] || THEMES.crimson).acc).toLowerCase(); const top = ['#e50914', '#3d8bff', '#22c55e', '#a855f7', '#f59e0b']; const more = ['#ff4d8d', '#22d3ee', '#14b8a6', '#facc15', '#f97316', '#6366f1', '#ec4899', '#84cc16', '#ffffff', '#94a3b8']; const sw = c => `<button class="accsw${cur === c ? ' on' : ''}" data-accc="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${cur === c}"></button>`; return `<div class="setrow accrow"><div style="flex:1;min-width:140px"><b>Accent colour</b><div class="mute small">Buttons and highlights</div></div><div class="accbox">${top.map(sw).join('')}<button class="accmore" data-accmore aria-label="More colours" aria-expanded="false">▾</button></div><div class="accfull" hidden>${more.map(sw).join('')}<label class="accpick" title="Any colour"><input type="color" data-acc value="${esc(cur)}" aria-label="Pick any colour">＋</label>${SET.accent ? '<button class="btn gl sm" data-accx>Reset</button>' : ''}</div></div>`; })()}
    ${row('Text size', '', seg('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
    ${NATIVE && NATIVE.gStatus ? `<h3 class="sech">Google</h3><div id="gaBox" class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><div id="gaStat" class="mute small">…</div><div id="gaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div>` : ''}
    <h3 class="sech">Playback</h3>
@@ -2739,6 +2751,8 @@ function openSettings() {
   ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const raw = b.dataset.v; SET[b.dataset.k] = raw === 'true' ? true : raw === 'false' ? false : b.dataset.k === 'skip' ? Number(raw) : raw; saveSet(); closeSet(ov); openSettings(); render(); });
   ov.querySelectorAll('[data-p]').forEach(sel => sel.onchange = () => { SET[sel.dataset.p] = Number(sel.value); saveSet(); });
   const ac = ov.querySelector('[data-acc]'); if (ac) ac.onchange = () => { SET.accent = ac.value; saveSet(); applyTheme(); closeSet(ov); openSettings(); };
+  ov.querySelectorAll('[data-accc]').forEach(b => b.onclick = () => { SET.accent = b.dataset.accc; saveSet(); applyTheme(); closeSet(ov); openSettings(); });
+  const am = ov.querySelector('[data-accmore]'); if (am) am.onclick = () => { const f = ov.querySelector('.accfull'); const open = f.hidden; f.hidden = !open; am.setAttribute('aria-expanded', String(open)); am.textContent = open ? '▴' : '▾'; };
   const acx = ov.querySelector('[data-accx]'); if (acx) acx.onclick = () => { SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); };
   const nb = ov.querySelector('[data-nb]'); if (nb) nb.onchange = () => { try { NATIVE.setBootStart(nb.checked); } catch {} toast(nb.checked ? 'GlassReel will start sharing after a restart' : 'Off'); };
   ov.querySelectorAll('[data-t]').forEach(i => i.onchange = () => { SET[i.dataset.t] = i.checked; saveSet(); if (i.dataset.t === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(i.checked); } catch {} } if (i.dataset.t === 'heroRotate' && !i.checked) clearInterval(S.heroT); if (i.dataset.t === 'shortsTab') setView(!SET.shortsTab && S.view === 'shorts' ? 'home' : S.view); render(); });
