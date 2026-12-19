@@ -3205,7 +3205,15 @@ async function diagnose(m) {
   ask('Can\u2019t play this movie', msg, 'OK', '');
 }
 window.onNativePlayerDone = (id, pos, dur, ended, error, what, extra, more) => {
-  if (error) { const m = S.movies.find(x => x.id === id) || P.native; P.native = null; if (m) { toast('Trying the other player…'); playNow(m, true); } return; }
+  if (error) {
+    const m = S.movies.find(x => x.id === id) || P.native; P.native = null;
+    if (m) {
+      // if Google itself refused the file, say so (the other player would just freeze on the same refusal)
+      const blocked = (m.driveFile && !localFile(m.id)) ? fetch(videoUrl(m), { headers: { Range: 'bytes=0-1' } }).then(r => r.status === 403 || r.status === 401 || r.status === 404).catch(() => false) : Promise.resolve(false);
+      blocked.then(b => { if (b) { try { $('#player').hidden = true; document.body.style.overflow = ''; } catch {} diagnose(m); } else { toast('Trying the other player…'); playNow(m, true); } });
+    }
+    return;
+  }
   const m = S.movies.find(x => x.id === id) || P.native; P.native = null; if (!m) return;
   more = more && typeof more === 'object' ? more : {};
   if (Array.isArray(more.marks) && more.marks.length) { more.marks.forEach(t => bookmarks(id).push({ t, note: '' })); bookmarks(id).sort((a, b) => a.t - b.t); toast(more.marks.length + (more.marks.length === 1 ? ' bookmark' : ' bookmarks') + ' saved. Add notes on the movie page.'); }
