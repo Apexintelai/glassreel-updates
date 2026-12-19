@@ -652,6 +652,19 @@ html[data-fx]:not([data-fx="off"]) #fxbg{display:block}
  </div>
 </section>
 
+<style>
+/* softer sign-in: bright banner wall behind a rounded glass card */
+html #auth.nfauth .nfbg{opacity:1!important}
+html #auth.nfauth .nfbg::after{background:linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 9%,rgba(0,0,0,.12) 28%,rgba(0,0,0,.12) 62%,rgba(0,0,0,.82) 100%)!important}
+html #auth.nfauth .nfbg .wall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;transform:rotate(-6deg) scale(1.15)}
+html #auth.nfauth .nfbg .wall i{aspect-ratio:16/11;border-radius:12px;background-color:#1a1a1a;background-size:cover;background-position:center;opacity:1}
+html #auth.nfauth .nfcard{background:rgba(12,12,16,.58)!important;-webkit-backdrop-filter:blur(22px) saturate(1.2)!important;backdrop-filter:blur(22px) saturate(1.2)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:26px!important;box-shadow:0 20px 60px rgba(0,0,0,.45)!important;padding:34px 30px 34px!important;margin:2vh auto 40px!important}
+html #auth.nfauth .nff input{height:56px;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important}
+html #auth.nfauth .nff input:focus{background:rgba(255,255,255,.14)!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.18)!important}
+html #auth.nfauth .nfgo{height:54px;border-radius:16px!important;background:linear-gradient(135deg,#ff3b4a,#e50914 55%,#b20710)!important;box-shadow:0 8px 24px rgba(229,9,20,.4)!important;font-size:17px}
+html #auth.nfauth .nfcard h1{font-size:30px;margin-bottom:20px}
+@media (max-width:600px){html #auth.nfauth .nfcard{width:calc(100% - 28px)!important;padding:26px 20px 28px!important;margin:6px auto 30px!important}html #auth.nfauth .nfbg .wall{grid-template-columns:repeat(3,1fr);gap:8px}}
+</style>
 <!-- login / sign up -->
 <section id="auth" class="screen nfauth" hidden>
  <div class="nfbg" id="nfBg" aria-hidden="true"></div>
@@ -1917,12 +1930,15 @@ function setAuthMode(sign) {
   try { authWall(); } catch {}
 }
 // dim wall of posters behind the sign-in box, from movies this device has seen
-function authWall() {
-  const bg = $('#nfBg'); if (!bg || bg.dataset.done) return;
-  const ms = ((ls.get('gr-cache', null) || {}).movies || S.movies || []).filter(m => m.poster || m.backdrop);
-  if (!ms.length) return;
-  const pics = []; while (pics.length < 48) pics.push(...ms);
-  bg.innerHTML = '<div class="wall">' + pics.slice(0, 48).map(m => `<i style="background-image:url('${esc(mediaUrl(m.poster || m.backdrop))}')"></i>`).join('') + '</div>';
+async function authWall() {
+  const bg = $('#nfBg'); if (!bg || bg.dataset.done || bg.dataset.busy) return; bg.dataset.busy = '1';
+  let pics = ((ls.get('gr-cache', null) || {}).movies || S.movies || []).map(m => m && (m.backdrop || m.poster)).filter(u => /^https?:/i.test(u || ''));
+  if (pics.length < 6) { try { await driveBanners(); pics = Object.values(DB.map || {}); } catch {} }
+  bg.dataset.busy = '';
+  pics = [...new Set(pics)]; if (!pics.length) return;
+  for (let i = pics.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pics[i], pics[j]] = [pics[j], pics[i]]; }
+  const all = []; while (all.length < 18) all.push(...pics);
+  bg.innerHTML = '<div class="wall">' + all.slice(0, 18).map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') + '</div>';
   bg.dataset.done = '1';
 }
 $('#pShow').onclick = () => { const i = $('#pIn'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('#pShow').textContent = on ? 'HIDE' : 'SHOW'; };
