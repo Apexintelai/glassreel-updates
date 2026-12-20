@@ -1659,12 +1659,31 @@ const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
 // the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
-const STREAM_BASE = ''; // the GlassReel stream helper on Cloudflare (set once it is switched on)
-const SGN = {};
+const STREAM_BASE = 'https://glassreel.blackoutsmp.xyz'; // Server 1: GlassReel stream helper on Cloudflare. Server 2: Google Drive directly.
+const SGN = {}; const S1 = { downUntil: 0 };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const tfetch = (u, o = {}, ms = 4000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
+async function toServer2(m) {
+  if (m && m.driveFile) delete SGN[m.driveFile];
+  S1.downUntil = Date.now() + 60000; // try Server 1 again after a minute
+  toast('Server 1 not connected'); await wait(1100);
+  toast('Server 2 connecting…'); await wait(1100);
+  toast('Connected to server 2');
+}
 async function ensureStream(m) {
-  if (!STREAM_BASE || !m || !m.driveFile || !FB.has()) return;
-  const c = SGN[m.driveFile]; if (c && c.exp > Date.now() / 1000 + 600) return;
-  try { const t = await FB.token(); const r = await fetch(STREAM_BASE + '/sign', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ file: m.driveFile }) }); if (r.ok) { const j = await r.json(); SGN[m.driveFile] = { url: j.url, exp: j.expires }; } } catch {}
+  if (!STREAM_BASE || !m || !m.driveFile || !FB.has()) return 'drive';
+  if (Date.now() < S1.downUntil) { await toServer2(m); return 'drive'; }
+  const c = SGN[m.driveFile]; if (c && c.exp > Date.now() / 1000 + 600) return 's1';
+  try {
+    const t = await FB.token();
+    const r = await tfetch(STREAM_BASE + '/sign', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ file: m.driveFile }) });
+    if (!r.ok) throw new Error('sign ' + r.status);
+    const j = await r.json(); if (!j.url) throw new Error('no link');
+    const p = await tfetch(j.url, { headers: { range: 'bytes=0-1' } }, 6000); // make sure the movie really comes through
+    if (p.status !== 206 && p.status !== 200) throw new Error('stream ' + p.status);
+    try { p.body && p.body.cancel(); } catch {}
+    SGN[m.driveFile] = { url: j.url, exp: j.expires }; return 's1';
+  } catch (e) { await toServer2(m); return 'drive'; }
 }
 const videoUrl = m => m && m.driveFile ? ((SGN[m.driveFile] && SGN[m.driveFile].exp > Date.now() / 1000 + 300) ? SGN[m.driveFile].url : driveUrl(m.driveFile)) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
 // Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
@@ -3109,7 +3128,8 @@ vid.onplaying = () => { $('#ldv').hidden = true; };
 const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
 vid.onwaiting = () => { $('#ldv').hidden = false; };
-vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return; const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
+vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
+  if (STREAM_BASE && P.m.driveFile && vid.getAttribute('src').startsWith(STREAM_BASE)) { const m = P.m, at = vid.currentTime || 0; toServer2(m).then(() => { if (P.m !== m) return; vid.src = driveUrl(m.driveFile); vid.addEventListener('loadedmetadata', () => { try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); }); return; } const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
   if (P.m && P.watch > 1) postStat(P.m.id, P.watch, vid.duration ? vid.currentTime / vid.duration : -1); P.watch = 0; partyEnd(); exitMini(); playerEl.classList.remove('bpip'); try { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch {}
