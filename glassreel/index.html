@@ -1805,6 +1805,16 @@ async function fbSyncDown() {
     else { await FB.push(S.st); }
   } catch (e) { if (e.expired) { throw e; } /* offline: use what's on this device */ }
 }
+// Episodes in Drive: "Ninjago S01E03 - Rise of the Snakes.mp4", "Ninjago S1E3.mp4" or "Ninjago 1x03.mp4" -> series Ninjago, season 1, episode 3
+function parseEp(name) {
+  const b = String(name || '').replace(/\.[a-z0-9]{2,4}$/i, '');
+  const r = b.match(/^(.*?)[\s._-]+(?:S(\d{1,2})[\s._-]*E(\d{1,3})|(\d{1,2})x(\d{1,3}))(?:[\s._-]+(.*))?$/i);
+  if (!r) return null;
+  const show = r[1].replace(/[._]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s-]+$/, '').trim(); if (!show) return null;
+  const season = +(r[2] || r[4]), episode = +(r[3] || r[5]);
+  const t = (r[6] || '').replace(/[._]+/g, ' ').replace(/^[\s-]+/, '').trim();
+  return { show, season, episode, title: t || `Episode ${episode}` };
+}
 async function enterDriveMode() {
   if (S.driveMode) return true;
   let files = [];
@@ -1816,6 +1826,8 @@ async function enterDriveMode() {
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   S.movies = files.map(f => {
+    const ep = parseEp(f.name);
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.backdrop = bannerFor(ep.show) || thumb; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
     // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
