@@ -1435,6 +1435,9 @@ html body .nav .links button{flex:none;white-space:nowrap}
  html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
  html:not(.tv) body .hpair i{width:min(72vw,320px)!important;height:auto!important;max-height:none!important;max-width:none!important;aspect-ratio:2/3!important;border-radius:18px!important}
 }
+#upBox label{display:flex;flex-direction:column;gap:4px}
+#upBox input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:40px}
+#upBox button:disabled{opacity:.55}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -3460,6 +3463,51 @@ async function autoFillMovie(mv) {
   return true;
 }
 
+const OWNER = 'mujjyali313@gmail.com';
+function isOwner() { let g = ''; try { g = NATIVE && NATIVE.gStatus ? (JSON.parse(NATIVE.gStatus()).email || '') : ''; } catch {} return [((FB.user && FB.user()) || {}).email || '', g].some(e => String(e).toLowerCase() === OWNER); }
+const UPL = { rows: {}, left: 0 };
+const pad2 = n => String(Math.max(0, n | 0)).padStart(2, '0');
+function upPicked(ov, list) {
+  const box = ov.querySelector('#upForm'); if (!box) return;
+  if (!list.length) { box.innerHTML = '<p class="mute small" style="margin:10px 0 0">No videos picked.</p>'; return; }
+  list.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
+  const shows = [...new Set(S.movies.filter(isEp).map(m => m.show))];
+  const ext = n => (String(n).match(/\.[a-z0-9]{2,4}$/i) || ['.mp4'])[0].toLowerCase();
+  const gb = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
+  box.innerHTML = `<div class="formcol" style="margin-top:12px">
+    <div class="seg2" role="radiogroup" style="display:flex;gap:8px"><button class="btn sm pri" data-kind="series" aria-pressed="true">Series episodes</button><button class="btn sm gl" data-kind="movie" aria-pressed="false">Movies</button></div>
+    <div id="upSer" class="formcol" style="gap:8px">
+      <label class="small">Series name<input id="upShow" list="upShows" value="${esc(shows[0] || 'Ninjago')}" autocomplete="off"><datalist id="upShows">${shows.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+      <div style="display:flex;gap:10px"><label class="small" style="flex:1">Season<input id="upSeason" type="number" min="1" max="99" value="1" inputmode="numeric"></label><label class="small" style="flex:1">First episode<input id="upEp" type="number" min="1" max="999" value="1" inputmode="numeric"></label></div>
+    </div>
+    <div id="upRows" class="formcol" style="gap:8px">${list.map((f, i) => `<div class="glass uprow" data-tok="${esc(f.token)}" style="border-radius:12px;padding:10px"><div class="mute small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)} · ${gb(f.size || 0)}</div><input class="upT" placeholder="Episode title (optional)" value="" style="margin-top:6px"><div class="small upN" style="margin-top:6px"></div><div class="upBar" style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--acc)"></i></div><div class="small upS mute" style="margin-top:4px"></div></div>`).join('')}</div>
+    <button class="btn pri" id="upGo">Upload ${list.length} video${list.length === 1 ? '' : 's'}</button><p class="mute small" id="upMsg" style="margin:0"></p></div>`;
+  let kind = 'series';
+  const rows = [...box.querySelectorAll('.uprow')];
+  const names = () => rows.map((r, i) => { const f = list[i], t = r.querySelector('.upT').value.trim();
+    if (kind === 'movie') return (t || cleanTitle(f.name) || 'Movie') + ext(f.name);
+    const show = (box.querySelector('#upShow').value.trim() || 'Series'), se = +box.querySelector('#upSeason').value || 1, ep = (+box.querySelector('#upEp').value || 1) + i;
+    return `${show} S${pad2(se)}E${pad2(ep)}${t ? ' - ' + t : ''}${ext(f.name)}`; });
+  const draw = () => { const n = names(); rows.forEach((r, i) => { r.querySelector('.upN').textContent = 'Saves as: ' + n[i]; r.querySelector('.upT').placeholder = kind === 'movie' ? 'Movie name' : 'Episode title (optional)'; if (kind === 'movie' && !r.querySelector('.upT').value) r.querySelector('.upT').value = cleanTitle(list[i].name); }); box.querySelector('#upSer').hidden = kind !== 'series'; };
+  box.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; box.querySelectorAll('[data-kind]').forEach(x => { const on = x === b; x.className = 'btn sm ' + (on ? 'pri' : 'gl'); x.setAttribute('aria-pressed', on); }); if (kind === 'series') rows.forEach(r => { r.querySelector('.upT').value = ''; }); draw(); });
+  box.addEventListener('input', draw); draw();
+  box.querySelector('#upGo').onclick = () => {
+    const msg = box.querySelector('#upMsg');
+    let st = {}; try { st = JSON.parse(NATIVE.gStatus()); } catch {}
+    if (!st.in || !st.write) { msg.textContent = 'Sign in with the Google account that has your movies, tap Allow, then come back and tap Upload again.'; NATIVE.gSignInWrite(); return; }
+    const n = names(); let started = 0;
+    rows.forEach((r, i) => { const tok = r.dataset.tok; UPL.rows[tok] = r; if (NATIVE.driveUpload(tok, n[i], GDRIVE.folder)) { started++; r.querySelector('.upS').textContent = 'Waiting…'; } else r.querySelector('.upS').textContent = 'Pick this video again.'; });
+    UPL.left = started; box.querySelector('#upGo').disabled = true; box.querySelectorAll('input,[data-kind]').forEach(x => x.disabled = true);
+    msg.textContent = started ? `Uploading ${started}. You can leave this screen; a notification shows the progress.` : 'Nothing could start. Pick the videos again.';
+  };
+}
+window.onDriveUpload = (tok, pct, state, m) => {
+  const r = UPL.rows[tok]; const bar = r && r.querySelector('.upBar i'), s = r && r.querySelector('.upS');
+  if (state === 'progress' && bar) { bar.style.width = pct + '%'; s.textContent = pct + '%'; }
+  if (state === 'done') { if (bar) { bar.style.width = '100%'; s.textContent = 'Uploaded'; } toast('Uploaded to Drive'); }
+  if (state === 'error') { if (s) s.textContent = /404/.test(m) ? 'This Google account can\u2019t add to the movies folder. Sign in with the account that has your movies.' : 'Failed: ' + m; }
+  if (state === 'done' || state === 'error') { UPL.left = Math.max(0, UPL.left - 1); if (!UPL.left) setTimeout(async () => { try { S.driveMode = false; await enterDriveMode(); render(); } catch {} }, 3000); }
+};
 function openDriveAdd() {
   const link = id => 'https://drive.google.com/drive/folders/' + id;
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 24px 24px">
@@ -3467,7 +3515,9 @@ function openDriveAdd() {
    <p class="mute small" style="margin:8px 0 16px">The GlassReel server is off, so everything comes straight from Google Drive. Put files in these folders and they show up here on their own.</p>
    <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Movies</b><p class="mute small" style="margin:6px 0 10px">Drop the video in the movies folder.</p><a class="btn pri sm" href="${link(GDRIVE.folder)}" target="_blank" rel="noopener">Open the movies folder</a></div>
    <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Banners</b><p class="mute small" style="margin:6px 0 10px">Drop a picture in the banners folder with exactly the same name as the movie. To change a banner, upload the new picture there (delete the old one).</p><a class="btn pri sm" href="${link(GBANNERS)}" target="_blank" rel="noopener">Open the banners folder</a></div>
+   ${isOwner() ? `<div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px" id="upBox"><b>Upload from this device</b>${NATIVE && NATIVE.driveUpload ? `<p class="mute small" style="margin:6px 0 10px">Pick videos from your gallery. They go straight into your Google Drive movies folder, and keep uploading with the screen off.</p><button class="btn pri sm" id="upPick">Pick videos</button><div id="upForm"></div>` : `<p class="mute small" style="margin:6px 0 0">Install the newest GlassReel app on this device to upload from your gallery.</p>`}</div>` : ''}
    <button class="btn gl" id="drRef">Refresh the list now</button><p class="mute small" id="drRefMsg" style="margin:8px 0 0"></p></div>`);
+  const up = ov.querySelector('#upPick'); if (up) up.onclick = () => { window.onNativePickedMany = list => upPicked(ov, list || []); NATIVE.pickVideosFrom('gallery'); };
   ov.querySelector('#drRef').onclick = async () => { const m = ov.querySelector('#drRefMsg'); m.textContent = 'Checking…'; try { S.driveMode = false; await enterDriveMode(); m.textContent = 'Updated.'; try { render(); } catch {} } catch (e) { m.textContent = 'Couldn\u2019t refresh. Try again.'; } };
 }
 function openAdmin(edit) {

@@ -5,9 +5,9 @@
   "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
  },
  "app.glassreel": {
-  "v": 46,
+  "v": 48,
   "file": "GlassReel.apk",
-  "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
+  "note": "Upload videos from your gallery to Google Drive (owner), and series with seasons."
  },
  "app.glassreel.tv": {
   "v": 47,
