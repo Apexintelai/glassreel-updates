@@ -1441,6 +1441,36 @@ html body .nav .links button{flex:none;white-space:nowrap}
 html:not(.tv) body .hpair{flex:0 0 auto!important}
 html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
 html:not(.tv) body .hpair i{width:min(420px,92vw,52vh)!important;height:auto!important;max-height:none!important;max-width:none!important;aspect-ratio:2/3!important;border-radius:20px!important}
+/* v86: sideways tablet/PC: banner on the left, title + buttons on the right, so the movie rows show underneath */
+@media (min-width:700px) and (orientation:landscape){
+ html:not(.tv) body .hsl{display:grid!important;grid-template-columns:auto minmax(0,560px);justify-content:center;align-items:center;column-gap:clamp(28px,5vw,72px);height:auto!important;min-height:0!important;padding:calc(92px + var(--sat,0px)) 5vw 18px!important;box-sizing:border-box}
+ html:not(.tv) body .hsl .hpair{position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;padding:0!important;width:auto!important;max-width:none!important;flex:none!important;grid-column:1;grid-row:1}
+ html:not(.tv) body .hsl .hpair i{width:min(420px,36vw,calc((100vh - 360px) * 2 / 3))!important}
+ html:not(.tv) body .hsl .hin{position:relative!important;inset:auto!important;bottom:auto!important;left:auto!important;right:auto!important;grid-column:2;grid-row:1;text-align:left!important;justify-items:start!important;max-width:560px!important;padding:0!important;gap:12px!important}
+ html:not(.tv) body .hsl .hin h1{font-size:clamp(34px,4.6vw,64px);line-height:1.02}
+ html:not(.tv) body .hsl .hin .meta,html:not(.tv) body .hsl .hin .acts{justify-content:flex-start!important}
+ html:not(.tv) body .hsl .hin .d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:520px;opacity:.85}
+}
+/* v86 animations (off when the device asks for less motion) */
+@media (prefers-reduced-motion:no-preference){
+ html.anim .row .mc,html.anim .rowh{opacity:0;transform:translateY(22px) scale(.96);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1)}
+ html.anim .row .mc.in,html.anim .rowh.in{opacity:1;transform:none}
+ html.anim .hsl .hpair i{transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .6s,box-shadow .6s;transform:scale(.92) translateY(10px);opacity:.55}
+ html.anim .hsl.act .hpair i{transform:none;opacity:1;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+ html.anim .hsl .hin>*{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);opacity:0;transform:translateY(16px)}
+ html.anim .hsl.act .hin>*{opacity:1;transform:none}
+ html.anim .hsl.act .hin>*:nth-child(2){transition-delay:.08s} html.anim .hsl.act .hin>*:nth-child(3){transition-delay:.16s}
+ html.anim .hsl.act .hin>*:nth-child(4){transition-delay:.22s} html.anim .hsl.act .hin>*:nth-child(5){transition-delay:.28s}
+ html.anim .hsl .hbg{transition:transform 8s linear}
+ html.anim .hsl.act .hbg{transform:scale(1.08)}
+ .btn,.mc,.chip,.tabbar button,.nav a,.nav button{transition:transform .18s cubic-bezier(.3,.7,.3,1.4)}
+ .btn:active,.mc:active,.chip:active,.tabbar button:active,.nav button:active{transform:scale(.94)!important}
+ @media (hover:hover){html.anim .row .mc.in:hover{transform:translateY(-6px) scale(1.04);z-index:2}}
+ .ov>*,.sheet>*{animation:grPop .32s cubic-bezier(.2,.8,.2,1.1)}
+ @keyframes grPop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+ #view{animation:grFade .35s ease}
+ @keyframes grFade{from{opacity:0}to{opacity:1}}
+}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -4945,6 +4975,22 @@ window.onOtaResult = async (v, err, manual) => {
 try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {}
 setTimeout(() => { try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {} }, 3000);
 }
+
+// v86 animations: cards float in as they scroll into view; the visible banner slide comes alive
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('anim');
+  const cardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); cardIO.unobserve(e.target); } }), { rootMargin: '0px 120px 40px 120px', threshold: .05 });
+  const slideIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('act', e.intersectionRatio > .55)), { threshold: [0, .55, 1] });
+  const seen = new WeakSet();
+  const scan = () => {
+    document.querySelectorAll('.row .mc, .rowh').forEach((el, i) => { if (seen.has(el)) return; seen.add(el); el.style.transitionDelay = Math.min(i % 8, 7) * 45 + 'ms'; cardIO.observe(el); });
+    document.querySelectorAll('.hsl').forEach(el => { if (seen.has(el)) return; seen.add(el); slideIO.observe(el); });
+  };
+  new MutationObserver(() => requestAnimationFrame(scan)).observe(document.body, { childList: true, subtree: true });
+  scan();
+  setTimeout(() => document.querySelectorAll('.row .mc:not(.in), .rowh:not(.in)').forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.add('in'); }), 1500); // safety net
+})();
 </script>
 </body>
 </html>
