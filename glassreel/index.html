@@ -111,7 +111,7 @@ label.f{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .tabbar button[aria-current=true]{color:#fff;background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--acc) 45%,transparent),color-mix(in srgb,var(--acc) 12%,rgba(255,255,255,.06)));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 20px color-mix(in srgb,var(--acc) 35%,transparent)}
 .tabbar button[aria-current=true] svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 70%,transparent))}
 #who h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.02em}
-.prof .av{width:124px;height:124px;border-radius:34px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 34px rgba(0,0,0,.5);position:relative}
+.prof .av{width:124px;height:124px;border-radius:34px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 34px rgba(0,0,0,.5);position:relative}
 .prof .av::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 45%);pointer-events:none}
 .prof:hover .av,.prof:focus-visible .av{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 3px #fff,0 18px 40px rgba(0,0,0,.6)}
 .dtop{aspect-ratio:16/7}
@@ -300,7 +300,7 @@ body:has(#auth.nfauth:not([hidden])) #fxbg,body:has(#auth.nfauth:not([hidden])) 
 .accpick{position:relative;width:32px;height:32px;border-radius:50%;border:2px dashed rgba(255,255,255,.5);display:grid;place-items:center;font-size:16px;color:#fff;cursor:pointer;overflow:hidden}
 .accpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 html[data-ui="light"] .accmore,html[data-ui="light"] .accpick{color:#222;border-color:#999}
-</style>
+.prof .av img{width:100%;height:100%;object-fit:cover;display:block}.prof{transition:transform .25s}.prof:active{transform:scale(.96)}.prof .av.photo{padding:0}</style>
 <style>
 /* ---------- mini player (picture-in-picture inside the app) ---------- */
 #player.mini{inset:auto;right:12px;bottom:calc(98px + var(--sab));width:min(340px,64vw);height:auto;aspect-ratio:16/9;border-radius:18px;overflow:hidden;z-index:65;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.2);touch-action:none;transition:box-shadow .2s}
@@ -2154,28 +2154,35 @@ function profDialog(p) {
   return new Promise(res => {
     const ov = overlay(`<h3>${p ? 'Edit profile' : 'New profile'}</h3><div class="formcol" style="margin-top:12px"><input class="input" id="pfN" maxlength="20" placeholder="Name" value="${esc(p ? p.name : '')}">
       <div style="display:flex;gap:10px;flex-wrap:wrap" role="group" aria-label="Colour">${COLORS.map(c => `<button type="button" class="swatch" data-c="${c}" aria-pressed="${(p ? p.color : COLORS[0]) === c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span id="pfPrev" style="width:64px;height:64px;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.08)">${p && p.pic ? `<img alt="" src="${p.pic}" style="width:100%;height:100%;object-fit:cover">` : '<span class="mute">No photo</span>'}</span><label class="btn gl sm" style="cursor:pointer">Choose photo<input type="file" accept="image/*" id="pfPic" hidden></label><button type="button" class="btn gl sm" id="pfPicX">Remove photo</button></div>
       <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="pfK" ${p && p.kids ? 'checked' : ''} style="width:22px;height:22px;accent-color:#7ce38b"> Kids profile</label>
       <label class="f">Kids can watch<select class="input" id="pfKM">${KIDS_MAX_N.map((n, i) => `<option value="${i}" ${(p && p.kidsMax !== undefined ? +p.kidsMax : 1) === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="f">Profile PIN (optional, 4 digits)<input class="input" id="pfP" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="No PIN" value="${esc(p && p.pin ? p.pin : '')}"></label><div class="err" id="pfE"></div></div>
       <div class="acts">${p ? '<button class="btn gl" data-a="del">Delete</button>' : ''}<button class="btn gl" data-a="x">Cancel</button><button class="btn pri" data-a="ok">${p ? 'Save' : 'Add'}</button></div>`, 'dlg');
     let done = false; const fin = v => { if (done) return; done = true; closeOv(ov); res(v); };
     setTimeout(() => ov.querySelector('#pfN').focus(), 50);
-    let col = p ? p.color : COLORS[0];
+    let col = p ? p.color : COLORS[0]; let pic = p && p.pic ? p.pic : '';
+    const showPic = () => { ov.querySelector('#pfPrev').innerHTML = pic ? `<img alt="" src="${pic}" style="width:100%;height:100%;object-fit:cover">` : '<span class="mute">No photo</span>'; };
+    ov.querySelector('#pfPic').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { const im = new Image(); im.src = URL.createObjectURL(f); await im.decode(); const k = 256 / Math.max(im.width, im.height); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); pic = c.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(im.src); showPic(); }
+      catch { ov.querySelector('#pfE').textContent = 'Could not read that picture. Try another one.'; } };
+    ov.querySelector('#pfPicX').onclick = () => { pic = ''; ov.querySelector('#pfPic').value = ''; showPic(); };
     ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { col = b.dataset.c; ov.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a;
       if (a === 'ok') { const pin = ov.querySelector('#pfP').value.trim(); if (pin && !/^\d{4}$/.test(pin)) { ov.querySelector('#pfE').textContent = 'PIN must be exactly 4 numbers.'; return; }
-        return fin({ name: ov.querySelector('#pfN').value.trim().slice(0, 20), kids: ov.querySelector('#pfK').checked, kidsMax: +ov.querySelector('#pfKM').value, color: col, pin }); }
+        return fin({ name: ov.querySelector('#pfN').value.trim().slice(0, 20), kids: ov.querySelector('#pfK').checked, kidsMax: +ov.querySelector('#pfKM').value, color: col, pin, pic }); }
       fin(a === 'x' ? null : { del: true }); });
     ov.addEventListener('closed', () => fin(null));
   });
 }
 function paintMe(p) {
   const mb = $('#meBtn'); p = p || prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
-  if (S.user && S.user.avatarV) { mb.style.background = 'none'; mb.innerHTML = `<img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`; }
+  if (p.pic) { mb.style.background = 'none'; mb.innerHTML = `<img alt="" src="${p.pic}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`; }
   else { mb.innerHTML = ''; mb.style.background = `linear-gradient(150deg,${p.color},#0b0b12)`; mb.textContent = (p.name || '?')[0].toUpperCase(); }
 }
 function avatar(p, size) {
-  if (S.user && S.user.avatarV && p && p.name === S.user.name) return `<span class="av photo" style="${size ? `width:${size}px;height:${size}px;border-radius:16px;flex:none;display:block` : ''}"><img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}"></span>`; return `<span class="av" style="background:linear-gradient(150deg,${esc(p.color)},#0b0b12);${size ? `width:${size}px;height:${size}px` : ''}">${esc((p.name || '?')[0].toUpperCase())}</span>`; }
+  if (p && p.pic) return `<span class="av photo" style="${size ? `width:${size}px;height:${size}px;border-radius:16px;flex:none;display:block` : ''}"><img alt="" src="${p.pic}"></span>`;
+  if (S.user && S.user.avatarV && p && p.name === S.user.name && false) return `<span class="av photo" style="${size ? `width:${size}px;height:${size}px;border-radius:16px;flex:none;display:block` : ''}"><img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}"></span>`; return `<span class="av" style="background:linear-gradient(150deg,${esc(p.color)},#0b0b12);${size ? `width:${size}px;height:${size}px` : ''}">${esc((p.name || '?')[0].toUpperCase())}</span>`; }
 async function showWho(boot) {
   // opening the app on a locked Kids profile goes straight in: the PIN is only for leaving Kids
   if (boot === true && S.pid && S.st.profiles.some(p => p.id === S.pid) && isKids() && S.st.parentPin) { enterApp(); return; }
