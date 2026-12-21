@@ -1695,7 +1695,7 @@ const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
 // the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
-const STREAM_BASE = 'https://glassreel.blackoutsmp.xyz'; // Server 1: GlassReel stream helper on Cloudflare. Server 2: Google Drive directly.
+const STREAM_BASE = ''; // Server 1 is switched off: movies play straight from Google Drive; // Server 1: GlassReel stream helper on Cloudflare. Server 2: Google Drive directly.
 const SGN = {}; const S1 = { downUntil: 0 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tfetch = (u, o = {}, ms = 4000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
@@ -2252,7 +2252,8 @@ function artBg(m) {
   let h = 0; const t = String((m && m.title) || '?'); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
   return `radial-gradient(120% 80% at 20% 10%,hsl(${h} 85% 62% / .9),transparent 60%),radial-gradient(90% 70% at 90% 90%,hsl(${(h + 60) % 360} 80% 45% / .85),transparent 65%),linear-gradient(160deg,hsl(${h} 60% 28%),hsl(${(h + 40) % 360} 55% 12%))`;
 }
-function poster(m) { return m.poster ? mediaUrl(m.poster) : (m.backdrop ? mediaUrl(m.backdrop) : (m.show ? showPoster(m) : '')); }
+const webPic = u => /^https?:/i.test(u || '') ? u : '';
+function poster(m) { return webPic(m.poster) || webPic(m.backdrop) || (m.show ? showPoster(m) : '') || ''; }
 document.head.insertAdjacentHTML('beforeend', '<style>.mc.ls .po{aspect-ratio:16/9}.po video.frm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}</style>');
 document.addEventListener('loadedmetadata', e => { const v = e.target; if (v && v.classList && v.classList.contains('frm') && v.duration) { try { v.currentTime = v.duration * (0.15 + Math.random() * 0.6); } catch {} } }, true);
 function card(m, extra = '') {
