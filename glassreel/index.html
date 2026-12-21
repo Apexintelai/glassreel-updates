@@ -3145,7 +3145,7 @@ async function playNow(m, forceWeb) {
     P.m = null; return;
   }
   $('#ldv').hidden = false;
-  vid.src = local || videoUrl(m);
+  if (local) { clearTimeout(loadT); vid.src = local; } else startLoad(m, videoUrl(m));
   vid.querySelectorAll('track').forEach(t => t.remove()); if (P.subUrl) { URL.revokeObjectURL(P.subUrl); P.subUrl = ''; }
   if (m.subs && !local) fetch(mediaUrl(m.subs)).then(r => r.ok ? r.text() : '').then(t => { if (!t || P.m !== m) return; P.subUrl = URL.createObjectURL(new Blob([t], { type: 'text/vtt' }));
     const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.label = 'Subtitles'; tr.srclang = 'en'; tr.src = P.subUrl; tr.default = true; vid.appendChild(tr); try { vid.textTracks[0].mode = 'showing'; } catch {} }).catch(() => {});
@@ -3231,11 +3231,26 @@ vid.onended = () => {
   $('#nuNo').onclick = () => { clearInterval(P.nuT); closePlayer(); };
 };
 function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
-vid.onplaying = () => { $('#ldv').hidden = true; };
+// Loading with a timeout: try the second Google address once, then show a retry instead of spinning forever
+let loadT = null, fbTried = false;
+const altUrl = m => m && m.driveFile ? `https://drive.usercontent.google.com/download?id=${encodeURIComponent(m.driveFile)}&export=download&confirm=t` : '';
+function startLoad(m, url, isFb) {
+  clearTimeout(loadT); fbTried = !!isFb; vid.src = url;
+  $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
+  loadT = setTimeout(() => {
+    if (P.m !== m || vid.readyState >= 2) return;
+    if (!isFb && altUrl(m)) return startLoad(m, altUrl(m), true);
+    $('#ldv div').textContent = 'This video won\u2019t load. Tap to retry';
+    $('#ldv').style.pointerEvents = 'auto';
+    $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); };
+  }, 14000);
+}
+vid.onplaying = () => { clearTimeout(loadT); $('#ldv').hidden = true; $('#ldv').style.pointerEvents = 'none'; };
 const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
 vid.onwaiting = () => { $('#ldv').hidden = false; };
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
+  if (P.m.driveFile && !fbTried && altUrl(P.m)) { startLoad(P.m, altUrl(P.m), true); return; }
   if (STREAM_BASE && P.m.driveFile && vid.getAttribute('src').startsWith(STREAM_BASE)) { const m = P.m, at = vid.currentTime || 0; toServer2(m).then(() => { if (P.m !== m) return; vid.src = driveUrl(m.driveFile); vid.addEventListener('loadedmetadata', () => { try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); }); return; } const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
