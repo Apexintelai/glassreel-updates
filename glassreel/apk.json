@@ -1,13 +1,8 @@
 {
- "app.glassreel.admin": {
-  "v": 49,
-  "file": "GlassReel-Admin.apk",
-  "note": "Upload from your gallery to Google Drive when signed in with the owner email."
- },
  "app.glassreel": {
-  "v": 48,
+  "v": 50,
   "file": "GlassReel.apk",
-  "note": "Upload videos from your gallery to Google Drive (owner), and series with seasons."
+  "note": "One GlassReel app for everyone. Sign in with the owner email for admin and uploads."
  },
  "app.glassreel.tv": {
   "v": 47,
