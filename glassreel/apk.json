@@ -1,8 +1,8 @@
 {
  "app.glassreel.admin": {
-  "v": 42,
+  "v": 49,
   "file": "GlassReel-Admin.apk",
-  "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
+  "note": "Upload from your gallery to Google Drive when signed in with the owner email."
  },
  "app.glassreel": {
   "v": 48,
