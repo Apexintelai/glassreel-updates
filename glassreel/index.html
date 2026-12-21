@@ -611,6 +611,10 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pctl button{color:var(--ink)!important;text-shadow:none!important}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top .icb{background:none!important}
 }
+.mc.ls .po img{object-fit:cover!important}
+/* liquid-glass dot bar under the hero: swipe across it to change the banner */
+.hc .hdots,.hdots{position:absolute;left:50%;right:auto;bottom:10px;transform:translateX(-50%);width:max-content;padding:9px 16px;border-radius:99px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 60%),rgba(20,20,28,.35);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px rgba(0,0,0,.45);touch-action:pan-y;cursor:grab;z-index:3}
+.hdots i{transition:width .35s cubic-bezier(.34,1.56,.64,1),background .3s}
 </style>
 </head>
 <body>
@@ -2623,6 +2627,28 @@ function wireCarousel(n) {
   heroTrailer(true);
 }
 document.addEventListener('visibilitychange', () => { if (document.querySelector('#hcs')) heroTrailer(!document.hidden); });
+// Swipe across the dot bar to move through the banners
+(() => {
+  let sx = null, base = 0;
+  document.addEventListener('pointerdown', e => { const d = e.target.closest && e.target.closest('.hdots'); if (!d) return; sx = e.clientX; base = e.clientX; });
+  document.addEventListener('pointermove', e => { if (sx == null) return; const dx = e.clientX - base; if (Math.abs(dx) >= 36) { goSlide(HC.i + (dx < 0 ? 1 : -1)); base = e.clientX; } });
+  const end = () => { sx = null; };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
+// Bounce at the bottom: pulling past the end stretches the page, then it springs back
+(() => {
+  let y0 = null, pull = 0;
+  const el = () => document.getElementById('main');
+  addEventListener('touchstart', e => { y0 = e.touches[0].clientY; pull = 0; }, { passive: true });
+  addEventListener('touchmove', e => {
+    const m = el(); if (y0 == null || !m) return;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const dy = y0 - e.touches[0].clientY;
+    if (atEnd && dy > 0) { pull = Math.min(120, dy * 0.4); m.style.transition = 'none'; m.style.transform = `translateY(${-pull}px)`; }
+  }, { passive: true });
+  const release = () => { const m = el(); if (m && pull) { m.style.transition = 'transform .6s cubic-bezier(.34,1.56,.64,1)'; m.style.transform = 'translateY(0)'; } pull = 0; y0 = null; };
+  addEventListener('touchend', release, { passive: true }); addEventListener('touchcancel', release, { passive: true });
+})();
 function renderHome(main, readyAll) {
   readyAll = collapseShows(readyAll);
   if (isCin()) return cinHome(main, readyAll);
