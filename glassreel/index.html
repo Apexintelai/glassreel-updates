@@ -1734,7 +1734,10 @@ const DB = { map: null, at: 0 };
 // "Dog Man-CLEAN.mp4" -> "Dog Man"
 const cleanTitle = n => String(n || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_ .]*\b(clean|1080p|720p|2160p|4k|hd|web[- ]?dl|bluray|x26[45]|hevc)\b.*$/i, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
 const bannerKey = t => cleanTitle(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// Show artwork shipped with the app screens (used for series on home and the Series page)
+const SHOW_ART = [[/ninjago/i, APK_BASE + 'banners/ninjago.jpg']];
 function bannerFor(title) {
+  for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
   const k = bannerKey(title); if (!k || !DB.map) return '';
   if (DB.map[k]) return DB.map[k];
   for (const b in DB.map) if (b.length >= 3 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return DB.map[b];
