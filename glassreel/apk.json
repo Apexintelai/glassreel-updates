@@ -1,12 +1,12 @@
 {
- "app.glassreel": {
-  "v": 50,
-  "file": "GlassReel.apk",
-  "note": "One GlassReel app for everyone. Sign in with the owner email for admin and uploads."
- },
- "app.glassreel.tv": {
-  "v": 47,
-  "file": "GlassReel-TV.apk",
-  "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
- }
+  "app.glassreel": {
+    "v": 51,
+    "file": "GlassReel.apk",
+    "note": "One GlassReel app for everyone. Sign in with the owner email for admin and uploads."
+  },
+  "app.glassreel.tv": {
+    "v": 47,
+    "file": "GlassReel-TV.apk",
+    "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
+  }
 }
