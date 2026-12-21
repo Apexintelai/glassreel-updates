@@ -1428,7 +1428,7 @@ html body .nav .links button{flex:none;white-space:nowrap}
 @media(max-width:1100px){#adminBtn .ul{display:none}#adminBtn{padding:0 12px}}
 
 .tabbar .ts{display:none}
-@media(max-width:480px){.tabbar button{min-width:0;padding:0 1px}.tabbar button .tl{display:none}.tabbar button .ts{display:inline;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+@media(max-width:480px){.tabbar button{min-width:0;padding:0 1px}.tabbar button[data-go="search"],.tabbar button[data-go="downloads"]{display:none!important}.tabbar button .tl{display:none}.tabbar button .ts{display:inline;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
 @media(max-width:600px){
  html:not(.tv) body .hpair{flex:0 0 auto!important}
  html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
@@ -2259,7 +2259,7 @@ function card(m, extra = '') {
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const pct = pr && pr.d ? Math.min(100, pr.t / pr.d * 100) : 0;
   const lsc = S.view === 'series' && m.show ? ' ls' : '';
-  const frm = !src && m.driveFile && !S.offline ? `<video class="frm" muted playsinline preload="metadata" src="${esc(driveUrl(m.driveFile))}"></video>` : '';
+  const frm = !src && m.driveFile && !S.offline && S.view === 'series' ? `<video class="frm" muted playsinline preload="metadata" src="${esc(driveUrl(m.driveFile))}"></video>` : '';
   return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `${frm}<span class="art" style="background:${artBg(m)}"></span><span class="ft">${esc(m.show || m.title)}</span>`}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${[m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
