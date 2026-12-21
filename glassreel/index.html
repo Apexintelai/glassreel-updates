@@ -1852,13 +1852,19 @@ function parseEp(name) {
   const t = (r[6] || '').replace(/[._]+/g, ' ').replace(/^[\s-]+/, '').trim();
   return { show, season, episode, title: t || `Episode ${episode}` };
 }
+// Videos in the movies folder and its series folders (Show / Season N), two levels deep
+async function driveVideos(parent, depth) {
+  const base = `https://www.googleapis.com/drive/v3/files?fields=files(id,name,size,mimeType,createdTime,thumbnailLink)&orderBy=createdTime%20desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`;
+  const get = async q => { const r = await fetch(base + '&q=' + encodeURIComponent(q)); const d = await r.json(); if (!r.ok) throw new Error((d && d.error && d.error.message) || 'Drive error'); return d.files || []; };
+  let out = await get(`'${parent}' in parents and trashed=false and mimeType contains 'video/'`);
+  if (depth < 2) { const dirs = await get(`'${parent}' in parents and trashed=false and mimeType='application/vnd.google-apps.folder'`); for (const d of dirs) out = out.concat(await driveVideos(d.id, depth + 1)); }
+  return out;
+}
 async function enterDriveMode() {
   if (S.driveMode) return true;
   let files = [];
   try {
-    const q = encodeURIComponent(`'${GDRIVE.folder}' in parents and trashed=false and mimeType contains 'video/'`);
-    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,size,mimeType,createdTime,thumbnailLink)&orderBy=createdTime%20desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
-    const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || 'Drive error'); files = j.files || []; { const seen = new Set(); files = files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); } // same name twice: keep the newest copy
+    files = await driveVideos(GDRIVE.folder, 0);
   } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length) { toast('Can\u2019t reach Google Drive right now.'); return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
@@ -3532,7 +3538,9 @@ function upPicked(ov, list) {
     let st = {}; try { st = JSON.parse(NATIVE.gStatus()); } catch {}
     if (!st.in || !st.write) { msg.textContent = 'Sign in with the Google account that has your movies, tap Allow, then come back and tap Upload again.'; NATIVE.gSignInWrite(); return; }
     const n = names(); let started = 0;
-    rows.forEach((r, i) => { const tok = r.dataset.tok; UPL.rows[tok] = r; if (NATIVE.driveUpload(tok, n[i], GDRIVE.folder)) { started++; r.querySelector('.upS').textContent = 'Waiting…'; } else r.querySelector('.upS').textContent = 'Pick this video again.'; });
+    const clean = v => String(v).replace(/[|\\/:*?"<>]+/g, ' ').trim();
+    const dest = kind === 'movie' ? GDRIVE.folder : 'path:' + GDRIVE.folder + '|' + clean(box.querySelector('#upShow').value.trim() || 'Series') + '|Season ' + (+box.querySelector('#upSeason').value || 1);
+    rows.forEach((r, i) => { const tok = r.dataset.tok; UPL.rows[tok] = r; if (NATIVE.driveUpload(tok, n[i], dest)) { started++; r.querySelector('.upS').textContent = 'Waiting…'; } else r.querySelector('.upS').textContent = 'Pick this video again.'; });
     UPL.left = started; box.querySelector('#upGo').disabled = true; box.querySelectorAll('input,[data-kind]').forEach(x => x.disabled = true);
     msg.textContent = started ? `Uploading ${started}. You can leave this screen; a notification shows the progress.` : 'Nothing could start. Pick the videos again.';
   };
