@@ -1700,6 +1700,7 @@ const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 // ---------- Drive mode: when the GlassReel server can't be reached, play straight from the Google Drive folder ----------
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
 // the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
+const playUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
 const STREAM_BASE = ''; // Server 1 is switched off: movies play straight from Google Drive; // Server 1: GlassReel stream helper on Cloudflare. Server 2: Google Drive directly.
 const SGN = {}; const S1 = { downUntil: 0 };
@@ -1727,7 +1728,7 @@ async function ensureStream(m) {
     SGN[m.driveFile] = { url: j.url, exp: j.expires }; return 's1';
   } catch (e) { await toServer2(m); return 'drive'; }
 }
-const videoUrl = m => m && m.driveFile ? ((SGN[m.driveFile] && SGN[m.driveFile].exp > Date.now() / 1000 + 300) ? SGN[m.driveFile].url : driveUrl(m.driveFile)) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
+const videoUrl = m => m && m.driveFile ? ((SGN[m.driveFile] && SGN[m.driveFile].exp > Date.now() / 1000 + 300) ? SGN[m.driveFile].url : playUrl(m.driveFile)) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
 // Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
 const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
 const DB = { map: null, at: 0 };
@@ -1756,7 +1757,7 @@ async function driveBanners() {
       const q = encodeURIComponent(`'${GBANNERS}' in parents and trashed=false and mimeType contains 'image/'`);
       const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
       const j = await r.json(); if (!r.ok) throw new Error('drive');
-      DB.map = {}; for (const f of j.files || []) DB.map[bannerKey(f.name)] = driveUrl(f.id) + '&v=' + encodeURIComponent(f.modifiedTime || '');
+      DB.map = {}; for (const f of j.files || []) DB.map[bannerKey(f.name)] = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1280`;
       DB.at = Date.now();
     } catch { return; }
   }
@@ -3233,7 +3234,7 @@ vid.onended = () => {
 function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
 // Loading with a timeout: try the second Google address once, then show a retry instead of spinning forever
 let loadT = null, fbTried = false;
-const altUrl = m => m && m.driveFile ? `https://drive.usercontent.google.com/download?id=${encodeURIComponent(m.driveFile)}&export=download&confirm=t` : '';
+const altUrl = m => m && m.driveFile ? driveUrl(m.driveFile) : '';
 function startLoad(m, url, isFb) {
   clearTimeout(loadT); fbTried = !!isFb; vid.src = url;
   $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
