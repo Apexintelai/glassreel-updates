@@ -1428,8 +1428,7 @@ html body .nav .links button{flex:none;white-space:nowrap}
 @media(max-width:1100px){#adminBtn .ul{display:none}#adminBtn{padding:0 12px}}
 
 .tabbar .ts{display:none}
-@media(max-width:480px){.tabbar button:nth-last-child(7) ~ button .tl,.tabbar button:nth-last-child(7) .tl{display:none}.tabbar button:nth-last-child(7) ~ button .ts,.tabbar button:nth-last-child(7) .ts{display:inline}
- .tabbar button .ts{font-size:10.5px;white-space:nowrap}}
+@media(max-width:480px){.tabbar button{min-width:0;padding:0 1px}.tabbar button .tl{display:none}.tabbar button .ts{display:inline;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
 @media(max-width:600px){
  html:not(.tv) body .hpair{flex:0 0 auto!important}
  html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
