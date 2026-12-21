@@ -1433,11 +1433,14 @@ html body .nav .links button{flex:none;white-space:nowrap}
 @media(max-width:600px){
  html:not(.tv) body .hpair{flex:0 0 auto!important}
  html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
- html:not(.tv) body .hpair i{width:min(72vw,320px)!important;height:auto!important;max-height:none!important;max-width:none!important;aspect-ratio:2/3!important;border-radius:18px!important}
 }
 #upBox label{display:flex;flex-direction:column;gap:4px}
 #upBox input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:40px}
 #upBox button:disabled{opacity:.55}
+/* Home slider banner: 50% bigger (was ~280px wide), never wider than the screen */
+html:not(.tv) body .hpair{flex:0 0 auto!important}
+html:not(.tv) body .hc,html:not(.tv) body .hcs,html:not(.tv) body .hsl{height:auto!important}
+html:not(.tv) body .hpair i{width:min(420px,92vw,52vh)!important;height:auto!important;max-height:none!important;max-width:none!important;aspect-ratio:2/3!important;border-radius:20px!important}
 </style>
 <div id="player" hidden>
  <div id="pStage">
