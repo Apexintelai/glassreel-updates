@@ -2054,7 +2054,7 @@ $('#pShow').onclick = () => { const i = $('#pIn'), on = i.type === 'password'; i
 function showVerify(sent) {
   const on = SERVERLESS && FB.pending(); const box = $('#verBox'); if (!box) return;
   box.hidden = !on; $('#authForm').hidden = on; $('#authSwitch').hidden = on; $('#authForgot').hidden = on || S.signup; $('#authTitle').textContent = on ? 'Check your email' : (S.signup ? 'Sign Up' : 'Sign In');
-  if (on) { $('#verMsg').innerHTML = (sent ? 'We sent a link to ' : 'Your account needs verifying. Tap the link we emailed to ') + '<b>' + esc((FB.user() || {}).email || '') + '</b>.' + (sent ? ' Tap it, then come back here and press the button.' : ' Then come back here and press the button.') + ' It can take a minute. Check spam too.'; $('#verErr').textContent = ''; }
+  if (on) { $('#verMsg').innerHTML = (sent ? 'We sent a verification email to ' : 'Your account needs verifying. We emailed a verification link to ') + '<b>' + esc((FB.user() || {}).email || '') + '</b>.<br><br><b>Steps:</b><br>1. Open your email app and look for an email from <b>Firebase</b> or <b>GlassReel</b> with the subject about verifying your email.<br>2. It may be in <b>Spam</b>, <b>Promotions</b> or <b>Updates</b>. If you can\u2019t find it, tap <b>Send the email again</b> below.<br>3. Tap the link in the email, then come back here and press <b>I\u2019ve verified my email</b>.<br><br>It can take a minute to arrive.'; $('#verErr').textContent = ''; }
 }
 $('#verCheck').onclick = async () => {
   const b = $('#verCheck'); b.disabled = true; $('#verErr').textContent = '';
@@ -2062,7 +2062,7 @@ $('#verCheck').onclick = async () => {
   catch (e) { $('#verErr').textContent = e.message; }
   b.disabled = false;
 };
-$('#verResend').onclick = async () => { try { await FB.sendVerify(); $('#verErr').textContent = 'Sent again. Check your inbox and spam.'; } catch (e) { $('#verErr').textContent = e.message; } };
+$('#verResend').onclick = async () => { try { await FB.sendVerify(); $('#verErr').textContent = 'Sent again. Check your inbox, Spam and Promotions.'; } catch (e) { $('#verErr').textContent = e.message; } };
 $('#verBack').onclick = () => { FB.clear(); S.signup = false; showAuth(''); };
 $('#authForgot').onclick = async () => {
   const em = $('#uIn').value.trim().toLowerCase(); if (!em) { $('#authErr').textContent = 'Type your email above first.'; return; }
