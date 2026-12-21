@@ -2229,7 +2229,7 @@ function setView(v) {
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
   paintMe(p);
-  $('#adminBtn').hidden = !(isAdmin() || S.driveMode) || (S.offline && !S.driveMode) || isKids();
+  $('#adminBtn').hidden = !(isAdmin() || (S.driveMode && isOwner())) || (S.offline && !S.driveMode) || isKids();
   render(); placePill(); window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setView(b.dataset.go); });
@@ -2723,7 +2723,7 @@ function renderAccount() {
   const main = $('#main'); const p = prof();
   main.innerHTML = `<div class="view"><h1>${isCin() ? 'Settings' : 'Account'}</h1>${isCin() ? `<div class="chips" style="margin-bottom:14px">${SET.shortsTab ? '<button class="chip" data-go="shorts">Shorts</button>' : ''}${TV ? '' : '<button class="chip" data-go="downloads">Downloads</button>'}<button class="chip" data-go="search">Search</button></div>` : ''}<div class="acc">
    <div class="glass"><div style="display:flex;gap:14px;align-items:center">${S.user && S.user.avatarV ? `<img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}" style="width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none">` : (p ? avatar(p, 56).replace('class="av"', 'class="av" style="border-radius:16px;font:800 24px Outfit;display:grid;place-items:center"') : '')}<div><h3>${esc(S.user ? S.user.name : '')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><div class="mute small">${isAdmin() ? 'Owner account' : isPlus() ? 'Plus member' : 'Free account'}${p ? ' · watching as ' + esc(p.name) : ''}</div></div></div>
-    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${(isAdmin() || S.driveMode) && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}${S.driveMode && !isAdmin() ? 'Add movies and banners' : 'Add or edit movies'}</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
+    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${(isAdmin() || (S.driveMode && isOwner())) && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}${S.driveMode && !isAdmin() ? 'Add movies and banners' : 'Add or edit movies'}</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
    ${S.offline ? '' : `<div class="glass"><h3>More</h3><div class="rowx"><button class="btn gl sm" id="acHist">Watch history</button>${isAdmin() ? '<button class="btn gl sm" id="acGemini">Gemini key</button>' : ''}<button class="btn gl sm" id="acSubs">Subscriptions</button><button class="btn gl sm" id="acParty">Join a watch party</button><button class="btn gl sm" id="acPin">${S.st.parentPin ? 'Change parent PIN' : 'Set a parent PIN'}</button>${isAdmin() ? '<button class="btn gl sm" id="acPays">Payments (test)</button><button class="btn pri sm" id="acTools">Owner tools</button>' : ''}</div></div>`}
    <div class="glass"><h3>Theme</h3><p class="mute small" style="margin:0">Just for ${esc(p ? p.name : 'this profile')}.</p>
     <div class="themes" role="group" aria-label="Theme">${Object.entries(THEMES).map(([k, t]) => `<button data-th="${k}" aria-pressed="${((p && p.theme) || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 70%)"></i>${t.n}</button>`).join('')}</div>
@@ -3499,7 +3499,8 @@ async function autoFillMovie(mv) {
 }
 
 const OWNER = 'mujjyali313@gmail.com';
-function isOwner() { let g = ''; try { g = NATIVE && NATIVE.gStatus ? (JSON.parse(NATIVE.gStatus()).email || '') : ''; } catch {} return [((FB.user && FB.user()) || {}).email || '', g].some(e => String(e).toLowerCase() === OWNER); }
+// Admin = signed in to GlassReel with the owner's email (same in every app: phone, tablet, TV, Windows)
+function isOwner() { const u = (FB.user && FB.user()) || {}; return !!(FB.has && FB.has()) && String(u.email || '').toLowerCase() === OWNER; }
 const UPL = { rows: {}, left: 0 };
 const pad2 = n => String(Math.max(0, n | 0)).padStart(2, '0');
 function upPicked(ov, list) {
