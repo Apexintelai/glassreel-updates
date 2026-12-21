@@ -300,7 +300,13 @@ body:has(#auth.nfauth:not([hidden])) #fxbg,body:has(#auth.nfauth:not([hidden])) 
 .accpick{position:relative;width:32px;height:32px;border-radius:50%;border:2px dashed rgba(255,255,255,.5);display:grid;place-items:center;font-size:16px;color:#fff;cursor:pointer;overflow:hidden}
 .accpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 html[data-ui="light"] .accmore,html[data-ui="light"] .accpick{color:#222;border-color:#999}
-.prof .av img{width:100%;height:100%;object-fit:cover;display:block}.prof{transition:transform .25s}.prof:active{transform:scale(.96)}.prof .av.photo{padding:0}</style>
+.prof .av img{width:100%;height:100%;object-fit:cover;display:block}.prof{transition:transform .25s}.prof:active{transform:scale(.96)}.prof .av.photo{padding:0}.ep-seasons{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}.ep-list{display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px}
+.ep-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff}
+.ep-row:hover,.ep-row:focus-visible{background:rgba(255,255,255,.12)}
+.ep-n{font:800 18px Outfit,sans-serif;color:var(--mute);min-width:28px}.ep-t{flex:1;min-width:0;display:grid;gap:6px}.ep-t b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-bar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.ep-bar u{display:block;height:100%;background:#fff}
+.ep-st{color:var(--mute);font-size:14px;min-width:34px;text-align:right}
+</style>
 <style>
 /* ---------- mini player (picture-in-picture inside the app) ---------- */
 #player.mini{inset:auto;right:12px;bottom:calc(98px + var(--sab));width:min(340px,64vw);height:auto;aspect-ratio:16/9;border-radius:18px;overflow:hidden;z-index:65;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.2);touch-action:none;transition:box-shadow .2s}
@@ -2999,8 +3005,35 @@ document.addEventListener('click', e => {
   const pl = e.target.closest('[data-play]'); if (pl) { const m = S.movies.find(x => x.id === pl.dataset.play); if (m) play(m); return; }
   const c = e.target.closest('[data-m]'); if (c && !c.closest('.sheet,.dlg')) openDetail(c.dataset.m);
 });
+// A series page: banner, season picker and the episode list (all seasons, in order)
+function openSeries(show) {
+  const eps = showEps(show).filter(x => x.ready); if (!eps.length) return toast('No episodes yet');
+  const seasons = [...new Set(eps.map(x => x.season || 1))].sort((a, b) => a - b);
+  const pr = (S.st.prog[S.pid] || {}), done = stMap('done');
+  const nx = showNext(show);
+  const bd = S.offline ? '' : (bannerFor(show) ? mediaUrl(bannerFor(show)) : (showPoster(eps[0]) || poster(eps[0])));
+  let sea = nx ? (nx.season || 1) : seasons[0];
+  const rows = () => eps.filter(x => (x.season || 1) === sea).map(x => {
+    const p = pr[x.id], pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0;
+    return `<button class="ep-row" data-ep="${esc(x.id)}"><span class="ep-n">${x.episode || ''}</span><span class="ep-t"><b>${esc(x.title)}</b>${pct ? `<i class="ep-bar"><u style="width:${pct}%"></u></i>` : ''}</span><span class="ep-st">${done[x.id] ? '✓' : pct ? pct + '%' : ''}</span></button>`; }).join('');
+  const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button>
+    <div class="dtop" style="background-image:url('${esc(bd)}')"></div>
+    <div class="dbody" style="grid-template-columns:1fr"><div>
+      <h2>${esc(show)}</h2><div class="meta"><span>${seasons.length} Season${seasons.length === 1 ? '' : 's'}</span><span>${eps.length} episode${eps.length === 1 ? '' : 's'}</span></div>
+      <div class="acts">${nx ? `<button class="btn light" id="sPlay">${ICON.play}${pr[nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(nx))}</button>` : ''}</div>
+      <div class="ep-seasons" role="tablist">${seasons.map(n => `<button class="btn gl sm" data-sea="${n}" aria-pressed="${n === sea}">Season ${n}</button>`).join('')}</div>
+      <div class="ep-list" id="sEps">${rows()}</div>
+    </div></div>`, 'dlg');
+  ov.dataset.mid = nx ? nx.id : eps[0].id;
+  ov.querySelector('[data-x]').onclick = () => closeOv(ov);
+  const bindEps = () => ov.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { const x = S.movies.find(y => y.id === b.dataset.ep); if (x) { closeOv(ov); play(x); } });
+  const sp = ov.querySelector('#sPlay'); if (sp) sp.onclick = () => { closeOv(ov); play(nx); };
+  ov.querySelectorAll('[data-sea]').forEach(b => b.onclick = () => { sea = +b.dataset.sea; ov.querySelectorAll('[data-sea]').forEach(x => x.setAttribute('aria-pressed', x === b)); ov.querySelector('#sEps').innerHTML = rows(); bindEps(); });
+  bindEps();
+}
 function openDetail(id) {
   const m = S.movies.find(x => x.id === id) || S.dlMeta[id]; if (!m) return;
+  if (isEp(m)) return openSeries(m.show);
   const inList = (S.st.list[S.pid] || []).includes(id);
   const local = IN_APP && localFile(id); const dling = id in S.dlProg;
   const pr = (S.st.prog[S.pid] || {})[id];
