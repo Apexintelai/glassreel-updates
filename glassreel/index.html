@@ -2275,8 +2275,8 @@ function card(m, extra = '') {
   const pct = pr && pr.d ? Math.min(100, pr.t / pr.d * 100) : 0;
   const isSer = S.view === 'series' && m.show; const lsc = isSer ? ' ls' : '';
   const serSub = isSer ? `Season ${m.season || 1} · ${showEps(m.show).length} episode${showEps(m.show).length === 1 ? '' : 's'}` : '';
-  const frm = !src && m.driveFile && !S.offline && S.view === 'series' ? `<video class="frm" muted playsinline preload="metadata" src="${esc(driveUrl(m.driveFile))}"></video>` : '';
-  return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span>${frm}${isSer ? '' : `<span class="ft">${esc(m.show || m.title)}</span>`}`}
+  const frm = ''; // no video frame on cards: the phone showed a grey placeholder for it
+  return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span>${frm}<span class="ft">${esc(m.show || m.title)}</span>`}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${isSer ? esc(serSub) : [m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 function topRow(list) {
