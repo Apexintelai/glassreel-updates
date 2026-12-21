@@ -1871,7 +1871,7 @@ async function enterDriveMode() {
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   S.movies = files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.backdrop = bannerFor(ep.show) || thumb; return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.backdrop = bannerFor(ep.show) || ''; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
     // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
@@ -2214,7 +2214,7 @@ ICON.fwdS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
 ICON.heartS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.8a4.2 4.2 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/></svg>';
 ICON.zoomS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 ICON.infoS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/></svg>';
-const VIEWS = [['home', 'Home', ICON.home], ['shorts', 'Shorts', ICON.shortsTab], ['browse', 'Browse', ICON.browse], ['hot', 'New & Hot', ICON.hot], ['search', 'Search', ICON.search], ['list', 'My List', ICON.list], ['downloads', 'Downloads', ICON.dl], ['account', 'Account', ICON.user]];
+const VIEWS = [['home', 'Home', ICON.home], ['shorts', 'Shorts', ICON.shortsTab], ['browse', 'Browse', ICON.browse], ['series', 'Series', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg>'], ['hot', 'New & Hot', ICON.hot], ['search', 'Search', ICON.search], ['list', 'My List', ICON.list], ['downloads', 'Downloads', ICON.dl], ['account', 'Account', ICON.user]];
 async function refreshData(force) {
   if (!S.token || S.offline) return;
   try { const [mv, an, inf] = await Promise.all([api('/api/movies'), api('/api/announce').catch(() => S.ann), api('/api/info').catch(() => null)]); let gChanged = false; if (inf) { const g = !!inf.googleNeeded; if (g !== !!S.gNeed) { S.gNeed = g; gChanged = true; } }
@@ -2253,11 +2253,15 @@ function artBg(m) {
   return `radial-gradient(120% 80% at 20% 10%,hsl(${h} 85% 62% / .9),transparent 60%),radial-gradient(90% 70% at 90% 90%,hsl(${(h + 60) % 360} 80% 45% / .85),transparent 65%),linear-gradient(160deg,hsl(${h} 60% 28%),hsl(${(h + 40) % 360} 55% 12%))`;
 }
 function poster(m) { return m.poster ? mediaUrl(m.poster) : (m.backdrop ? mediaUrl(m.backdrop) : (m.show ? showPoster(m) : '')); }
+document.head.insertAdjacentHTML('beforeend', '<style>.mc.ls .po{aspect-ratio:16/9}.po video.frm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}</style>');
+document.addEventListener('loadedmetadata', e => { const v = e.target; if (v && v.classList && v.classList.contains('frm') && v.duration) { try { v.currentTime = v.duration * (0.15 + Math.random() * 0.6); } catch {} } }, true);
 function card(m, extra = '') {
   const src = S.offline ? (S.dlMeta[m.id] && localPoster(m.id)) : poster(m);
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const pct = pr && pr.d ? Math.min(100, pr.t / pr.d * 100) : 0;
-  return `<button class="mc" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span><span class="ft">${esc(m.show || m.title)}</span>`}
+  const lsc = S.view === 'series' && m.show ? ' ls' : '';
+  const frm = !src && m.driveFile && !S.offline ? `<video class="frm" muted playsinline preload="metadata" src="${esc(driveUrl(m.driveFile))}"></video>` : '';
+  return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `${frm}<span class="art" style="background:${artBg(m)}"></span><span class="ft">${esc(m.show || m.title)}</span>`}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${[m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 function topRow(list) {
