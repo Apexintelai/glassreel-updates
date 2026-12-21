@@ -1865,6 +1865,7 @@ async function enterDriveMode() {
   try {
     files = await driveVideos(GDRIVE.folder, 0);
     const grRoot = ls.get('gr-root', ''); if (grRoot) files = files.concat(await driveVideos(grRoot, 0));
+    { const seen = new Set(); files = files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); } // same name twice: keep the newest copy
   } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length) { toast('Can\u2019t reach Google Drive right now.'); return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
