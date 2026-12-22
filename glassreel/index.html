@@ -1739,7 +1739,10 @@ const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 // ---------- Drive mode: when the GlassReel server can't be reached, play straight from the Google Drive folder ----------
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
 // the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
-const playUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
+// PC app: movies that are in the Cloudflare bucket play from there (R2K: movie file -> place in the bucket); Drive is the backup
+const R2K = IS_DESKTOP ? ls.get('gr-r2', {}) : {};
+const r2Url = k => '/r2/v/' + k.split('/').map(encodeURIComponent).join('/') + '?v=1';
+const playUrl = id => R2K[id] ? r2Url(R2K[id]) : IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
 const STREAM_BASE = ''; // Server 1 is switched off: movies play straight from Google Drive; // Server 1: GlassReel stream helper on Cloudflare. Server 2: Google Drive directly.
 const SGN = {}; const S1 = { downUntil: 0 };
@@ -1925,17 +1928,35 @@ async function driveVideos(parent, depth) {
   if (depth < 2) { const dirs = await get(`'${parent}' in parents and trashed=false and mimeType='application/vnd.google-apps.folder'`); for (const d of dirs) out = out.concat(await driveVideos(d.id, depth + 1)); }
   return out;
 }
+async function r2Files() {
+  if (!IS_DESKTOP) return null;
+  try { const r = await fetch('/r2/list', { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return Array.isArray(j.files) ? j.files : null; } catch { return null; }
+}
 async function driveFiles() {
-  let files = await driveVideos(GDRIVE.folder, 0);
-  const grRoot = ls.get('gr-root', ''); if (grRoot) files = files.concat(await driveVideos(grRoot, 0));
-  const seen = new Set(); return files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); // same name twice: keep the newest copy
+  let err = null;
+  const drive = async () => { let f = await driveVideos(GDRIVE.folder, 0); const grRoot = ls.get('gr-root', ''); if (grRoot) f = f.concat(await driveVideos(grRoot, 0)); return f; };
+  const [d, r2] = await Promise.all([drive().catch(e => { err = e; return null; }), r2Files()]);
+  if (!d && !(r2 && r2.length)) throw err || new Error('Drive error');
+  const seen = new Set(), files = (d || []).filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); // same name twice: keep the newest copy
+  if (r2) {
+    const known = {}; for (const id in R2K) { known[R2K[id]] = id; delete R2K[id]; }
+    const byName = new Map(files.map(f => [bannerKey(f.name), f]));
+    for (const o of r2) {
+      const k = bannerKey(o.name), f = byName.get(k);
+      if (f) { if (!R2K[f.id]) R2K[f.id] = o.key; continue; }
+      const id = known[o.key] || 'r2-' + o.key; const n = { id, name: o.name, size: String(o.size || ''), mimeType: 'video/mp4', createdTime: o.time }; // only in the bucket
+      R2K[id] = o.key; byName.set(k, n); files.push(n);
+    }
+    ls.set('gr-r2', R2K);
+  }
+  return files;
 }
 function driveList(files) {
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   return files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show) || thumb; return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = f.id.startsWith('r2-') ? '' : `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show) || thumb; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
     // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
@@ -2796,7 +2817,7 @@ function render() {
     const f = S.bf || 'all', so = S.bs || SET.sort;
     let list = ready.filter(m => f === 'all' || m.genre === f || ('c:' + m.collection) === f);
     const sorts = { new: (a, b) => b.created - a.created, az: (a, b) => a.title.localeCompare(b.title), views: (a, b) => (b.views || 0) - (a.views || 0), stars: (a, b) => (b.stars || 0) - (a.stars || 0), year: (a, b) => (b.year || 0) - (a.year || 0) };
-    if (v === 'series') list = collapseShows(list.filter(isEp)); else if (isCin()) list = collapseShows(list);
+    if (v === 'series') list = collapseShows(list.filter(isEp)); else list = collapseShows(list);
     list = applyFx(list.slice().sort(sorts[so] || sorts.new));
     main.innerHTML = `<div class="view"><h1>${v === 'series' ? 'Series' : isCin() ? 'Movies' : 'Browse'}</h1><div class="chips" role="group" aria-label="Filter">${[['all', 'All'], ...genres.map(g => [g, g]), ...cols.map(c => ['c:' + c, c])].map(([k, n]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === f}">${esc(n)}</button>`).join('')}</div>
       <div style="padding:10px max(5vw,18px) 18px;display:flex;gap:10px;align-items:center"><label class="mute small" for="sortSel">Sort</label><select class="input" id="sortSel" style="width:auto;min-height:42px;padding:6px 12px">${[['new', 'Newest'], ['az', 'A–Z'], ['views', 'Most watched'], ['stars', 'Top rated'], ['year', 'Release year']].map(([k, n]) => `<option value="${k}" ${k === so ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="mute small">${list.length} movie${list.length === 1 ? '' : 's'}</span></div>
@@ -3374,7 +3395,7 @@ vid.onended = () => {
 function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
 // Loading with a timeout: try the second Google address once, then show a retry instead of spinning forever
 let loadT = null, fbTried = false;
-const altUrl = m => m && m.driveFile ? driveUrl(m.driveFile) : '';
+const altUrl = m => m && m.driveFile && !m.driveFile.startsWith('r2-') ? driveUrl(m.driveFile) : '';
 function startLoad(m, url, isFb) {
   clearTimeout(loadT); fbTried = !!isFb; vid.src = url;
   $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
@@ -3391,7 +3412,7 @@ const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t 
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
 vid.onwaiting = () => { $('#ldv').hidden = false; };
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
-  if (P.m.driveFile && !fbTried && altUrl(P.m)) { startLoad(P.m, altUrl(P.m), true); return; }
+  if (P.m.driveFile && !fbTried && altUrl(P.m)) { const m = P.m, at = vid.currentTime || 0; startLoad(m, altUrl(m), true); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); return; }
   if (STREAM_BASE && P.m.driveFile && vid.getAttribute('src').startsWith(STREAM_BASE)) { const m = P.m, at = vid.currentTime || 0; toServer2(m).then(() => { if (P.m !== m) return; vid.src = driveUrl(m.driveFile); vid.addEventListener('loadedmetadata', () => { try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); }); return; } const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
