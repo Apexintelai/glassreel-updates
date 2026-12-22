@@ -615,6 +615,11 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
 /* liquid-glass dot bar under the hero: swipe across it to change the banner */
 .hc .hdots,.hdots{position:absolute;left:50%;right:auto;bottom:10px;transform:translateX(-50%);width:max-content;padding:9px 16px;border-radius:99px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 60%),rgba(20,20,28,.35);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px rgba(0,0,0,.45);touch-action:pan-y;cursor:grab;z-index:3}
 .hdots i{transition:width .35s cubic-bezier(.34,1.56,.64,1),background .3s}
+/* v107: banner dots centred, Play Something icon clear of its words */
+html body .hc .hdots{left:50%;right:auto;width:max-content;transform:translateX(-50%)}
+html[data-home="appletv"] body .hc .hdots{width:auto;transform:none}
+html:not([data-home="appletv"]):not([data-ui="cinema"]) body .hc:has(>.hdots){padding-bottom:34px}
+html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -1740,7 +1745,7 @@ const DB = { map: null, at: 0 };
 const cleanTitle = n => String(n || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_ .]*\b(clean|1080p|720p|2160p|4k|hd|web[- ]?dl|bluray|x26[45]|hevc)\b.*$/i, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
 const bannerKey = t => cleanTitle(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Show artwork shipped with the app screens (used for series on home and the Series page)
-const SHOW_ART = [[/ninjago/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago.jpg']];
+const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago.jpg']];
 function bannerFor(title) {
   for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
   const k = bannerKey(title); if (!k || !DB.map) return '';
@@ -1856,14 +1861,30 @@ async function fbSyncDown() {
   } catch (e) { if (e.expired) { throw e; } /* offline: use what's on this device */ }
 }
 // Episodes in Drive: "Ninjago S01E03 - Rise of the Snakes.mp4", "Ninjago S1E3.mp4" or "Ninjago 1x03.mp4" -> series Ninjago, season 1, episode 3
+// Also "Seed and Soil _ Season 4, Episode 5 _ Full Episode _ LEGO NINJAGO_ Dragons Rising.mp4" and "LEGO NINJAGO _ Season 1 Episode 1_ Title.mp4"
+function showName(n) {
+  if (!/ninjago/i.test(n)) return n;
+  return /dragons[\s_:.-]*rising/i.test(n) ? 'Ninjago Dragons Rising' : 'Ninjago Masters of Spinjitzu';
+}
+function parseLongEp(b) {
+  const r = b.match(/^(.*?)[\s._,|:-]*\bseason[\s._-]*(\d{1,2})[\s,._-]*episode[\s._-]*(\d{1,3})(?!\d)[\s._,|:-]*(.*)$/i);
+  if (!r) return null;
+  const tidy = x => x.replace(/_+(?=[!?.,])/g, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '').trim();
+  const split = x => x.split(/\s+[_|]\s+/).map(tidy).map(y => y.replace(/^brand new\s+/i, '')).filter(y => y && !/^(full episodes?|brand new)$/i.test(y));
+  const parts = [...split(r[1]), ...split(r[4])]; if (!parts.length) return null;
+  let i = parts.findIndex(x => /ninjago/i.test(x)); if (i < 0) i = 0;
+  const show = showName(parts[i]), title = parts.filter((x, k) => k !== i)[0];
+  return { show, season: +r[2], episode: +r[3], title: title || `Episode ${+r[3]}` };
+}
 function parseEp(name) {
   const b = String(name || '').replace(/\.[a-z0-9]{2,4}$/i, '');
+  const long = parseLongEp(b); if (long) return long;
   const r = b.match(/^(.*?)[\s._-]+(?:S(\d{1,2})[\s._-]*E(\d{1,3})|(\d{1,2})x(\d{1,3}))(?:[\s._-]+(.*))?$/i);
   if (!r) return null;
   const show = r[1].replace(/[._]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s-]+$/, '').trim(); if (!show) return null;
   const season = +(r[2] || r[4]), episode = +(r[3] || r[5]);
   const t = (r[6] || '').replace(/[._]+/g, ' ').replace(/^[\s-]+/, '').trim();
-  return { show, season, episode, title: t || `Episode ${episode}` };
+  return { show: showName(show), season, episode, title: t || `Episode ${episode}` };
 }
 // Videos in the movies folder and its series folders (Show / Season N), two levels deep
 async function driveVideos(parent, depth) {
@@ -1885,7 +1906,7 @@ async function enterDriveMode() {
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   S.movies = files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.backdrop = bannerFor(ep.show) || ''; return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.backdrop = bannerFor(ep.show) || thumb; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
     // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
