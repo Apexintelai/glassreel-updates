@@ -1792,7 +1792,7 @@ const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSfl
 // PC app: movies that are in the Cloudflare bucket play from there (R2K: movie file -> place in the bucket); Drive is the backup
 const R2K = ls.get('gr-r2', {});
 const r2Url = k => '/r2/v/' + k.split('/').map(encodeURIComponent).join('/') + '?v=1';
-// ---------- Google Drive on/off: changed only by an update, there is no switch in the app ----------
+// ---------- Google Drive on/off: changed only by an update, there is no switch in the app. Off means: no videos, lists or previews from Drive. The banner folder is still used ----------
 const DRIVE_OFF = true;
 const noDrive = () => DRIVE_OFF;
 const isDrivePic = u => /\/\/(drive|lh\d+|[\w.-]+)\.(google|googleusercontent)\.com\//i.test(u || '');
@@ -1851,20 +1851,19 @@ const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com
   [/ninjago.*spinjitzu/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago-spinjitzu.jpg']]; // true: the show's full name is already written on the picture
 function bannerFor(title) {
   for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
-  const k = bannerKey(title); if (!k || !DB.map || noDrive()) return '';
+  const k = bannerKey(title); if (!k || !DB.map) return '';
   if (DB.map[k]) return DB.map[k];
   for (const b in DB.map) if (b.length >= 3 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return DB.map[b];
   return '';
 }
 function applyBanners(list) {
-  if (!DB.map || noDrive() || !Array.isArray(list)) return false; let changed = false;
+  if (!DB.map || !Array.isArray(list)) return false; let changed = false;
   for (const m of list) { const u = m && (bannerFor(m.title) || (m.show && bannerFor(m.show))); if (u && m.backdrop !== u) { m.backdrop = u; changed = true; } }
   return changed;
 }
 // whenever the movie list is replaced (server refresh, edits, Drive mode), put the Drive banners back on
 { let mv = S.movies || []; Object.defineProperty(S, 'movies', { configurable: true, enumerable: true, get() { return mv; }, set(v) { mv = v; applyBanners(v); } }); }
 async function driveBanners() {
-  if (noDrive()) return;
   if (!DB.map || Date.now() - DB.at > 600000) {
     try {
       const q = encodeURIComponent(`'${GBANNERS}' in parents and trashed=false and mimeType contains 'image/'`);
@@ -2448,7 +2447,7 @@ function artBg(m) {
   let h = 0; const t = String((m && m.title) || '?'); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
   return `radial-gradient(120% 80% at 20% 10%,hsl(${h} 85% 62% / .9),transparent 60%),radial-gradient(90% 70% at 90% 90%,hsl(${(h + 60) % 360} 80% 45% / .85),transparent 65%),linear-gradient(160deg,hsl(${h} 60% 28%),hsl(${(h + 40) % 360} 55% 12%))`;
 }
-const webPic = u => /^(https?|blob):/i.test(u || '') && !(noDrive() && isDrivePic(u)) ? u : '';
+const webPic = u => /^(https?|blob):/i.test(u || '') ? u : '';
 function poster(m) { return webPic(m.poster) || webPic(m.backdrop) || (m.show ? showPoster(m) : '') || ''; }
 document.head.insertAdjacentHTML('beforeend', '<style>.mc.ls .po{aspect-ratio:16/9}.po video.frm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}</style>');
 document.addEventListener('loadedmetadata', e => { const v = e.target; if (v && v.classList && v.classList.contains('frm') && v.duration) { try { v.currentTime = v.duration * (0.15 + Math.random() * 0.6); } catch {} } }, true);
@@ -3024,7 +3023,7 @@ function openSettings() {
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
    ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
    ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
-   ${row('Google Drive', DRIVE_OFF ? 'Off. Videos and pictures come only from the bucket.' : 'On. Used when the bucket has no copy.', `<b>${DRIVE_OFF ? 'Off' : 'On'}</b>`)}
+   ${row('Google Drive', DRIVE_OFF ? 'Banners only. Every video comes from the bucket.' : 'On. Used when the bucket has no copy.', `<b>${DRIVE_OFF ? 'Banners only' : 'On'}</b>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
    <h3 class="sech">Shorts</h3>
    ${tog('shortsTab', 'Show the Shorts tab', 'Turn off to hide Shorts everywhere')}
