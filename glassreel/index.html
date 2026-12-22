@@ -651,7 +651,6 @@ html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 .sv-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.sv-bar u{display:block;height:100%;background:var(--acc)}
 @media (prefers-reduced-motion:reduce){.sv-ep{transition:none}}
 .pnr .th{position:relative;overflow:hidden}.pnr .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#dNote{position:fixed;left:50%;top:calc(80px + var(--sat));transform:translateX(-50%);z-index:40;min-height:44px;padding:0 16px;border:1px solid #4a4a58;border-radius:99px;background:#17171f;color:#fff;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)}#dNote b{margin-left:8px;text-decoration:underline}body:has(#player:not([hidden])) #dNote{display:none}
 /* v116: one clean set of player controls */
 #np{display:none}
 html:not(.tv) #player #pctl,html:not(.tv) #player .top{display:none!important}
@@ -1793,9 +1792,9 @@ const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSfl
 // PC app: movies that are in the Cloudflare bucket play from there (R2K: movie file -> place in the bucket); Drive is the backup
 const R2K = ls.get('gr-r2', {});
 const r2Url = k => '/r2/v/' + k.split('/').map(encodeURIComponent).join('/') + '?v=1';
-// ---------- Google Drive on/off. "off" for a while: gr-nodrive holds the end time; the switch in Settings turns it off for good ----------
-if (!ls.get('gr-nd-test1', 0)) { ls.set('gr-nd-test1', 1); ls.set('gr-nodrive', Date.now() + 30 * 60000); } // asked for: a 30-minute test without Drive, starting when this update first opens
-const noDrive = () => !!(typeof SET !== 'undefined' && SET.driveOff) || +ls.get('gr-nodrive', 0) > Date.now();
+// ---------- Google Drive on/off: changed only by an update, there is no switch in the app ----------
+const DRIVE_OFF = true;
+const noDrive = () => DRIVE_OFF;
 const isDrivePic = u => /\/\/(drive|lh\d+|[\w.-]+)\.(google|googleusercontent)\.com\//i.test(u || '');
 const playUrl = id => noDrive() ? (IS_DESKTOP ? (R2K[id] ? r2Url(R2K[id]) : '') : linkFor(R2K[id]) || (SGN[R2K[id]] || {}).url || '') : IS_DESKTOP && R2K[id] ? r2Url(R2K[id]) : !IS_DESKTOP && linkFor(R2K[id]) ? linkFor(R2K[id]) : IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
@@ -2078,20 +2077,6 @@ async function enterDriveMode() {
   try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
   return true;
 }
-
-// the little note while Drive is off, and switching it back
-async function driveChanged() {
-  paintDriveNote(); if (!S.driveMode) return;
-  try { if (!noDrive()) { DB.at = 0; await driveBanners(); } const f = await driveFiles(); S.movies = [...driveList(f), ...S.movies.filter(m => !m.driveFile)]; try { saveCache(); } catch {} } catch {}
-  if (!$('#app').hidden && $('#player').hidden && !topOv()) { const y = window.scrollY; render(); window.scrollTo(0, y); }
-}
-function paintDriveNote() {
-  let n = document.getElementById('dNote'); const left = +ls.get('gr-nodrive', 0) - Date.now();
-  if (!noDrive() || SET.driveOff || TV) { if (n) n.remove(); return; }
-  if (!n) { n = document.createElement('button'); n.id = 'dNote'; n.type = 'button'; n.onclick = () => { ls.set('gr-nodrive', 0); toast('Google Drive is back on'); driveChanged(); }; document.body.appendChild(n); }
-  n.innerHTML = `Drive off for ${Math.max(1, Math.ceil(left / 60000))} min <b>Turn on</b>`;
-}
-let driveWas = noDrive(); setInterval(() => { const o = noDrive(); if (o !== driveWas) { driveWas = o; driveChanged(); } else paintDriveNote(); }, 5000); setTimeout(paintDriveNote, 1500);
 
 // ---------- toast & dialogs ----------
 let toastT;
@@ -3039,7 +3024,7 @@ function openSettings() {
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
    ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
    ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
-   ${tog('driveOff', 'Don’t use Google Drive', 'Videos and pictures come only from the bucket')}
+   ${row('Google Drive', DRIVE_OFF ? 'Off. Videos and pictures come only from the bucket.' : 'On. Used when the bucket has no copy.', `<b>${DRIVE_OFF ? 'Off' : 'On'}</b>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
    <h3 class="sech">Shorts</h3>
    ${tog('shortsTab', 'Show the Shorts tab', 'Turn off to hide Shorts everywhere')}
@@ -3078,7 +3063,7 @@ function openSettings() {
   const am = ov.querySelector('[data-accmore]'); if (am) am.onclick = () => { const f = ov.querySelector('.accfull'); const open = f.hidden; f.hidden = !open; am.setAttribute('aria-expanded', String(open)); am.textContent = open ? '▴' : '▾'; };
   const acx = ov.querySelector('[data-accx]'); if (acx) acx.onclick = () => { SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); };
   const nb = ov.querySelector('[data-nb]'); if (nb) nb.onchange = () => { try { NATIVE.setBootStart(nb.checked); } catch {} toast(nb.checked ? 'GlassReel will start sharing after a restart' : 'Off'); };
-  ov.querySelectorAll('[data-t]').forEach(i => i.onchange = () => { SET[i.dataset.t] = i.checked; saveSet(); if (i.dataset.t === 'driveOff') { ls.set('gr-nodrive', 0); driveWas = noDrive(); driveChanged(); } if (i.dataset.t === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(i.checked); } catch {} } if (i.dataset.t === 'heroRotate' && !i.checked) clearInterval(S.heroT); if (i.dataset.t === 'shortsTab') setView(!SET.shortsTab && S.view === 'shorts' ? 'home' : S.view); render(); });
+  ov.querySelectorAll('[data-t]').forEach(i => i.onchange = () => { SET[i.dataset.t] = i.checked; saveSet(); if (i.dataset.t === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(i.checked); } catch {} } if (i.dataset.t === 'heroRotate' && !i.checked) clearInterval(S.heroT); if (i.dataset.t === 'shortsTab') setView(!SET.shortsTab && S.view === 'shorts' ? 'home' : S.view); render(); });
   ov.querySelector('[data-s]').onchange = e => { SET.sort = e.target.value; S.bs = undefined; saveSet(); render(); };
   ov.querySelectorAll('[data-anim]').forEach(b => b.onclick = () => { const a = ANIM_THEMES.find(x => x[0] === b.dataset.anim); if (!a) return; if (!paidFx()) { closeSet(ov); return openPlus('Animated themes are part of the paid plans.'); } SET.theme = a[2]; SET.fx = a[3]; SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); toast(a[1] + ' is on'); });
   ov.querySelectorAll('[data-s2]').forEach(sel => sel.onchange = () => { if (sel.dataset.s2 === 'fx' && fxLocked(sel.value)) { sel.value = SET.fx || 'off'; closeSet(ov); return openPlus('This moving background is part of the paid plans.'); } SET[sel.dataset.s2] = sel.value; if (sel.dataset.s2 === 'theme') SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); });
