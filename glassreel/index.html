@@ -1900,7 +1900,7 @@ function showName(n) {
 function parseLongEp(b) {
   const r = b.match(/^(.*?)[\s._,|:-]*\bseason[\s._-]*(\d{1,2})[\s,._-]*episode[\s._-]*(\d{1,3})(?!\d)[\s._,|:-]*(.*)$/i);
   if (!r) return null;
-  const tidy = x => x.replace(/_+(?=[!?.,])/g, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '').trim();
+  const tidy = x => x.replace(/\w_+(?=!|$)/g, y => y[0] + '?').replace(/_+(?=[?.,])/g, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '').trim();
   const split = x => x.split(/\s+[_|]\s+/).map(tidy).map(y => y.replace(/^brand new\s+/i, '')).filter(y => y && !/^(full episodes?|brand new)$/i.test(y));
   const parts = [...split(r[1]), ...split(r[4])]; if (!parts.length) return null;
   let i = parts.findIndex(x => /ninjago/i.test(x)); if (i < 0) i = 0;
