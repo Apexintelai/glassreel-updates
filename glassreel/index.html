@@ -1774,7 +1774,8 @@ const DB = { map: null, at: 0 };
 const cleanTitle = n => String(n || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_ .]*\b(clean|1080p|720p|2160p|4k|hd|web[- ]?dl|bluray|x26[45]|hevc)\b.*$/i, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
 const bannerKey = t => cleanTitle(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Show artwork shipped with the app screens (used for series on home and the Series page)
-const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago.jpg']];
+const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago.jpg', true],
+  [/ninjago.*spinjitzu/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago-spinjitzu.jpg']]; // true: the show's full name is already written on the picture
 function bannerFor(title) {
   for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
   const k = bannerKey(title); if (!k || !DB.map) return '';
@@ -3097,7 +3098,7 @@ function renderSeries(main, ready) {
     const tabs = Array.from({ length: Math.max(1, ...seasons) }, (_, k) => k + 1); // seasons not in Drive yet still get a button
     if (!tabs.includes(sel[show])) sel[show] = (nx && nx.season) || 1;
     const art = S.offline ? '' : bannerFor(show) ? mediaUrl(bannerFor(show)) : eps.length ? webPic(eps[0].frame) || poster(eps[0]) : '';
-    const logo = !!art && SHOW_ART.some(([re]) => re.test(show)); // this artwork already has the show's name on it
+    const logo = !!art && SHOW_ART.some(([re, , named]) => named && re.test(show));
     return { show, eps, seasons, tabs, nx, art, logo };
   });
   const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they are in the Drive folder.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
