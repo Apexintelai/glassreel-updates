@@ -620,6 +620,27 @@ html body .hc .hdots{left:50%;right:auto;width:max-content;transform:translateX(
 html[data-home="appletv"] body .hc .hdots{width:auto;transform:none}
 html:not([data-home="appletv"]):not([data-ui="cinema"]) body .hc:has(>.hdots){padding-bottom:34px}
 html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
+/* v108: Series tab */
+.sv-show{position:relative;margin:0 0 56px;isolation:isolate}
+.sv-glow{position:absolute;z-index:-1;left:-12%;right:-12%;top:0;height:min(90vw,900px);background-size:cover;background-position:center;filter:blur(60px) saturate(1.2);opacity:.5;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);pointer-events:none}
+.sv-hero{border-radius:24px 24px 0 0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+.sv-hero img{display:block;width:100%;aspect-ratio:16/9;max-height:62vh;object-fit:cover;object-position:center 75%}
+.sv-head{position:relative;margin-top:-22px;text-align:center;padding:0 12px}
+.sv-head h2{font-size:clamp(28px,5.4vw,52px);line-height:1.08;margin:0;text-shadow:0 2px 18px rgba(0,0,0,.7);text-wrap:balance}
+@supports ((mask-image:none) or (-webkit-mask-image:none)){.sv-show.svart .sv-hero{-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}}
+.sv-show.svart .sv-head{margin-top:-6px}.sv-show.svart .sv-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sv-head p{margin:8px 0 16px;color:#d6d6e2}
+.sv-head .btn{margin:0 auto}
+.sv-seas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.sv-seas [aria-pressed="true"]{background:#fff;color:#111}
+.sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:26px;padding:0 16px}
+.sv-ep{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:18px;overflow:hidden;background:#15151d;color:#fff;text-align:left;cursor:pointer;transition:transform .2s}
+.sv-ep:active{transform:scale(.98)}.sv-ep:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sv-pic,.sv-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
+.sv-txt{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 16px;background:linear-gradient(transparent,rgba(5,5,10,.72) 55%,rgba(5,5,10,.94))}
+.sv-txt small{display:block;font-size:13px;color:#d0d0dc;margin-bottom:2px}.sv-txt b{display:block;font-size:18px;line-height:1.25;font-weight:700}
+.sv-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.sv-bar u{display:block;height:100%;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.sv-ep{transition:none}}
 </style>
 </head>
 <body>
@@ -1906,7 +1927,7 @@ async function enterDriveMode() {
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   S.movies = files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.backdrop = bannerFor(ep.show) || thumb; return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.backdrop = bannerFor(ep.show) || thumb; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
     // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
@@ -2727,6 +2748,7 @@ function render() {
   } else if (v === 'search') { renderSearch(main, ready);
   } else if (v === 'shorts') {
     renderShorts(main);
+  } else if (v === 'series' && readyAll.some(isEp)) { renderSeries(main, readyAll);
   } else if (v === 'browse' || v === 'series') {
     const genres = [...new Set(ready.map(m => m.genre).filter(Boolean))].sort();
     const cols = [...new Set(ready.map(m => m.collection).filter(Boolean))].sort();
@@ -3056,6 +3078,29 @@ document.addEventListener('click', e => {
   const pl = e.target.closest('[data-play]'); if (pl) { const m = S.movies.find(x => x.id === pl.dataset.play); if (m) play(m); return; }
   const c = e.target.closest('[data-m]'); if (c && !c.closest('.sheet,.dlg')) openDetail(c.dataset.m);
 });
+// Series tab: each show is one big picture that melts into its title, with every episode below as its own still from the video
+function frameFail(im) { const b = im.dataset.b; if (b) { im.dataset.b = ''; im.src = b; } else im.remove(); }
+function renderSeries(main, ready) {
+  const all = ready.filter(isEp), shows = [...new Set(all.map(m => m.show))]; const sel = S._sea = S._sea || {};
+  const pr = S.st.prog[S.pid] || {}, done = stMap('done');
+  const info = shows.map(show => {
+    const eps = all.filter(m => m.show === show).sort(epSort), seasons = [...new Set(eps.map(x => x.season || 1))].sort((a, b) => a - b), n = showNext(show), nx = n && eps.includes(n) ? n : eps[0];
+    if (!seasons.includes(sel[show])) sel[show] = nx.season || 1;
+    const art = S.offline ? '' : (bannerFor(show) ? mediaUrl(bannerFor(show)) : webPic(eps[0].frame) || poster(eps[0]));
+    const logo = !!art && SHOW_ART.some(([re]) => re.test(show)); // this artwork already has the show's name on it
+    return { show, eps, seasons, nx, art, logo };
+  });
+  const grid = o => o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
+    const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = S.offline ? '' : webPic(x.frame);
+    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f ? `<img loading="lazy" decoding="async" alt="" src="${esc(f)}" data-b="${esc(webPic(x.frame2))}" onerror="frameFail(this)">` : ''}</span><span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
+  main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => `<section class="sv-show${o.logo ? ' svart' : ''}" data-i="${i}">
+    ${o.art ? `<div class="sv-glow" style="background-image:url('${esc(o.art)}')"></div><div class="sv-hero"><img alt="" src="${esc(o.art)}" onerror="this.closest('.sv-show').classList.remove('svart');this.parentElement.remove()"></div>` : ''}
+    <div class="sv-head"><h2>${esc(o.show)}</h2><p>${o.seasons.length === 1 ? 'Season ' + o.seasons[0] : o.seasons.length + ' seasons'} · ${o.eps.length} episode${o.eps.length === 1 ? '' : 's'}</p>
+     <button class="btn light" data-play="${esc(o.nx.id)}">${ICON.play}${pr[o.nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(o.nx))}</button></div>
+    ${o.seasons.length > 1 ? `<div class="sv-seas" role="group" aria-label="Season">${o.seasons.map(n => `<button class="btn gl sm" data-sv="${n}" aria-pressed="${n === sel[o.show]}">Season ${n}</button>`).join('')}</div>` : ''}
+    <div class="sv-grid">${grid(o)}</div></section>`).join('')}</div>`;
+  main.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { const sec = b.closest('.sv-show'), o = info[+sec.dataset.i]; sel[o.show] = +b.dataset.sv; sec.querySelectorAll('[data-sv]').forEach(x => x.setAttribute('aria-pressed', x === b)); sec.querySelector('.sv-grid').innerHTML = grid(o); });
+}
 // A series page: banner, season picker and the episode list (all seasons, in order)
 function openSeries(show) {
   const eps = showEps(show).filter(x => x.ready); if (!eps.length) return toast('No episodes yet');
