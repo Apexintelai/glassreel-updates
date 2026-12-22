@@ -12,8 +12,17 @@
 <meta name="apple-mobile-web-app-title" content="GlassReel">
 <title>GlassReel</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj4KIDxkZWZzPgogIDxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuMjUiIGN5PSIuMTUiIHI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMGQwZjIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwODEyIi8+PC9yYWRpYWxHcmFkaWVudD4KICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJsIiBjeD0iMSIgY3k9IjEiIHI9Ii44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZTRmZDgiIHN0b3Atb3BhY2l0eT0iLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWU0ZmQ4IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogPC9kZWZzPgogPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjE4NCIgaGVpZ2h0PSIxODQiIHJ4PSI0NCIgZmlsbD0idXJsKCNiZykiLz4KIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIxODQiIGhlaWdodD0iMTg0IiByeD0iNDQiIGZpbGw9InVybCgjYmwpIi8+CiA8cmVjdCB4PSI0LjUiIHk9IjQuNSIgd2lkdGg9IjE4MyIgaGVpZ2h0PSIxODMiIHJ4PSI0My41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyIDMwKSBzY2FsZSgyKSI+CiA8ZGVmcz4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImdmIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY1YTY4Ii8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNmMDE0MmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiMzBhMjIiLz48L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2IiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5YzBhMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTA0MTAiLz48L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2giIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogPC9kZWZzPgogPHBhdGggZD0iTTkgMTcgTDQxIDM3IEw5IDU3IFoiIGZpbGw9InVybCgjZ2IpIiBzdHJva2U9InVybCgjZ2IpIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KIDxwYXRoIGQ9Ik0yMCA5IEw1NSAzMiBMMjAgNTUgWiIgZmlsbD0idXJsKCNnZikiIHN0cm9rZT0idXJsKCNnZikiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogPHBhdGggZD0iTTE3IDguNSBRMjAgNSAyNCA3LjUgTDQ0IDIwLjUgUTMwIDIyIDE3IDMwIFoiIGZpbGw9InVybCgjZ2gpIiBvcGFjaXR5PSIuNDUiLz4KPC9nPgo8L3N2Zz4K">
+<script>
+// The phone app undoes an update that never finishes starting. Screens that have started fine once are kept, even if the app is closed quickly.
+(function () { var N = window.GlassReelNative, bad = false; if (!N || !N.uiOk) return;
+  var ok = function () { try { N.uiOk(); } catch (e) {} };
+  try { if (localStorage.getItem('gr-okv') === String(N.uiVersion())) ok(); } catch (e) {}
+  window.addEventListener('error', function (e) { if (e && e.message) bad = true; });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && !bad) ok(); });
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: late-night cinema, glossy and calm
    IDEA: a cinema lobby seen through frosted glass — posters glowing behind panes
@@ -5387,7 +5396,7 @@ window.onOtaResult = async (v, err, manual) => {
   else if (manual) toast(err ? 'Couldn\u2019t check for updates: ' + err : 'You have the latest version');
 };
 // Tell the app these screens started fine, so it keeps this update (otherwise it rolls back next launch)
-try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {}
+try { if (NATIVE && NATIVE.uiOk) { NATIVE.uiOk(); localStorage.setItem('gr-okv', String(NATIVE.uiVersion())); } } catch {}
 setTimeout(() => { try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {} }, 3000);
 }
 
