@@ -1,0 +1,9 @@
+{
+  "name": "glassreel-stream",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "glassreel.blackoutsmp.xyz", "custom_domain": true }]
+}
