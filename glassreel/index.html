@@ -645,6 +645,7 @@ html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 .sv-ep{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:18px;overflow:hidden;background:#15151d;color:#fff;text-align:left;cursor:pointer;transition:transform .2s}
 .sv-ep:active{transform:scale(.98)}.sv-ep:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sv-pic,.sv-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
+.sv-new{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:99px;background:#fff;color:#111;font-size:12px;font-weight:800;letter-spacing:.04em}
 .sv-txt{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 16px;background:linear-gradient(transparent,rgba(5,5,10,.72) 55%,rgba(5,5,10,.94))}
 .sv-txt small{display:block;font-size:13px;color:#d0d0dc;margin-bottom:2px}.sv-txt b{display:block;font-size:18px;line-height:1.25;font-weight:700}
 .sv-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.sv-bar u{display:block;height:100%;background:var(--acc)}
@@ -1924,19 +1925,17 @@ async function driveVideos(parent, depth) {
   if (depth < 2) { const dirs = await get(`'${parent}' in parents and trashed=false and mimeType='application/vnd.google-apps.folder'`); for (const d of dirs) out = out.concat(await driveVideos(d.id, depth + 1)); }
   return out;
 }
-async function enterDriveMode() {
-  if (S.driveMode) return true;
-  let files = [];
-  try {
-    files = await driveVideos(GDRIVE.folder, 0);
-    const grRoot = ls.get('gr-root', ''); if (grRoot) files = files.concat(await driveVideos(grRoot, 0));
-    { const seen = new Set(); files = files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); } // same name twice: keep the newest copy
-  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length) { toast('Can\u2019t reach Google Drive right now.'); return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
+async function driveFiles() {
+  let files = await driveVideos(GDRIVE.folder, 0);
+  const grRoot = ls.get('gr-root', ''); if (grRoot) files = files.concat(await driveVideos(grRoot, 0));
+  const seen = new Set(); return files.filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); // same name twice: keep the newest copy
+}
+function driveList(files) {
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
-  S.movies = files.map(f => {
+  return files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.backdrop = bannerFor(ep.show) || thumb; return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show) || thumb; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
     // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
@@ -1946,6 +1945,38 @@ async function enterDriveMode() {
     o.backdrop = bannerFor(o.title) || (web(o.backdrop) ? o.backdrop : '') || thumb;
     return o;
   });
+}
+// While the app is open, look in Drive now and then and slot new videos in by themselves
+const DR = { at: Date.now(), busy: false };
+async function refreshDrive(min) {
+  if (!S.driveMode || S.offline || DR.busy || document.hidden || Date.now() - DR.at < (min || 20000)) return;
+  DR.busy = true; DR.at = Date.now();
+  try {
+    const files = await driveFiles(), sig = l => l.map(m => m.driveFile + '|' + m.title).sort().join();
+    const list = driveList(files), had = new Set(S.movies.map(m => m.driveFile)), fresh = list.filter(m => !had.has(m.driveFile));
+    if (files.length && sig(list) !== sig(S.movies.filter(m => m.driveFile))) {
+      S.movies = [...list, ...S.movies.filter(m => !m.driveFile)]; try { saveCache(); } catch {}
+      if (!$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search' && S.view !== 'shorts') { const y = window.scrollY; render(); window.scrollTo(0, y); }
+      if (fresh.length && $('#player').hidden) toast(fresh.length === 1 ? 'New: ' + fresh[0].title : fresh.length + ' new videos added');
+    }
+  } catch {} finally { DR.busy = false; }
+}
+setInterval(() => refreshDrive(60000), 65000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(refreshDrive, 800); });
+// NEW tag on episodes: shown for a day after this device first sees them, or until they are started
+function newEps(eps) {
+  let m = ls.get('gr-ep-seen', null); const first = !m, now = Date.now(); m = m || {}; let ch = first;
+  for (const x of eps) if (!(x.id in m)) { m[x.id] = first && !(x.added > Date.UTC(2026, 11, 22, 2)) ? 0 : now; ch = true; }
+  if (ch) ls.set('gr-ep-seen', m);
+  return x => now - (m[x.id] || 0) < 864e5;
+}
+async function enterDriveMode() {
+  if (S.driveMode) return true;
+  let files = [];
+  try {
+    files = await driveFiles();
+  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length) { toast('Can\u2019t reach Google Drive right now.'); return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
+  S.movies = driveList(files);
   S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: (FB.user() || {}).uid || 'drive', name: fbName(), email: (FB.user() || {}).email || '', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
   S.st = normState(SERVERLESS ? (ls.get(fbKey(), null) || (() => { const old = ls.get('gr-local-state', null); if (old) { ls.del('gr-local-state'); ls.set('gr-fb-dirty-' + (FB.user() || {}).uid, 1); } return old; })() || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
   if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }];
@@ -2296,6 +2327,7 @@ async function refreshData(force) {
 setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 45000);
 function enterApp() { applyTheme(); markSeen(); refreshData(true); show('app'); setView(S.offline ? 'downloads' : 'home'); if (!S.offline) { startCastLink(); setTimeout(checkReminders, 1200); } }
 function setView(v) {
+  if (v === 'series' || v === 'home') setTimeout(refreshDrive, 300);
   if (v === 'superpipe') { openSuperPipe(); return; }
   S.view = v;
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
@@ -3101,9 +3133,10 @@ function renderSeries(main, ready) {
     const logo = !!art && SHOW_ART.some(([re, , named]) => named && re.test(show));
     return { show, eps, seasons, tabs, nx, art, logo };
   });
+  const fresh = newEps(all);
   const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they are in the Drive folder.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
     const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = S.offline ? '' : webPic(x.frame);
-    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f ? `<img loading="lazy" decoding="async" alt="" src="${esc(f)}" data-b="${esc(webPic(x.frame2))}" onerror="frameFail(this)">` : ''}</span><span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
+    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f ? `<img loading="lazy" decoding="async" alt="" src="${esc(f)}" data-b="${esc(webPic(x.frame2))}" onerror="frameFail(this)">` : ''}</span>${fresh(x) && !pct ? '<span class="sv-new">NEW</span>' : ''}<span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
   if (!shows.includes(S._show)) S._show = (info.find(o => o.eps.length) || info[0]).show;
   const nick = t => /^ninjago /i.test(t) && shows.length > 1 ? t.replace(/^ninjago /i, '') : t;
   main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => o.show !== S._show ? '' : `<section class="sv-show${o.logo ? ' svart' : ''}${o.art ? '' : ' noart'}" data-i="${i}">
