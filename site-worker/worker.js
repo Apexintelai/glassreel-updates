@@ -24,6 +24,7 @@ async function load() {
 export default {
   async fetch(req, env, ctx) {
     const path = new URL(req.url).pathname;
+    if (req.url.startsWith('http:')) return Response.redirect('https:' + req.url.slice(5), 301);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Not allowed', { status: 405, headers: SAFE });
     if (FILES[path]) {
       const r = await fetch(SRC + 'site' + path, { cf: { cacheTtl: 86400, cacheEverything: true } });
