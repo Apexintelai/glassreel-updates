@@ -654,6 +654,8 @@ html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 .sv-ep{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:18px;overflow:hidden;background:#15151d;color:#fff;text-align:left;cursor:pointer;transition:transform .2s}
 .sv-ep:active{transform:scale(.98)}.sv-ep:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sv-pic,.sv-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
+[data-art] img{transition:opacity .25s}[data-art].wait img{opacity:0}.sv-pic.wait{background:linear-gradient(100deg,#15151d 35%,#22222d 50%,#15151d 65%) 0 0/300% 100%;animation:picwait 1.6s linear infinite}
+@keyframes picwait{from{background-position:100% 0}to{background-position:-50% 0}}@media (prefers-reduced-motion:reduce){.sv-pic.wait{animation:none}[data-art] img{transition:none}}
 .sv-new{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:99px;background:#fff;color:#111;font-size:12px;font-weight:800;letter-spacing:.04em}
 .sv-txt{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 16px;background:linear-gradient(transparent,rgba(5,5,10,.72) 55%,rgba(5,5,10,.94))}
 .sv-txt small{display:block;font-size:13px;color:#d0d0dc;margin-bottom:2px}.sv-txt b{display:block;font-size:18px;line-height:1.25;font-weight:700}
@@ -3221,29 +3223,48 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-m]'); if (c && !c.closest('.sheet,.dlg')) openDetail(c.dataset.m);
 });
 // Series tab: each show is one big picture that melts into its title, with every episode below as its own still from the video
-function frameFail(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else im.remove(); }
+// the show's picture is only used when an episode has no picture of its own, never while one is still loading
+function standIn(im) { const b = im.closest && im.closest('[data-art]'); if (b) { b.style.backgroundImage = `url('${b.dataset.art.replace(/'/g, '%27')}')`; b.classList.remove('wait'); } }
+function frameFail(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else { standIn(im); im.remove(); } }
 // ---------- pictures of each video, kept in the private bucket (pics/...). Drive's own preview is the backup ----------
-const picDay = '2-' + Math.floor(Date.now() / 864e5); // a picture you replace shows up by the next day at the latest
+const picHour = '3-' + Math.floor(Date.now() / 36e5); // a picture you replace shows up within the hour
 const PIC = {}; // picture -> { p: promise, url, at }
+// pictures are also saved on this device, so they show at once the next time
+const PICDB = { db: null,
+  open() { return this.db || (this.db = new Promise(ok => { let t = setTimeout(() => ok(null), 1500); const end = v => { clearTimeout(t); ok(v); }; try { const q = indexedDB.open('gr-pics', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => end(q.result); q.onerror = q.onblocked = () => end(null); } catch { end(null); } })); },
+  async get(k) { const d = await this.open(); if (!d) return null; return new Promise(ok => { const t = setTimeout(() => ok(null), 1500); try { const q = d.transaction('p').objectStore('p').get(k); q.onsuccess = () => { clearTimeout(t); ok(q.result || null); }; q.onerror = () => ok(null); } catch { ok(null); } }); },
+  async put(k, v) { const d = await this.open(); if (!d) return; try { d.transaction('p', 'readwrite').objectStore('p').put(v, k); } catch {} } };
 const picKey = m => { const k = m && m.driveFile && R2K[m.driveFile]; return k && k.startsWith('movies/') && (IS_DESKTOP || (LINK_BASE && FB.has())) ? 'pics/' + k.slice(7) + '.jpg' : ''; };
+async function getPic(k) {
+  const r = IS_DESKTOP ? await fetch(r2Url(k) + '?d=' + picHour) : await fetch(LINK_BASE + '/pic?k=' + encodeURIComponent(k) + '&d=' + picHour, { headers: { authorization: 'Bearer ' + await FB.token() } });
+  if (!r.ok) return null; const buf = await r.arrayBuffer(); if (buf.byteLength < 100) return null; PICDB.put(k, { buf, hour: picHour }); return buf;
+}
+const picUrl = buf => URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+const sameBuf = (a, b) => { if (a.byteLength !== b.byteLength) return false; const x = new Uint8Array(a), y = new Uint8Array(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false; return true; };
 function loadPic(k) {
   const c = PIC[k]; if (c && (c.url || Date.now() - c.at < 300000)) return c.p;
   const n = PIC[k] = { url: '', at: Date.now() };
   return n.p = (async () => {
     try {
-      const r = IS_DESKTOP ? await fetch(r2Url(k) + '?d=' + picDay) : await fetch(LINK_BASE + '/pic?k=' + encodeURIComponent(k) + '&d=' + picDay, { headers: { authorization: 'Bearer ' + await FB.token() } });
-      if (r.ok) n.url = URL.createObjectURL(await r.blob());
+      const old = await PICDB.get(k);
+      if (old && old.buf) {
+        n.url = picUrl(old.buf);
+        if (old.hour !== picHour) getPic(k).then(b => { if (!b || sameBuf(b, old.buf)) return; const was = n.url; n.url = picUrl(b); n.p = Promise.resolve(n.url); document.querySelectorAll('img').forEach(im => { if (im.src === was) im.src = n.url; }); }).catch(() => {});
+        return n.url;
+      }
+      const b = await getPic(k); if (b) n.url = picUrl(b);
     } catch { n.at = Date.now() - 270000; }
     return n.url;
   })();
 }
+function picIn(im) { const b = im.closest('.wait'); if (b) b.classList.remove('wait'); }
 function vidPic(m, attrs = '') {
   if (S.offline) return ''; const k = picKey(m), b = [webPic(m.frame), webPic(m.frame2)].filter(Boolean); if (!k && !b.length) return '';
   const have = k && PIC[k] && PIC[k].url, src = have || (k ? '' : b.shift());
-  return `<img ${attrs} decoding="async" alt="" ${src ? `loading="lazy" src="${esc(src)}"` : `data-pk="${esc(k)}"`} data-b="${esc(b.join('|'))}" onerror="frameFail(this)">`;
+  return `<img ${attrs} decoding="async" alt="" ${src ? `loading="lazy" src="${esc(src)}"` : `data-pk="${esc(k)}"`} data-b="${esc(b.join('|'))}" onload="picIn(this)" onerror="frameFail(this)">`;
 }
 { const show = async im => { const k = im.dataset.pk; if (!k) return; im.removeAttribute('data-pk'); const u = await loadPic(k); if (u) im.src = u; else frameFail(im); };
-  const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }), { rootMargin: '400px' });
+  const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }), { rootMargin: '1200px' });
   new MutationObserver(l => l.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches('img[data-pk]')) io.observe(n); n.querySelectorAll('img[data-pk]').forEach(i => io.observe(i)); }))).observe(document.body, { childList: true, subtree: true }); }
 // a movie with no banner uses its own picture
 let picBusy = false;
@@ -3268,7 +3289,7 @@ function renderSeries(main, ready) {
   const fresh = newEps(all);
   const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they are in the Drive folder.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
     const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = vidPic(x);
-    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f}</span>${fresh(x) && !pct ? '<span class="sv-new">NEW</span>' : ''}<span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
+    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic${f ? ' wait' : ''}"${o.art ? (f ? ` data-art="${esc(o.art)}"` : ` style="background-image:url('${esc(o.art)}')"`) : ''}>${f}</span>${fresh(x) && !pct ? '<span class="sv-new">NEW</span>' : ''}<span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
   if (!shows.includes(S._show)) S._show = (info.find(o => o.eps.length) || info[0]).show;
   const nick = t => /^ninjago /i.test(t) && shows.length > 1 ? t.replace(/^ninjago /i, '') : t;
   main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => o.show !== S._show ? '' : `<section class="sv-show${o.logo ? ' svart' : ''}${o.art ? '' : ' noart'}" data-i="${i}">
@@ -4689,7 +4710,7 @@ function fillInfo(m) {
     <div class="pacts"><button class="btn gl sm" data-pl-like>${m.liked ? 'Liked' : 'Like'}${m.likes ? ' · ' + m.likes : ''}</button><button class="btn gl sm" data-pl-list>${inList ? 'In My List' : '+ My List'}</button><button class="btn gl sm" data-pl-mini>Mini player</button></div>
     ${m.desc ? `<p class="pid">${esc(m.desc)}</p>` : ''}
     <p class="pswipe">Swipe up on the video or turn your phone for full screen. Swipe down for the mini player.</p>
-    ${(() => { const l = nextList(m); return l.length ? `<h3>Up next</h3>${l.map(x => `<button class="pnr" data-pn="${esc(x.id)}"><div class="th"${poster(x) ? ` style="background-image:url('${esc(poster(x))}')"` : ''}>${isEp(x) ? vidPic(x) : ''}</div><div><b>${esc(x.title)}</b><span>${esc([isEp(x) ? epLabel(x) : '', channelOf(x), x.year, x.genre].filter(Boolean).join(' · '))}</span></div></button>`).join('')}` : ''; })()}`;
+    ${(() => { const l = nextList(m); return l.length ? `<h3>Up next</h3>${l.map(x => `<button class="pnr" data-pn="${esc(x.id)}">${(() => { const f = isEp(x) ? vidPic(x) : '', a = poster(x); return `<div class="th${f ? ' wait' : ''}"${a ? (f ? ` data-art="${esc(a)}"` : ` style="background-image:url('${esc(a)}')"`) : ''}>${f}</div>`; })()}<div><b>${esc(x.title)}</b><span>${esc([isEp(x) ? epLabel(x) : '', channelOf(x), x.year, x.genre].filter(Boolean).join(' · '))}</span></div></button>`).join('')}` : ''; })()}`;
   box.querySelector('[data-pl-like]').onclick = async () => { try { const nm = await api(`/api/movies/${m.id}/like`, { method: 'POST', body: { on: !m.liked } }); patchMovie(nm); Object.assign(m, nm); fillInfo(m); } catch (e) { toast(e.message); } };
   box.querySelector('[data-pl-list]').onclick = () => { const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const i = l.indexOf(m.id); i >= 0 ? l.splice(i, 1) : l.unshift(m.id); saveState(); fillInfo(m); };
   box.querySelector('[data-pl-mini]').onclick = () => enterMini();
