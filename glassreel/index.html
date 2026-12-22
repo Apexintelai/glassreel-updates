@@ -631,8 +631,10 @@ html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 .sv-show.svart .sv-head{margin-top:-6px}.sv-show.svart .sv-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sv-head p{margin:8px 0 16px;color:#d6d6e2}
 .sv-head .btn{margin:0 auto}
-.sv-seas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 18px}.sv-seas .btn{flex:none;min-height:44px}@media (max-width:480px){.sv-seas{gap:6px;padding-inline:12px}.sv-seas .btn{padding-inline:12px;font-size:13px}}
+.sv-top{display:flex;flex-wrap:wrap;gap:10px 28px;padding:4px 16px 18px}.sv-seas{display:flex;flex-wrap:wrap;gap:8px}.sv-seas .btn{flex:none;min-height:44px}@media (max-width:900px){.sv-top{column-gap:24px}.sv-seas{gap:6px}.sv-seas .btn{padding-inline:12px}}@media (max-width:480px){.sv-top{padding-inline:12px}.sv-seas .btn{padding-inline:12px;font-size:13px}}
 .sv-seas .soon:not([aria-pressed="true"]){opacity:.55}
+
+.sv-show.noart .sv-head{margin-top:36px}
 .sv-none{grid-column:1/-1;margin:0;padding:36px 16px;text-align:center;color:#c4c4d2}.sv-none b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
 .sv-seas [aria-pressed="true"]{background:#fff;color:#111}
 .sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:26px;padding:0 16px}
@@ -3082,26 +3084,31 @@ document.addEventListener('click', e => {
 });
 // Series tab: each show is one big picture that melts into its title, with every episode below as its own still from the video
 function frameFail(im) { const b = im.dataset.b; if (b) { im.dataset.b = ''; im.src = b; } else im.remove(); }
+const PIN_SHOWS = ['Ninjago Dragons Rising', 'Ninjago Masters of Spinjitzu']; // always offered on the Series tab, even before their episodes are added
 function renderSeries(main, ready) {
-  const all = ready.filter(isEp), shows = [...new Set(all.map(m => m.show))]; const sel = S._sea = S._sea || {};
+  const all = ready.filter(isEp), shows = [...new Set([...PIN_SHOWS, ...all.map(m => m.show)])]; const sel = S._sea = S._sea || {};
   const pr = S.st.prog[S.pid] || {}, done = stMap('done');
   const info = shows.map(show => {
-    const eps = all.filter(m => m.show === show).sort(epSort), seasons = [...new Set(eps.map(x => x.season || 1))].sort((a, b) => a - b), n = showNext(show), nx = n && eps.includes(n) ? n : eps[0];
-    const tabs = Array.from({ length: Math.max(...seasons) }, (_, k) => k + 1); // seasons not in Drive yet still get a button
-    if (!tabs.includes(sel[show])) sel[show] = nx.season || 1;
-    const art = S.offline ? '' : (bannerFor(show) ? mediaUrl(bannerFor(show)) : webPic(eps[0].frame) || poster(eps[0]));
+    const eps = all.filter(m => m.show === show).sort(epSort), seasons = [...new Set(eps.map(x => x.season || 1))].sort((a, b) => a - b), n = eps.length ? showNext(show) : null, nx = n && eps.includes(n) ? n : eps[0];
+    const tabs = Array.from({ length: Math.max(1, ...seasons) }, (_, k) => k + 1); // seasons not in Drive yet still get a button
+    if (!tabs.includes(sel[show])) sel[show] = (nx && nx.season) || 1;
+    const art = S.offline ? '' : bannerFor(show) ? mediaUrl(bannerFor(show)) : eps.length ? webPic(eps[0].frame) || poster(eps[0]) : '';
     const logo = !!art && SHOW_ART.some(([re]) => re.test(show)); // this artwork already has the show's name on it
     return { show, eps, seasons, tabs, nx, art, logo };
   });
   const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they are in the Drive folder.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
     const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = S.offline ? '' : webPic(x.frame);
     return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f ? `<img loading="lazy" decoding="async" alt="" src="${esc(f)}" data-b="${esc(webPic(x.frame2))}" onerror="frameFail(this)">` : ''}</span><span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
-  main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => `<section class="sv-show${o.logo ? ' svart' : ''}" data-i="${i}">
-    ${o.tabs.length > 1 ? `<div class="sv-seas" role="group" aria-label="Season">${o.tabs.map(n => `<button class="btn gl sm${o.seasons.includes(n) ? '' : ' soon'}" data-sv="${n}" aria-pressed="${n === sel[o.show]}">Season ${n}</button>`).join('')}</div>` : ''}
+  if (!shows.includes(S._show)) S._show = (info.find(o => o.eps.length) || info[0]).show;
+  const nick = t => /^ninjago /i.test(t) && shows.length > 1 ? t.replace(/^ninjago /i, '') : t;
+  main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => o.show !== S._show ? '' : `<section class="sv-show${o.logo ? ' svart' : ''}${o.art ? '' : ' noart'}" data-i="${i}">
+    <div class="sv-top"><div class="sv-seas" role="group" aria-label="Season">${o.tabs.map(n => `<button class="btn gl sm${o.seasons.includes(n) ? '' : ' soon'}" data-sv="${n}" aria-pressed="${n === sel[o.show]}">Season ${n}</button>`).join('')}</div>
+     <div class="sv-seas" role="group" aria-label="Show">${info.map((x, k) => `<button class="btn gl sm" data-sw="${k}" aria-pressed="${x === o}">${esc(nick(x.show))}</button>`).join('')}</div></div>
     ${o.art ? `<div class="sv-glow" style="background-image:url('${esc(o.art)}')"></div><div class="sv-hero"><img alt="" src="${esc(o.art)}" onerror="this.closest('.sv-show').classList.remove('svart');this.parentElement.remove()"></div>` : ''}
-    <div class="sv-head"><h2>${esc(o.show)}</h2><p>${o.seasons.length === 1 ? 'Season ' + o.seasons[0] : o.seasons.length + ' seasons'} · ${o.eps.length} episode${o.eps.length === 1 ? '' : 's'}</p>
-     <button class="btn light" data-play="${esc(o.nx.id)}">${ICON.play}${pr[o.nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(o.nx))}</button></div>
+    <div class="sv-head"><h2>${esc(o.show)}</h2>${o.nx ? `<p>${o.seasons.length === 1 ? 'Season ' + o.seasons[0] : o.seasons.length + ' seasons'} · ${o.eps.length} episode${o.eps.length === 1 ? '' : 's'}</p>
+     <button class="btn light" data-play="${esc(o.nx.id)}">${ICON.play}${pr[o.nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(o.nx))}</button>` : ''}</div>
     <div class="sv-grid">${grid(o)}</div></section>`).join('')}</div>`;
+  main.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { S._show = info[+b.dataset.sw].show; renderSeries(main, ready); const f = main.querySelector(`[data-sw="${b.dataset.sw}"]`); if (f) f.focus({ preventScroll: true }); });
   main.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { const sec = b.closest('.sv-show'), o = info[+sec.dataset.i]; sel[o.show] = +b.dataset.sv; sec.querySelectorAll('[data-sv]').forEach(x => x.setAttribute('aria-pressed', x === b)); sec.querySelector('.sv-grid').innerHTML = grid(o); });
 }
 // A series page: banner, season picker and the episode list (all seasons, in order)
