@@ -315,6 +315,7 @@ html[data-ui="light"] .accmore,html[data-ui="light"] .accpick{color:#222;border-
 .ep-n{font:800 18px Outfit,sans-serif;color:var(--mute);min-width:28px}.ep-t{flex:1;min-width:0;display:grid;gap:6px}.ep-t b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ep-bar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.ep-bar u{display:block;height:100%;background:#fff}
 .ep-st{color:var(--mute);font-size:14px;min-width:34px;text-align:right}
+a[href="/google"]{display:none!important}
 </style>
 <style>
 /* ---------- mini player (picture-in-picture inside the app) ---------- */
@@ -1655,7 +1656,7 @@ const S = {
 const TIER_LIST = [['free', 'Free'], ['plusPremium', 'Plus Lite'], ['plus', 'Plus'], ['premium', 'Premium'], ['pro', 'Pro']];
 const TIER_N = Object.fromEntries(TIER_LIST);
 // GlassReel for Windows (the .exe) runs the page at 127.0.0.1:47821: everyone there gets Pro
-const SERVERLESS = true; // no GlassReel server: movies and banners come from Google Drive, everything else is saved on the device
+const SERVERLESS = true; // no GlassReel server: movies and banners come from cloud storage, everything else is saved on the device
 const IS_DESKTOP = location.hostname === 'glassreel.localhost' || (location.hostname === '127.0.0.1' && location.port === '47821');
 const TIER = () => (IS_DESKTOP || SERVERLESS) ? 'pro' : S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
 const isPlus = () => IS_DESKTOP || SERVERLESS || !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
@@ -1797,25 +1798,25 @@ async function api(path, opt = {}) {
   return j;
 }
 const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
-// ---------- Drive mode: when the GlassReel server can't be reached, play straight from the Google Drive folder ----------
+// ---------- cloud mode: when the GlassReel server can't be reached, play straight from the movies folder ----------
 const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
-// the PC app fetches from Drive itself (Google can refuse requests that come from a local page)
-// PC app: movies that are in the Cloudflare bucket play from there (R2K: movie file -> place in the bucket); Drive is the backup
+// the PC app fetches from cloud itself (Google can refuse requests that come from a local page)
+// PC app: movies that are in the Cloudflare bucket play from there (R2K: movie file -> place in the bucket); cloud is the backup
 const R2K = ls.get('gr-r2', {});
 const r2Url = k => '/r2/v/' + k.split('/').map(encodeURIComponent).join('/') + '?v=1';
-// ---------- Google Drive on/off: changed only by an update, there is no switch in the app. Off means: no videos, lists or previews from Drive. The banner folder is still used ----------
+// ---------- cloud storage on/off: changed only by an update, there is no switch in the app. Off means: no videos, lists or previews from cloud. The banner folder is still used ----------
 const DRIVE_OFF = true;
 const noDrive = () => DRIVE_OFF;
 const isDrivePic = u => /\/\/(drive|lh\d+|[\w.-]+)\.(google|googleusercontent)\.com\//i.test(u || '');
 const playUrl = id => noDrive() ? (IS_DESKTOP ? (R2K[id] ? r2Url(R2K[id]) : '') : linkFor(R2K[id]) || (SGN[R2K[id]] || {}).url || '') : IS_DESKTOP && R2K[id] ? r2Url(R2K[id]) : !IS_DESKTOP && linkFor(R2K[id]) ? linkFor(R2K[id]) : IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
-// Phone and tablet: the GlassReel link helper hands signed-in people private links to the bucket (they stop working after 6 hours). Drive is the backup.
+// Phone and tablet: the GlassReel link helper hands signed-in people private links to the bucket (they stop working after 6 hours). cloud is the backup.
 const LINK_BASE = 'https://glassreel-links.mujjyali313.workers.dev';
 const SGN = {}; // place in the bucket -> { url, exp }
 const S1 = { route: {}, start: 0, at: 0, files: null, busy: null, why: '' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tfetch = (u, o = {}, ms = 4000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
-// 0: straight from the bucket, 1: through the link helper, 2: not from the bucket (Drive)
+// 0: straight from the bucket, 1: through the link helper, 2: not from the bucket (cloud)
 const routeOf = k => { const r = S1.route[k]; return r && r.until > Date.now() ? r.n : S1.start; };
 const linkFor = (k, left = 60) => { const c = k && SGN[k]; if (!c || c.exp <= Date.now() / 1000 + left) return ''; const r = routeOf(k); return r === 0 ? c.url : r === 1 ? c.via || c.url : ''; };
 async function linkFiles(force) {
@@ -1824,9 +1825,9 @@ async function linkFiles(force) {
   return S1.busy = S1.busy || (async () => {
     try {
       const t = await FB.token(), r = await tfetch(LINK_BASE + '/movies', { headers: { authorization: 'Bearer ' + t }, cache: 'no-store' }, 8000), j = await r.json();
-      if (!r.ok || !Array.isArray(j.files)) { S1.why = j.error || 'error ' + r.status; return r.status === 403 ? null : S1.files; }
+      if (!r.ok || !Array.isArray(j.files)) { S1.why = j.error || 'error ' + r.status; S1.code = r.status; return r.status === 403 ? null : S1.files; }
       for (const f of j.files) SGN[f.key] = { url: f.url, via: f.url.replace(/^https?:\/\/[^/]+\/[^/]+\//, LINK_BASE + '/v/'), exp: j.expires };
-      S1.why = ''; S1.at = Date.now(); return S1.files = j.files;
+      S1.why = ''; S1.code = 200; S1.at = Date.now(); return S1.files = j.files;
     } catch { S1.why = 'no answer'; return S1.files; } finally { S1.busy = null; }
   })();
 }
@@ -1847,11 +1848,11 @@ function nextSource(m) {
   return altUrl(m);
 }
 const linkFailed = m => !!nextSource(m);
-const srcName = u => /r2\.cloudflarestorage|:9413/.test(u) ? 'bucket' : LINK_BASE && u.startsWith(LINK_BASE) ? 'bucket, route 2' : /google/.test(u) ? 'Google Drive' : 'this PC';
+const srcName = u => /r2\.cloudflarestorage|:9413/.test(u) ? 'bucket' : LINK_BASE && u.startsWith(LINK_BASE) ? 'bucket, route 2' : /google/.test(u) ? 'cloud storage' : 'this PC';
 // a line in the link helper's own log, so a video that will not start can be looked into (no names, no links)
 function vidLog(what) { if (IS_DESKTOP || !LINK_BASE) return; try { const e = vid.error; fetch(LINK_BASE + '/diag?' + new URLSearchParams({ what, src: srcName(vid.src), wait: Math.round((Date.now() - (P.loadAt || Date.now())) / 100) / 10, ready: vid.readyState, net: vid.networkState, err: e ? e.code + ' ' + String(e.message || '').replace(/https?:\S+/g, '').slice(0, 120) : '' }), { mode: 'no-cors' }).catch(() => {}); } catch {} }
 const videoUrl = m => m && m.driveFile ? playUrl(m.driveFile) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
-// Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
+// Banners from cloud storage: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
 const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
 const DB = { map: null, at: 0 };
 // "Dog Man-CLEAN.mp4" -> "Dog Man"
@@ -1872,7 +1873,7 @@ function applyBanners(list) {
   for (const m of list) { const u = m && (bannerFor(m.title) || (m.show && bannerFor(m.show))); if (u && m.backdrop !== u) { m.backdrop = u; changed = true; } }
   return changed;
 }
-// whenever the movie list is replaced (server refresh, edits, Drive mode), put the Drive banners back on
+// whenever the movie list is replaced (server refresh, edits, cloud mode), put the cloud banners back on
 { let mv = S.movies || []; Object.defineProperty(S, 'movies', { configurable: true, enumerable: true, get() { return mv; }, set(v) { mv = v; applyBanners(v); } }); }
 async function driveBanners() {
   if (!DB.map || Date.now() - DB.at > 600000) {
@@ -1974,7 +1975,7 @@ async function fbSyncDown() {
     else { await FB.push(S.st); }
   } catch (e) { if (e.expired) { throw e; } /* offline: use what's on this device */ }
 }
-// Episodes in Drive: "Ninjago S01E03 - Rise of the Snakes.mp4", "Ninjago S1E3.mp4" or "Ninjago 1x03.mp4" -> series Ninjago, season 1, episode 3
+// Episodes in cloud: "Ninjago S01E03 - Rise of the Snakes.mp4", "Ninjago S1E3.mp4" or "Ninjago 1x03.mp4" -> series Ninjago, season 1, episode 3
 // Also "Seed and Soil _ Season 4, Episode 5 _ Full Episode _ LEGO NINJAGO_ Dragons Rising.mp4" and "LEGO NINJAGO _ Season 1 Episode 1_ Title.mp4"
 function showName(n) {
   if (!/ninjago/i.test(n)) return n;
@@ -2002,7 +2003,7 @@ function parseEp(name) {
 }
 // Videos in the movies folder and its series folders (Show / Season N), two levels deep
 async function driveVideos(parent, depth) {
-  if (noDrive()) throw new Error('Google Drive is switched off');
+  if (noDrive()) throw new Error('cloud storage is switched off');
   const base = `https://www.googleapis.com/drive/v3/files?fields=files(id,name,size,mimeType,createdTime,thumbnailLink)&orderBy=createdTime%20desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`;
   const get = async q => { const r = await fetch(base + '&q=' + encodeURIComponent(q)); const d = await r.json(); if (!r.ok) throw new Error((d && d.error && d.error.message) || 'Drive error'); return d.files || []; };
   let out = await get(`'${parent}' in parents and trashed=false and mimeType contains 'video/'`);
@@ -2040,7 +2041,7 @@ function driveList(files) {
     if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = noDrive() || f.id.startsWith('r2-') ? '' : `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show) || thumb; return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
-    // pictures stored on the (switched-off) server can't load: use the Drive banner, or Drive's own preview frame of the movie
+    // pictures stored on the (switched-off) server can't load: use the cloud banner, or cloud's own preview frame of the movie
     const web = u => /^https?:/i.test(u || '') && !(noDrive() && isDrivePic(u));
     if (!web(o.poster)) delete o.poster;
     const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : '';
@@ -2048,7 +2049,7 @@ function driveList(files) {
     return o;
   });
 }
-// While the app is open, look in Drive now and then and slot new videos in by themselves
+// While the app is open, look in cloud now and then and slot new videos in by themselves
 const DR = { at: Date.now(), busy: false };
 async function refreshDrive(min) {
   if (!S.driveMode || S.offline || DR.busy || document.hidden || Date.now() - DR.at < (min || 20000)) return;
@@ -2077,13 +2078,13 @@ async function enterDriveMode() {
   let files = [];
   try {
     files = await driveFiles();
-  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length) { toast(noDrive() ? 'Can\u2019t reach the bucket, and Google Drive is off.' : 'Can\u2019t reach Google Drive right now.'); return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
+  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length || S1.code === 403) return false; files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
   S.movies = driveList(files);
   S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: (FB.user() || {}).uid || 'drive', name: fbName(), email: (FB.user() || {}).email || '', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
   S.st = normState(SERVERLESS ? (ls.get(fbKey(), null) || (() => { const old = ls.get('gr-local-state', null); if (old) { ls.del('gr-local-state'); ls.set('gr-fb-dirty-' + (FB.user() || {}).uid, 1); } return old; })() || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
   if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }];
   if (SERVERLESS) { try { await Promise.race([fbSyncDown(), sleep(6000)]); } catch (e) { if (e.expired) { S.driveMode = false; logout(true); return true; } } if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }]; }
-  if (!SERVERLESS) toast('GlassReel server is down. Playing straight from Google Drive.'); driveBanners();
+  if (!SERVERLESS) toast('GlassReel server is down. Playing straight from cloud storage.'); driveBanners();
   try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
   return true;
 }
@@ -2150,7 +2151,11 @@ async function freshLoad(tries) {
   }
 }
 async function boot() {
-  if (SERVERLESS) { if (!FB.has()) { S.driveMode = false; showAuth(); return; } while (!(await enterDriveMode())) { await ask('Can\u2019t reach Google Drive', 'Check your internet connection, then try again.', 'Try again', null); } return; }
+  if (SERVERLESS) { if (!FB.has()) { S.driveMode = false; showAuth(); return; } while (!(await enterDriveMode())) {
+    const me = (FB.user() || {}).email || 'this email';
+    if (S1.code === 403 && !IS_DESKTOP) { if (!await ask('Almost there', `Your account works, but ${me} hasn\u2019t been given access yet. Ask the person who invited you to add it, then tap Try again.`, 'Try again', 'Sign out')) { logout(); return; } }
+    else await ask('Can\u2019t load your movies', 'Check your internet connection, then try again.', 'Try again', null);
+  } return; }
   if (IS_FILE && !S.base) { return connect(); }
   if (!S.token) { try { await api('/api/info'); } catch (e) { if ((e.net || e.status >= 500) && await enterDriveMode()) return; } showAuth(); return; }
   // Instant open: show the last saved library straight away while the server answers (or wakes up).
@@ -2627,7 +2632,7 @@ function openShortsBatch() {
     <h2 style="margin:0;font-size:clamp(24px,5vw,32px);padding-right:52px">Add Shorts</h2>
     <p class="mute small" style="margin:0">Pick up to ${SH_MAX} vertical videos at once. Give each one a title, then tap Upload all. They upload one after another.</p>
     <input class="input" id="shChan" maxlength="60" placeholder="Channel or artist for these Shorts (optional)">
-    ${S.driveStream ? '<p class="mute small" style="margin:0">Uploading Shorts isn\u2019t available on the online server yet, because it has no room to store videos. Movies from Google Drive work.</p>' : `<button class="btn pri" id="shPick">${ICON.up}Choose up to ${SH_MAX} videos</button>`}
+    ${S.driveStream ? '<p class="mute small" style="margin:0">Uploading Shorts isn\u2019t available on the online server yet, because it has no room to store videos. Movies from cloud storage work.</p>' : `<button class="btn pri" id="shPick">${ICON.up}Choose up to ${SH_MAX} videos</button>`}
     <div class="sbatch" id="shList"></div>
     <div class="err" id="shErr"></div>
     <div id="shProg" hidden><div class="dl-prog" style="height:10px"><i id="shBar"></i></div><p class="mute small" id="shTxt"></p></div>
@@ -3026,7 +3031,7 @@ function openSettings() {
    <div class="modes">${UI_MODES.map(([k, n, d, bg, nav, card]) => `<button class="modecard" data-k="mode" data-v="${k}" aria-pressed="${(UI_MODES.some(x => x[0] === SET.mode) ? SET.mode : 'liquid') === k}"><div class="mp" style="${bg}"><i class="n" style="${nav}"></i><i class="c1" style="${card}"></i><i class="c2" style="${card}"></i><i class="c3" style="${card}"></i><i class="t" style="${nav}"></i></div><b>${n}</b><span>${d}</span></button>`).join('')}</div>
    ${(() => { const cur = (SET.accent || (THEMES[SET.theme || (prof() || {}).theme] || THEMES.crimson).acc).toLowerCase(); const top = ['#e50914', '#3d8bff', '#22c55e', '#a855f7', '#f59e0b']; const more = ['#ff4d8d', '#22d3ee', '#14b8a6', '#facc15', '#f97316', '#6366f1', '#ec4899', '#84cc16', '#ffffff', '#94a3b8']; const sw = c => `<button class="accsw${cur === c ? ' on' : ''}" data-accc="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${cur === c}"></button>`; return `<div class="setrow accrow"><div style="flex:1;min-width:140px"><b>Accent colour</b><div class="mute small">Buttons and highlights</div></div><div class="accbox">${top.map(sw).join('')}<button class="accmore" data-accmore aria-label="More colours" aria-expanded="false">▾</button></div><div class="accfull" hidden>${more.map(sw).join('')}<label class="accpick" title="Any colour"><input type="color" data-acc value="${esc(cur)}" aria-label="Pick any colour">＋</label>${SET.accent ? '<button class="btn gl sm" data-accx>Reset</button>' : ''}</div></div>`; })()}
    ${row('Text size', '', seg('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
-   ${NATIVE && NATIVE.gStatus ? `<h3 class="sech">Google</h3><div id="gaBox" class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><div id="gaStat" class="mute small">…</div><div id="gaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div>` : ''}
+   ${NATIVE && NATIVE.gStatus && isOwner() ? `<h3 class="sech">Uploads</h3><div id="gaBox" class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><div id="gaStat" class="mute small">…</div><div id="gaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div>` : ''}
    <h3 class="sech">Playback</h3>
    ${row('Default speed', 'Every movie starts at this speed.', `<select class="input" data-p="speed" style="width:auto;min-height:42px">${[[0.75, '0.75×'], [1, '1×'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']].map(([v, n]) => `<option value="${v}" ${SET.speed == v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
@@ -3034,7 +3039,6 @@ function openSettings() {
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
    ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
    ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
-   ${row('Google Drive', DRIVE_OFF ? 'Banners only. Every video comes from the bucket.' : 'On. Used when the bucket has no copy.', `<b>${DRIVE_OFF ? 'Banners only' : 'On'}</b>`)}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
    <h3 class="sech">Shorts</h3>
    ${tog('shortsTab', 'Show the Shorts tab', 'Turn off to hide Shorts everywhere')}
@@ -3044,17 +3048,17 @@ function openSettings() {
    ${NATIVE && NATIVE.getBootStart && isAdmin() && !CLOUD ? `<h3 class="sech">This phone</h3>${row('Start sharing when the phone turns on', 'GlassReel starts hosting after a restart, so movies are ready without opening the app.', `<label class="sw"><input type="checkbox" data-nb ${NATIVE.getBootStart() ? 'checked' : ''} aria-label="Start sharing when the phone turns on"><span></span></label>`)}
     <p class="mute small" style="margin:0 0 10px">Tip: add the GlassReel tile to your Quick Settings to open it with one tap.</p>` : ''}
    <div id="dfBox">${isAdmin() && !S.offline ? `<h3 class="sech">Movie folder</h3>
-    <p class="mute small" style="margin:0 0 10px">Only you can change this. Movies in your shared Google Drive folder are added automatically every 6 hours, and when you tap Scan now. Share the folder as “Anyone with the link” first.</p>
+    <p class="mute small" style="margin:0 0 10px">Only you can change this. Movies in your shared movies folder are added automatically every 6 hours, and when you tap Scan now. Share the folder as “Anyone with the link” first.</p>
     ${S.driveStream ? `<div class="glass" id="gBox" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Google account</b><p class="mute small" id="gStat" style="margin:6px 0 10px">Checking\u2026</p><div class="rowx" style="margin:0"><button class="btn pri sm" id="gIn" hidden>Sign in with Google</button><button class="btn gl sm" id="gOut" hidden>Disconnect</button></div><p class="mute small" style="margin:10px 0 0">Movies then play through GlassReel signed in as you, so Google doesn\u2019t block them. Friends never see your account. Read-only: GlassReel can never change or delete your files. Do this on a laptop or phone browser, not inside the app.</p></div>` : ''}
     <div class="formcol">
-     <input class="input" id="dfFolder" placeholder="Paste the folder link from Google Drive" maxlength="400" inputmode="url">
+     <input class="input" id="dfFolder" placeholder="Paste the folder link from cloud storage" maxlength="400" inputmode="url">
      <input class="input" id="dfKey" type="password" autocomplete="off" placeholder="Google API key (paste once, then leave blank)" maxlength="200">
      <div class="rowx" style="margin:0"><button class="btn pri sm" id="dfSave">Save and scan</button><button class="btn gl sm" id="dfScan">Scan now</button></div>
      <p class="small" id="dfStatus" style="margin:0;color:var(--mut)">Loading…</p>
      <details class="small mute"><summary>How to get a Google API key (free, about 5 minutes)</summary>
       <ol style="padding-left:20px;margin:8px 0 0">
        <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> and create a project.</li>
-       <li>Go to APIs &amp; Services, then Library, and turn on “Google Drive API”.</li>
+       <li>Go to APIs &amp; Services, then Library, and turn on “files API”.</li>
        <li>Go to Credentials, tap Create credentials, then API key.</li>
        <li>Paste the key here once. GlassReel keeps it on your phone.</li>
       </ol></details>
@@ -3104,11 +3108,11 @@ function wireDrive(ov) {
     const gs = ov.querySelector('#gStat'), gi = ov.querySelector('#gIn'), go = ov.querySelector('#gOut');
     const gshow = i => {
       gi.hidden = !i.configured || i.connected; go.hidden = !i.connected;
-      gs.textContent = !i.configured ? 'Google sign-in isn\u2019t set up on the server yet.' : i.connected ? 'Connected' + (i.email ? ' as ' + i.email : '') + '. Movies stream through GlassReel.' : 'Not connected. Movies play straight from Drive, and Google sometimes blocks them.';
+      gs.textContent = !i.configured ? 'Google sign-in isn\u2019t set up on the server yet.' : i.connected ? 'Connected' + (i.email ? ' as ' + i.email : '') + '. Movies stream through GlassReel.' : 'Not connected. Movies play straight from cloud, and Google sometimes blocks them.';
     };
     api('/api/google').then(gshow).catch(e => { gs.textContent = e.message; });
     gi.onclick = async () => { try { const r = await api('/api/google/start', { method: 'POST' }); if (IS_FILE) { toast('Open GlassReel in a web browser to sign in with Google.'); return; } location.href = r.url; } catch (e) { toast(e.message); } };
-    go.onclick = async () => { if (!await ask('Disconnect Google?', 'Movies will go back to playing straight from Drive.', 'Disconnect', 'Cancel')) return; try { gshow(await api('/api/google/disconnect', { method: 'POST' })); toast('Disconnected'); } catch (e) { toast(e.message); } };
+    go.onclick = async () => { if (!await ask('Disconnect Google?', 'Movies will go back to playing straight from cloud.', 'Disconnect', 'Cancel')) return; try { gshow(await api('/api/google/disconnect', { method: 'POST' })); toast('Disconnected'); } catch (e) { toast(e.message); } };
   }
   ov.querySelector('#dfScan').onclick = async () => { try { show(await api('/api/drive/scan', { method: 'POST' })); toast('Scanning the folder'); } catch (e) { st.textContent = e.message; } };
   load();
@@ -3226,7 +3230,7 @@ document.addEventListener('click', e => {
 // the show's picture is only used when an episode has no picture of its own, never while one is still loading
 function standIn(im) { const b = im.closest && im.closest('[data-art]'); if (b) { b.style.backgroundImage = `url('${b.dataset.art.replace(/'/g, '%27')}')`; b.classList.remove('wait'); } }
 function frameFail(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else { standIn(im); im.remove(); } }
-// ---------- pictures of each video, kept in the private bucket (pics/...). Drive's own preview is the backup ----------
+// ---------- pictures of each video, kept in the private bucket (pics/...). cloud's own preview is the backup ----------
 const picHour = '3-' + Math.floor(Date.now() / 36e5); // a picture you replace shows up within the hour
 const PIC = {}; // picture -> { p: promise, url, at }
 // pictures are also saved on this device, so they show at once the next time
@@ -3280,14 +3284,14 @@ function renderSeries(main, ready) {
   const pr = S.st.prog[S.pid] || {}, done = stMap('done');
   const info = shows.map(show => {
     const eps = all.filter(m => m.show === show).sort(epSort), seasons = [...new Set(eps.map(x => x.season || 1))].sort((a, b) => a - b), n = eps.length ? showNext(show) : null, nx = n && eps.includes(n) ? n : eps[0];
-    const tabs = Array.from({ length: Math.max(1, ...seasons) }, (_, k) => k + 1); // seasons not in Drive yet still get a button
+    const tabs = Array.from({ length: Math.max(1, ...seasons) }, (_, k) => k + 1); // seasons not in cloud yet still get a button
     if (!tabs.includes(sel[show])) sel[show] = (nx && nx.season) || 1;
     const art = S.offline ? '' : bannerFor(show) ? mediaUrl(bannerFor(show)) : eps.length ? webPic(eps[0].frame) || poster(eps[0]) : '';
     const logo = !!art && SHOW_ART.some(([re, , named]) => named && re.test(show));
     return { show, eps, seasons, tabs, nx, art, logo };
   });
   const fresh = newEps(all);
-  const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they are in the Drive folder.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
+  const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they\u2019re added.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
     const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = vidPic(x);
     return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic${f ? ' wait' : ''}"${o.art ? (f ? ` data-art="${esc(o.art)}"` : ` style="background-image:url('${esc(o.art)}')"`) : ''}>${f}</span>${fresh(x) && !pct ? '<span class="sv-new">NEW</span>' : ''}<span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
   if (!shows.includes(S._show)) S._show = (info.find(o => o.eps.length) || info[0]).show;
@@ -3533,7 +3537,7 @@ const altUrl = m => m && !noDrive() && m.driveFile && !m.driveFile.startsWith('r
 function startLoad(m, url, isFb) {
   clearTimeout(loadT); fbTried = !!isFb; vid.src = url; P.loadAt = Date.now(); P.logged = false;
   $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
-  if (!IS_DESKTOP) setTimeout(() => { if (P.m === m && vid.readyState < 2 && vid.getAttribute('src') === url) $('#ldv div').textContent = 'Loading… (' + srcName(url) + ')'; }, 2500);
+  if (!IS_DESKTOP) setTimeout(() => { if (P.m === m && vid.readyState < 2 && vid.getAttribute('src') === url) $('#ldv div').textContent = 'Still loading…'; }, 2500);
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
     vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx, nx === altUrl(m)); vid.play().catch(() => {}); return; }
@@ -3656,8 +3660,8 @@ async function diagnose(m) {
     const r = await fetch(videoUrl(m), IS_DESKTOP || m.driveFile ? { headers: { Range: 'bytes=0-1' } } : { method: 'HEAD' });
     let why = r.headers.get('X-Gr-Reason') || '';
     if (!r.ok && m.driveFile) { try { const j = await r.clone().json(); why = (j.error && ((j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || j.error.message)) || why; } catch {} }
-    if (/quota|rate|limit|download/i.test(why) && !/notFound/i.test(why)) { ask('Try again later', `Google has reached the download limit for "${m.title}". It usually works again within 24 hours. Other movies may still play.`, 'OK', ''); return; }
-    if (r.status === 403 || r.status === 401) msg = `Google refused "${m.title}" (${why || 'no access'}).${SERVERLESS ? '' : ' Check that you\'re signed in with the Google account that owns the movie.'}`;
+    if (/quota|rate|limit|download/i.test(why) && !/notFound/i.test(why)) { ask('Try again later', `"${m.title}" is busy right now. Other movies should still play.`, 'OK', ''); return; }
+    if (r.status === 403 || r.status === 401) msg = `"${m.title}" isn\u2019t available right now. Try again in a minute.`;
     else if (r.status === 404) msg = isAdmin() ? `The video file for "${m.title}" is missing. Open it in Admin → Library and tap "Add video file".` : `"${m.title}" isn't ready yet. Ask the admin to add its video again.`;
     else if (NATIVE && NATIVE.probe) { const info = JSON.parse(NATIVE.probe(videoUrl(m)) || '{}');
       if (info.ok && info.video && info.canVideo === false) msg = `This device can't play the picture format of "${m.title}" (${VNAME[info.video] || info.video}).${isAdmin() ? ' Convert it to H.264 MP4 with HandBrake and replace the video file.' : ''}`;
@@ -3902,7 +3906,7 @@ function upPicked(ov, list) {
   box.querySelector('#upGo').onclick = () => {
     const msg = box.querySelector('#upMsg');
     let st = {}; try { st = JSON.parse(NATIVE.gStatus()); } catch {}
-    if (!st.in || !st.write) { msg.textContent = 'Sign in with the Google account that has your movies, tap Allow, then come back and tap Upload again.'; NATIVE.gSignInWrite(); return; }
+    if (!st.in || !st.write) { msg.textContent = 'Sign in with the account that has your movies, tap Allow, then come back and tap Upload again.'; NATIVE.gSignInWrite(); return; }
     const n = names(); let started = 0;
     const clean = v => String(v).replace(/[|\\/:*?"<>]+/g, ' ').trim();
     const dest = kind === 'movie' ? GDRIVE.folder : 'path:' + GDRIVE.folder + '|' + clean(box.querySelector('#upShow').value.trim() || 'Series') + '|Season ' + (+box.querySelector('#upSeason').value || 1);
@@ -3915,18 +3919,18 @@ window.onDriveUpload = (tok, pct, state, m) => {
   if (state === 'root') { ls.set('gr-root', m); return; }
   const r = UPL.rows[tok]; const bar = r && r.querySelector('.upBar i'), s = r && r.querySelector('.upS');
   if (state === 'progress' && bar) { bar.style.width = pct + '%'; s.textContent = pct + '%'; }
-  if (state === 'done') { if (bar) { bar.style.width = '100%'; s.textContent = 'Uploaded'; } toast('Uploaded to Drive'); }
-  if (state === 'error') { if (s) s.textContent = /404/.test(m) ? 'This Google account can\u2019t add to the movies folder. Sign in with the account that has your movies.' : 'Failed: ' + m; }
+  if (state === 'done') { if (bar) { bar.style.width = '100%'; s.textContent = 'Uploaded'; } toast('Uploaded'); }
+  if (state === 'error') { if (s) s.textContent = /404/.test(m) ? 'This account can\u2019t add to the movies folder. Sign in with the account that has your movies.' : 'Failed: ' + m; }
   if (state === 'done' || state === 'error') { UPL.left = Math.max(0, UPL.left - 1); if (!UPL.left) setTimeout(async () => { try { S.driveMode = false; await enterDriveMode(); render(); } catch {} }, 3000); }
 };
 function openDriveAdd() {
   const link = id => 'https://drive.google.com/drive/folders/' + id;
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 24px 24px">
    <h2 style="font-size:28px">Add movies and banners</h2>
-   <p class="mute small" style="margin:8px 0 16px">The GlassReel server is off, so everything comes straight from Google Drive. Put files in these folders and they show up here on their own.</p>
+   <p class="mute small" style="margin:8px 0 16px">Put files in these folders and they show up here on their own.</p>
    <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Movies</b><p class="mute small" style="margin:6px 0 10px">Drop the video in the movies folder.</p><a class="btn pri sm" href="${link(GDRIVE.folder)}" target="_blank" rel="noopener">Open the movies folder</a></div>
    <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Banners</b><p class="mute small" style="margin:6px 0 10px">Drop a picture in the banners folder with exactly the same name as the movie. To change a banner, upload the new picture there (delete the old one).</p><a class="btn pri sm" href="${link(GBANNERS)}" target="_blank" rel="noopener">Open the banners folder</a></div>
-   ${isOwner() ? `<div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px" id="upBox"><b>Upload from this device</b>${NATIVE && NATIVE.driveUpload ? `<p class="mute small" style="margin:6px 0 10px">Pick videos from your gallery. They go straight into your Google Drive movies folder, and keep uploading with the screen off.</p><button class="btn pri sm" id="upPick">Pick videos</button><div id="upForm"></div>` : `<p class="mute small" style="margin:6px 0 0">Install the newest GlassReel app on this device to upload from your gallery.</p>`}</div>` : ''}
+   ${isOwner() ? `<div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px" id="upBox"><b>Upload from this device</b>${NATIVE && NATIVE.driveUpload ? `<p class="mute small" style="margin:6px 0 10px">Pick videos from your gallery. They go straight into your movies folder, and keep uploading with the screen off.</p><button class="btn pri sm" id="upPick">Pick videos</button><div id="upForm"></div>` : `<p class="mute small" style="margin:6px 0 0">Install the newest GlassReel app on this device to upload from your gallery.</p>`}</div>` : ''}
    <button class="btn gl" id="drRef">Refresh the list now</button><p class="mute small" id="drRefMsg" style="margin:8px 0 0"></p></div>`);
   const up = ov.querySelector('#upPick'); if (up) up.onclick = () => { window.onNativePickedMany = list => upPicked(ov, list || []); NATIVE.pickVideosFrom('gallery'); };
   ov.querySelector('#drRef').onclick = async () => { const m = ov.querySelector('#drRefMsg'); m.textContent = 'Checking…'; try { S.driveMode = false; await enterDriveMode(); m.textContent = 'Updated.'; try { render(); } catch {} } catch (e) { m.textContent = 'Couldn\u2019t refresh. Try again.'; } };
@@ -3979,8 +3983,8 @@ function upForm(ov, edit) {
    <label class="glass" style="border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 13h4M13 13h4M7 16h10"/></svg><span><b id="subName">${edit && edit.subs ? 'Subtitles added. Tap to replace' : 'Add subtitles (optional)'}</b><br><span class="mute small">.srt or .vtt file</span></span><input type="file" id="subIn" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden></label>
    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="mFeat" style="width:22px;height:22px;accent-color:var(--acc)"> Show in the big banner on Home</label>
    <div id="sndNote"></div>
-   ${S.driveStream && !edit ? '<div class="glass" style="border-radius:16px;padding:14px;margin:0" id="onlineNote"><b>Add movies from Google Drive</b><p class="mute small" style="margin:6px 0 10px">Put the video in your connected Drive folder, then tap the button. New videos also get added on their own every few hours.</p><button type="button" class="btn pri sm" id="drScanNow">Check the folder now</button><p class="mute small" id="drScanMsg" style="margin:8px 0 0"></p><p class="mute small" style="margin:10px 0 0">Or paste a link to one video in the box further down.</p></div>' : ''}
-   <label class="f">${S.driveStream ? 'Google Drive link to the video' : 'Or paste a Google Drive link'}<input class="input" id="mDrive" placeholder="https://drive.google.com/file/d/…" maxlength="400" inputmode="url"><span class="mute small">${S.driveStream ? 'Nothing is uploaded. The movie plays from Drive.' : 'The file must be shared as “Anyone with the link”. The host downloads it for you.'}</span></label>
+   ${S.driveStream && !edit ? '<div class="glass" style="border-radius:16px;padding:14px;margin:0" id="onlineNote"><b>Add movies from cloud storage</b><p class="mute small" style="margin:6px 0 10px">Put the video in your connected folder, then tap the button. New videos also get added on their own every few hours.</p><button type="button" class="btn pri sm" id="drScanNow">Check the folder now</button><p class="mute small" id="drScanMsg" style="margin:8px 0 0"></p><p class="mute small" style="margin:10px 0 0">Or paste a link to one video in the box further down.</p></div>' : ''}
+   <label class="f">${S.driveStream ? 'link to the video' : 'Or paste a link'}<input class="input" id="mDrive" placeholder="https://drive.google.com/file/d/…" maxlength="400" inputmode="url"><span class="mute small">${S.driveStream ? 'Nothing is uploaded. The movie plays from cloud.' : 'The file must be shared as “Anyone with the link”. The host downloads it for you.'}</span></label>
    <div id="upProg" hidden><div class="dl-prog" style="height:10px"><i id="upBar"></i></div><p class="mute small" id="upTxt"></p></div>
    <div class="err" id="upErr"></div>
    <button class="btn pri" type="submit" id="upGo">${edit ? 'Save changes' : 'Upload movie'}</button>${edit ? `<button class="btn gl" type="button" id="edDel">${ICON.trash}Delete this movie</button>` : ''}</form>`;
@@ -4016,12 +4020,12 @@ function upForm(ov, edit) {
     F.subs = new Blob([t], { type: 'text/vtt' }); q('#subName').textContent = f.name;
   };
   const dsn = q('#drScanNow'); if (dsn) dsn.onclick = async () => {
-    const msg = q('#drScanMsg'); dsn.disabled = true; msg.textContent = 'Checking your Drive folder\u2026';
+    const msg = q('#drScanMsg'); dsn.disabled = true; msg.textContent = 'Checking your movies folder\u2026';
     try {
       let st = await api('/api/drive/scan', { method: 'POST' });
       for (let i = 0; i < 30 && st.scanning; i++) { await sleep(1500); st = await api('/api/drive'); }
-      msg.textContent = /not connected|paste the folder/i.test(st.status || '') ? 'Connect your Drive folder first: Settings, Google Drive folder.' : (st.status || 'Done.'); S.movies = await api('/api/movies'); render();
-    } catch (e) { msg.textContent = /folder link|API key/i.test(e.message) ? 'Connect your Drive folder first: Settings, Google Drive folder.' : e.message; }
+      msg.textContent = /not connected|paste the folder/i.test(st.status || '') ? 'Connect your movies folder first: Settings, movies folder.' : (st.status || 'Done.'); S.movies = await api('/api/movies'); render();
+    } catch (e) { msg.textContent = /folder link|API key/i.test(e.message) ? 'Connect your movies folder first: Settings, movies folder.' : e.message; }
     dsn.disabled = false;
   };
   const prm = q('#poRm'); if (prm) prm.onclick = () => { F.removePoster = true; F.posterBlob = null; F.posterUrl = ''; F.backdropUrl = ''; setPrev(''); prm.textContent = 'Picture will be removed when you save'; prm.disabled = true; };
@@ -4048,7 +4052,7 @@ function upForm(ov, edit) {
   q('#upF').onsubmit = async e => {
     e.preventDefault(); if (A.busy) return;
     const driveUrl = q('#mDrive') ? q('#mDrive').value.trim() : '';
-    if (!edit && !F.file && !F.native && !driveUrl && !q('#mSoon').checked) { q('#upErr').textContent = S.driveStream ? 'Paste the Google Drive link to the video.' : 'Choose a movie file or paste a Google Drive link.'; return; }
+    if (!edit && !F.file && !F.native && !driveUrl && !q('#mSoon').checked) { q('#upErr').textContent = S.driveStream ? 'Paste the link to the video.' : 'Choose a movie file or paste a link.'; return; }
     A.busy = true; q('#upGo').disabled = true; q('#upErr').textContent = ''; q('#upProg').hidden = false;
     const meta = { title: q('#mTitle').value.trim(), year: q('#mYear').value, genre: q('#mGenre').value.trim(), rating: q('#mRating').value.trim(), desc: q('#mDesc').value.trim(), featured: q('#mFeat').checked, collection: q('#mCol').value.trim(), duration: F.duration };
     if (F.audio) meta.audio = F.audio;
@@ -4061,7 +4065,7 @@ function upForm(ov, edit) {
       mv = edit ? await api('/api/movies/' + edit.id, { method: 'PATCH', body: meta }) : await api('/api/movies', { method: 'POST', body: meta });
       if (F.native) await nativeImport(F.native.token, mv.id, p => say(4 + p * 86, `Adding video… ${Math.round(p * 100)}%`));
       else if (F.file) { await putFile(`/api/movies/${mv.id}/video?name=${encodeURIComponent(F.file.name)}`, F.file, F.file.type || 'video/mp4', p => say(4 + p * 86, `Uploading video… ${Math.round(p * 100)}%`)); }
-      if (!edit && driveUrl && !F.file && !F.native) { say(4, S.driveStream ? 'Linking the movie from Google Drive…' : 'Pulling the movie from Google Drive… this can take a while'); await api(`/api/movies/${mv.id}/video-from-url`, { method: 'POST', body: { url: driveUrl } }); }
+      if (!edit && driveUrl && !F.file && !F.native) { say(4, S.driveStream ? 'Linking the movie from cloud storage…' : 'Pulling the movie from cloud storage… this can take a while'); await api(`/api/movies/${mv.id}/video-from-url`, { method: 'POST', body: { url: driveUrl } }); }
       say(92, 'Adding poster…');
       let official = false;
       if (F.removePoster && !F.posterUrl && !F.posterBlob) { await api(`/api/movies/${mv.id}/poster`, { method: 'DELETE' }).catch(() => {}); await api(`/api/movies/${mv.id}/backdrop`, { method: 'DELETE' }).catch(() => {}); }
@@ -4649,7 +4653,7 @@ async function otStorage(B) {
 }
 async function otLog(B) {
   const l = await api('/api/log'); const ic = { upload: '⬆', scan: '⟳', error: '⚠', delete: '🗑', backup: '💾', restore: '↺', edit: '✎' };
-  B.innerHTML = l.length ? l.map(e => `<div class="trow"><span style="width:26px;text-align:center;${e.kind === 'error' ? 'color:#ff7a7a' : ''}">${ic[e.kind] || '•'}</span><div class="grow"><span style="${e.kind === 'error' ? 'color:#ffb3b3' : ''}">${esc(e.text)}</span><br><span class="mute small">${new Date(e.at).toLocaleString()}</span></div></div>`).join('') : '<p class="mute">Nothing yet. Uploads, Drive scans and problems show up here.</p>';
+  B.innerHTML = l.length ? l.map(e => `<div class="trow"><span style="width:26px;text-align:center;${e.kind === 'error' ? 'color:#ff7a7a' : ''}">${ic[e.kind] || '•'}</span><div class="grow"><span style="${e.kind === 'error' ? 'color:#ffb3b3' : ''}">${esc(e.text)}</span><br><span class="mute small">${new Date(e.at).toLocaleString()}</span></div></div>`).join('') : '<p class="mute">Nothing yet. Uploads, cloud scans and problems show up here.</p>';
 }
 
 // ---------- parent PIN for kids profiles ----------
@@ -4813,10 +4817,10 @@ function stopHold() { clearTimeout(G.holdT); if (!G.held) return; vid.playbackRa
 })();
 
 
-// Owner warning when the Google Drive sign-in has run out (movies won't play until it's renewed)
+// Owner warning when the cloud storage sign-in has run out (movies won't play until it's renewed)
 function gNote() {
   if (!S.gNeed || !isAdmin() || S.offline) return '';
-  return `<div class="announce glass" style="border-color:#ffc94d"><span style="font-size:22px">⚠️</span><span style="flex:1">Your Google Drive sign-in ran out, so movies won’t play for anyone. ${IS_FILE ? 'Open glassreel.onrender.com in a web browser and sign in again in Account, Google Drive folder.' : 'Sign in again to fix it.'}</span>${IS_FILE ? '' : '<button class="btn light sm" id="gFix">Sign in</button>'}</div>`;
+  return `<div class="announce glass" style="border-color:#ffc94d"><span style="font-size:22px">⚠️</span><span style="flex:1">Your cloud storage sign-in ran out, so movies won’t play for anyone. ${IS_FILE ? 'Open glassreel.onrender.com in a web browser and sign in again in Account, movies folder.' : 'Sign in again to fix it.'}</span>${IS_FILE ? '' : '<button class="btn light sm" id="gFix">Sign in</button>'}</div>`;
 }
 document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('#gFix'); if (!b) return; try { const r = await api('/api/google/start', { method: 'POST' }); location.href = r.url; } catch (err) { toast(err.message); } });
 
@@ -5384,11 +5388,11 @@ window.__gr = S;
     const i = st(), stat = box.querySelector('#gaStat'), b = box.querySelector('#gaBtns');
     const bt = (id, t, cls) => `<button class="btn ${cls || ''}" id="${id}">${t}</button>`;
     if (i.tv) {
-      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. Movies play without Google\u2019s download limit.' : 'Not signed in. Sign in on your phone, then pair it here. No typing on the TV.';
+      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. You can upload videos from this device.' : 'Not signed in. Sign in on your phone, then pair it here. No typing on the TV.';
       b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : '') + bt('gaTvPair', i.in ? 'Pair again' : 'Show pairing code', 'primary') + (tvCode ? `<span style="font-size:34px;font-weight:800;letter-spacing:.3em;margin-left:8px">${tvCode}</span>` : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
     } else {
-      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. Movies play without Google\u2019s download limit.' : 'Sign in with Google so movies don\u2019t hit Google\u2019s daily download limit.';
-      b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : bt('gaIn', 'Sign in with Google', 'primary')) + (i.in ? `<input class="input" id="gaCode" inputmode="numeric" maxlength="4" placeholder="TV code" style="width:110px;min-height:42px">` + bt('gaSend', 'Send to TV') : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
+      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. You can upload videos from this device.' : 'Sign in to upload videos from this device.';
+      b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : bt('gaIn', 'Sign in', 'primary')) + (i.in ? `<input class="input" id="gaCode" inputmode="numeric" maxlength="4" placeholder="TV code" style="width:110px;min-height:42px">` + bt('gaSend', 'Send to TV') : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
     }
   };
   window.onGoogle = () => { pairMsg = ''; draw(); };
@@ -5401,7 +5405,7 @@ window.__gr = S;
   document.addEventListener('click', async e => {
     const t = e.target.closest && e.target.closest('#gaIn,#gaOut,#gaTvPair,#gaSend'); if (!t) return;
     if (t.id === 'gaIn') N.gSignIn();
-    else if (t.id === 'gaOut') { if (!await ask('Sign out of Google?', 'Movies go back to playing from the public link.', 'Sign out', 'Cancel')) return; N.gSignOut(); }
+    else if (t.id === 'gaOut') { if (!await ask('Sign out?', 'You won\u2019t be able to upload from this device until you sign in again.', 'Sign out', 'Cancel')) return; N.gSignOut(); }
     else if (t.id === 'gaTvPair') { pairMsg = 'Waiting for your phone\u2026'; N.tvPairStart(); }
     else if (t.id === 'gaSend') { const c = (document.getElementById('gaCode') || {}).value || ''; if (!/^\d{4}$/.test(c.trim())) { pairMsg = 'Type the 4 numbers shown on the TV.'; return draw(); } pairMsg = 'Looking for the TV\u2026'; N.phonePair(c.trim()); }
     draw();
