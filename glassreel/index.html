@@ -631,12 +631,16 @@ html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 .sv-show.svart .sv-head{margin-top:-6px}.sv-show.svart .sv-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sv-head p{margin:8px 0 16px;color:#d6d6e2}
 .sv-head .btn{margin:0 auto}
-.sv-top{display:flex;flex-wrap:wrap;gap:10px 28px;padding:4px 16px 18px}.sv-seas{display:flex;flex-wrap:wrap;gap:8px}.sv-seas .btn{flex:none;min-height:44px}@media (max-width:900px){.sv-top{column-gap:24px}.sv-seas{gap:6px}.sv-seas .btn{padding-inline:12px}}@media (max-width:480px){.sv-top{padding-inline:12px}.sv-seas .btn{padding-inline:12px;font-size:13px}}
-.sv-seas .soon:not([aria-pressed="true"]){opacity:.55}
+.sv-top{display:flex;flex-wrap:wrap;gap:10px 28px;padding:4px 16px 18px}.sv-seas{display:flex;flex-wrap:wrap;gap:8px}@media (max-width:900px){.sv-top{column-gap:24px}.sv-seas{gap:6px}}@media (max-width:480px){.sv-top{padding-inline:12px}}
+
 
 .sv-show.noart .sv-head{margin-top:36px}
 .sv-none{grid-column:1/-1;margin:0;padding:36px 16px;text-align:center;color:#c4c4d2}.sv-none b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
-.sv-seas [aria-pressed="true"]{background:#fff;color:#111}
+.svb{flex:none;min-height:44px;padding:0 16px;border-radius:999px;font:600 14px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;color:#fff;background:#262632;border:1px solid #5a5a6c}
+.svb.soon{color:#c3c3d0;border-style:dashed}
+.svb[aria-pressed="true"]{color:#111;background:#fff;border:1px solid #fff}
+@media (max-width:900px){.svb{padding:0 12px}}@media (max-width:480px){.svb{font-size:13px}}
+.svb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:26px;padding:0 16px}
 .sv-ep{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:18px;overflow:hidden;background:#15151d;color:#fff;text-align:left;cursor:pointer;transition:transform .2s}
 .sv-ep:active{transform:scale(.98)}.sv-ep:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -3102,8 +3106,8 @@ function renderSeries(main, ready) {
   if (!shows.includes(S._show)) S._show = (info.find(o => o.eps.length) || info[0]).show;
   const nick = t => /^ninjago /i.test(t) && shows.length > 1 ? t.replace(/^ninjago /i, '') : t;
   main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => o.show !== S._show ? '' : `<section class="sv-show${o.logo ? ' svart' : ''}${o.art ? '' : ' noart'}" data-i="${i}">
-    <div class="sv-top"><div class="sv-seas" role="group" aria-label="Season">${o.tabs.map(n => `<button class="btn gl sm${o.seasons.includes(n) ? '' : ' soon'}" data-sv="${n}" aria-pressed="${n === sel[o.show]}">Season ${n}</button>`).join('')}</div>
-     <div class="sv-seas" role="group" aria-label="Show">${info.map((x, k) => `<button class="btn gl sm" data-sw="${k}" aria-pressed="${x === o}">${esc(nick(x.show))}</button>`).join('')}</div></div>
+    <div class="sv-top"><div class="sv-seas" role="group" aria-label="Season">${o.tabs.map(n => `<button class="svb${o.seasons.includes(n) ? '' : ' soon'}" data-sv="${n}" aria-pressed="${n === sel[o.show]}">Season ${n}</button>`).join('')}</div>
+     <div class="sv-seas" role="group" aria-label="Show">${info.map((x, k) => `<button class="svb" data-sw="${k}" aria-pressed="${x === o}">${esc(nick(x.show))}</button>`).join('')}</div></div>
     ${o.art ? `<div class="sv-glow" style="background-image:url('${esc(o.art)}')"></div><div class="sv-hero"><img alt="" src="${esc(o.art)}" onerror="this.closest('.sv-show').classList.remove('svart');this.parentElement.remove()"></div>` : ''}
     <div class="sv-head"><h2>${esc(o.show)}</h2>${o.nx ? `<p>${o.seasons.length === 1 ? 'Season ' + o.seasons[0] : o.seasons.length + ' seasons'} · ${o.eps.length} episode${o.eps.length === 1 ? '' : 's'}</p>
      <button class="btn light" data-play="${esc(o.nx.id)}">${ICON.play}${pr[o.nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(o.nx))}</button>` : ''}</div>
