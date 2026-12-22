@@ -650,6 +650,7 @@ html body .chip.ps{display:inline-flex;align-items:center;gap:8px}
 .sv-txt small{display:block;font-size:13px;color:#d0d0dc;margin-bottom:2px}.sv-txt b{display:block;font-size:18px;line-height:1.25;font-weight:700}
 .sv-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.sv-bar u{display:block;height:100%;background:var(--acc)}
 @media (prefers-reduced-motion:reduce){.sv-ep{transition:none}}
+.pnr .th{position:relative;overflow:hidden}.pnr .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* v116: one clean set of player controls */
 #np{display:none}
 html:not(.tv) #player #pctl,html:not(.tv) #player .top{display:none!important}
@@ -2430,7 +2431,7 @@ function artBg(m) {
   let h = 0; const t = String((m && m.title) || '?'); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
   return `radial-gradient(120% 80% at 20% 10%,hsl(${h} 85% 62% / .9),transparent 60%),radial-gradient(90% 70% at 90% 90%,hsl(${(h + 60) % 360} 80% 45% / .85),transparent 65%),linear-gradient(160deg,hsl(${h} 60% 28%),hsl(${(h + 40) % 360} 55% 12%))`;
 }
-const webPic = u => /^https?:/i.test(u || '') ? u : '';
+const webPic = u => /^(https?|blob):/i.test(u || '') ? u : '';
 function poster(m) { return webPic(m.poster) || webPic(m.backdrop) || (m.show ? showPoster(m) : '') || ''; }
 document.head.insertAdjacentHTML('beforeend', '<style>.mc.ls .po{aspect-ratio:16/9}.po video.frm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}</style>');
 document.addEventListener('loadedmetadata', e => { const v = e.target; if (v && v.classList && v.classList.contains('frm') && v.duration) { try { v.currentTime = v.duration * (0.15 + Math.random() * 0.6); } catch {} } }, true);
@@ -3194,7 +3195,37 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-m]'); if (c && !c.closest('.sheet,.dlg')) openDetail(c.dataset.m);
 });
 // Series tab: each show is one big picture that melts into its title, with every episode below as its own still from the video
-function frameFail(im) { const b = im.dataset.b; if (b) { im.dataset.b = ''; im.src = b; } else im.remove(); }
+function frameFail(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else im.remove(); }
+// ---------- pictures of each video, kept in the private bucket (pics/...). Drive's own preview is the backup ----------
+const PIC = {}; // picture -> { p: promise, url, at }
+const picKey = m => { const k = m && m.driveFile && R2K[m.driveFile]; return k && k.startsWith('movies/') && (IS_DESKTOP || (LINK_BASE && FB.has())) ? 'pics/' + k.slice(7) + '.jpg' : ''; };
+function loadPic(k) {
+  const c = PIC[k]; if (c && (c.url || Date.now() - c.at < 300000)) return c.p;
+  const n = PIC[k] = { url: '', at: Date.now() };
+  return n.p = (async () => {
+    try {
+      const r = IS_DESKTOP ? await fetch(r2Url(k)) : await fetch(LINK_BASE + '/pic?k=' + encodeURIComponent(k), { headers: { authorization: 'Bearer ' + await FB.token() } });
+      if (r.ok) n.url = URL.createObjectURL(await r.blob());
+    } catch { n.at = Date.now() - 270000; }
+    return n.url;
+  })();
+}
+function vidPic(m, attrs = '') {
+  if (S.offline) return ''; const k = picKey(m), b = [webPic(m.frame), webPic(m.frame2)].filter(Boolean); if (!k && !b.length) return '';
+  const have = k && PIC[k] && PIC[k].url, src = have || (k ? '' : b.shift());
+  return `<img ${attrs} decoding="async" alt="" ${src ? `loading="lazy" src="${esc(src)}"` : `data-pk="${esc(k)}"`} data-b="${esc(b.join('|'))}" onerror="frameFail(this)">`;
+}
+{ const show = async im => { const k = im.dataset.pk; if (!k) return; im.removeAttribute('data-pk'); const u = await loadPic(k); if (u) im.src = u; else frameFail(im); };
+  const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }), { rootMargin: '400px' });
+  new MutationObserver(l => l.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches('img[data-pk]')) io.observe(n); n.querySelectorAll('img[data-pk]').forEach(i => io.observe(i)); }))).observe(document.body, { childList: true, subtree: true }); }
+// a movie with no banner uses its own picture
+let picBusy = false;
+async function fillBackdrops() {
+  if (picBusy || S.offline) return; picBusy = true; let ch = false;
+  try { for (const m of S.movies.filter(x => x.driveFile && !isEp(x) && !webPic(x.poster) && !webPic(x.backdrop) && picKey(x))) { const u = await loadPic(picKey(m)); if (u) { m.backdrop = u; ch = true; } } } finally { picBusy = false; }
+  if (ch && !$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search' && S.view !== 'shorts') { const y = window.scrollY; render(); window.scrollTo(0, y); }
+}
+setInterval(fillBackdrops, 20000); setTimeout(fillBackdrops, 6000);
 const PIN_SHOWS = ['Ninjago Dragons Rising', 'Ninjago Masters of Spinjitzu']; // always offered on the Series tab, even before their episodes are added
 function renderSeries(main, ready) {
   const all = ready.filter(isEp), shows = [...new Set([...PIN_SHOWS, ...all.map(m => m.show)])]; const sel = S._sea = S._sea || {};
@@ -3209,8 +3240,8 @@ function renderSeries(main, ready) {
   });
   const fresh = newEps(all);
   const grid = o => !o.seasons.includes(sel[o.show]) ? `<p class="sv-none"><b>Season ${sel[o.show]} isn\u2019t here yet</b>Its episodes will show up here once they are in the Drive folder.</p>` : o.eps.filter(x => (x.season || 1) === sel[o.show]).map(x => {
-    const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = S.offline ? '' : webPic(x.frame);
-    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f ? `<img loading="lazy" decoding="async" alt="" src="${esc(f)}" data-b="${esc(webPic(x.frame2))}" onerror="frameFail(this)">` : ''}</span>${fresh(x) && !pct ? '<span class="sv-new">NEW</span>' : ''}<span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
+    const p = pr[x.id], pct = done[x.id] ? 100 : p && p.d ? Math.min(100, p.t / p.d * 100) : 0; const f = vidPic(x);
+    return `<button class="sv-ep" data-play="${esc(x.id)}" aria-label="Play episode ${x.episode || ''}, ${esc(x.title)}"><span class="sv-pic"${o.art ? ` style="background-image:url('${esc(o.art)}')"` : ''}>${f}</span>${fresh(x) && !pct ? '<span class="sv-new">NEW</span>' : ''}<span class="sv-txt"><small>Episode ${x.episode || ''}${done[x.id] ? ' · Watched' : ''}</small><b>${esc(x.title)}</b></span>${pct > 1 ? `<i class="sv-bar"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}</button>`; }).join('');
   if (!shows.includes(S._show)) S._show = (info.find(o => o.eps.length) || info[0]).show;
   const nick = t => /^ninjago /i.test(t) && shows.length > 1 ? t.replace(/^ninjago /i, '') : t;
   main.innerHTML = `<div class="view sv"><h1>Series</h1>${info.map((o, i) => o.show !== S._show ? '' : `<section class="sv-show${o.logo ? ' svart' : ''}${o.art ? '' : ' noart'}" data-i="${i}">
@@ -3342,7 +3373,9 @@ async function playNow(m, forceWeb) {
   if (!isPlus() && !forceWeb) await runAd();
   if (!P.m) return;
   await ensureStream(m);
-  if (NATIVE && NATIVE.playNative && !forceWeb) {
+  // Android's own player can sit on "loading" forever with these videos, so phones and tablets use the player in these screens
+  const webEp = !TV && !local && !!m.driveFile;
+  if (NATIVE && NATIVE.playNative && !forceWeb && !webEp) {
     // Hand the movie to Android's own player: smoother, and it plays Dolby (AC3/E-AC3) sound the web player can't
     const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? pr0.t : 0; P.startAt = null;
     let subs = ''; if (m.subs && !local) { try { const r = await fetch(mediaUrl(m.subs)); if (r.ok) subs = await r.text(); } catch {} }
@@ -3454,7 +3487,7 @@ function startLoad(m, url, isFb) {
   $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
-    if (!isFb && altUrl(m)) return startLoad(m, altUrl(m), true);
+    if (!isFb && altUrl(m)) { linkFailed(m); return startLoad(m, altUrl(m), true); }
     $('#ldv div').textContent = 'This video won\u2019t load. Tap to retry';
     $('#ldv').style.pointerEvents = 'auto';
     $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); };
@@ -3465,7 +3498,7 @@ const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t 
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
 vid.onwaiting = () => { $('#ldv').hidden = false; };
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
-  if (P.m.driveFile && !fbTried && altUrl(P.m)) { const m = P.m, at = vid.currentTime || 0; startLoad(m, altUrl(m), true); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); return; }
+  if (P.m.driveFile && !fbTried && altUrl(P.m)) { const m = P.m, at = vid.currentTime || 0; linkFailed(m); startLoad(m, altUrl(m), true); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); return; }
   const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
@@ -4626,7 +4659,7 @@ function fillInfo(m) {
     <div class="pacts"><button class="btn gl sm" data-pl-like>${m.liked ? 'Liked' : 'Like'}${m.likes ? ' · ' + m.likes : ''}</button><button class="btn gl sm" data-pl-list>${inList ? 'In My List' : '+ My List'}</button><button class="btn gl sm" data-pl-mini>Mini player</button></div>
     ${m.desc ? `<p class="pid">${esc(m.desc)}</p>` : ''}
     <p class="pswipe">Swipe up on the video or turn your phone for full screen. Swipe down for the mini player.</p>
-    ${(() => { const l = nextList(m); return l.length ? `<h3>Up next</h3>${l.map(x => `<button class="pnr" data-pn="${esc(x.id)}"><div class="th" style="background-image:url('${esc(webPic(x.frame) || poster(x))}')"></div><div><b>${esc(x.title)}</b><span>${esc([isEp(x) ? epLabel(x) : '', channelOf(x), x.year, x.genre].filter(Boolean).join(' · '))}</span></div></button>`).join('')}` : ''; })()}`;
+    ${(() => { const l = nextList(m); return l.length ? `<h3>Up next</h3>${l.map(x => `<button class="pnr" data-pn="${esc(x.id)}"><div class="th"${poster(x) ? ` style="background-image:url('${esc(poster(x))}')"` : ''}>${isEp(x) ? vidPic(x) : ''}</div><div><b>${esc(x.title)}</b><span>${esc([isEp(x) ? epLabel(x) : '', channelOf(x), x.year, x.genre].filter(Boolean).join(' · '))}</span></div></button>`).join('')}` : ''; })()}`;
   box.querySelector('[data-pl-like]').onclick = async () => { try { const nm = await api(`/api/movies/${m.id}/like`, { method: 'POST', body: { on: !m.liked } }); patchMovie(nm); Object.assign(m, nm); fillInfo(m); } catch (e) { toast(e.message); } };
   box.querySelector('[data-pl-list]').onclick = () => { const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const i = l.indexOf(m.id); i >= 0 ? l.splice(i, 1) : l.unshift(m.id); saveState(); fillInfo(m); };
   box.querySelector('[data-pl-mini]').onclick = () => enterMini();
@@ -5020,6 +5053,7 @@ function showTip(ev) { if (!vid.duration) return; const { x, t, r } = scrubAt(ev
 const SND = { ac: null, src: null, comp: null, eq: null };
 function soundGraph() {
   const want = SET.loudLess || SET.dialogue; if (!want && !SND.ac) return;
+  if (!IS_DESKTOP && !SND.ac) { try { if (new URL(vid.currentSrc || vid.src).origin !== location.origin) return; } catch { return; } } // sound from another address would go silent here
   try {
     if (!SND.ac) { SND.ac = new (window.AudioContext || window.webkitAudioContext)(); SND.src = SND.ac.createMediaElementSource(vid);
       SND.comp = SND.ac.createDynamicsCompressor(); SND.comp.threshold.value = -28; SND.comp.knee.value = 18; SND.comp.ratio.value = 6; SND.comp.attack.value = .004; SND.comp.release.value = .25;
