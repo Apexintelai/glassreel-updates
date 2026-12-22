@@ -13,6 +13,21 @@
 <title>GlassReel</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj4KIDxkZWZzPgogIDxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuMjUiIGN5PSIuMTUiIHI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMGQwZjIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwODEyIi8+PC9yYWRpYWxHcmFkaWVudD4KICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJsIiBjeD0iMSIgY3k9IjEiIHI9Ii44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZTRmZDgiIHN0b3Atb3BhY2l0eT0iLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWU0ZmQ4IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogPC9kZWZzPgogPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjE4NCIgaGVpZ2h0PSIxODQiIHJ4PSI0NCIgZmlsbD0idXJsKCNiZykiLz4KIDxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIxODQiIGhlaWdodD0iMTg0IiByeD0iNDQiIGZpbGw9InVybCgjYmwpIi8+CiA8cmVjdCB4PSI0LjUiIHk9IjQuNSIgd2lkdGg9IjE4MyIgaGVpZ2h0PSIxODMiIHJ4PSI0My41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz4KIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyIDMwKSBzY2FsZSgyKSI+CiA8ZGVmcz4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImdmIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY1YTY4Ii8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNmMDE0MmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiMzBhMjIiLz48L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2IiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5YzBhMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTA0MTAiLz48L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2giIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50PgogPC9kZWZzPgogPHBhdGggZD0iTTkgMTcgTDQxIDM3IEw5IDU3IFoiIGZpbGw9InVybCgjZ2IpIiBzdHJva2U9InVybCgjZ2IpIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KIDxwYXRoIGQ9Ik0yMCA5IEw1NSAzMiBMMjAgNTUgWiIgZmlsbD0idXJsKCNnZikiIHN0cm9rZT0idXJsKCNnZikiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogPHBhdGggZD0iTTE3IDguNSBRMjAgNSAyNCA3LjUgTDQ0IDIwLjUgUTMwIDIyIDE3IDMwIFoiIGZpbGw9InVybCgjZ2gpIiBvcGFjaXR5PSIuNDUiLz4KPC9nPgo8L3N2Zz4K">
 <script>
+// Website only: no zooming in or out
+(function () { if (window.GlassReelNative || location.protocol === 'file:' || location.hostname === 'glassreel.localhost' || (location.hostname === '127.0.0.1' && location.port === '47821')) return;
+  document.documentElement.classList.add('site');
+  document.querySelector('meta[name=viewport]').content = 'width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+  var no = function (e) { e.preventDefault(); }, o = { passive: false, capture: true };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, no, o); });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, o);
+  document.addEventListener('touchstart', function (e) { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, o);
+  window.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, o);
+  window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^([+=_0-]|Add|Subtract)$/.test(e.key)) e.preventDefault(); }, true);
+  try { history.replaceState({ gr: 0 }, ''); history.pushState({ gr: 1 }, ''); } catch (e) {}
+  window.addEventListener('popstate', function (e) { if (!e.state || e.state.gr !== 0) return; if (window.onNativeBack && window.onNativeBack()) history.pushState({ gr: 1 }, ''); else history.back(); });
+})();
+</script>
+<script>
 // The phone app undoes an update that never finishes starting. Screens that have started fine once are kept, even if the app is closed quickly.
 (function () { var N = window.GlassReelNative, bad = false; if (!N || !N.uiOk) return;
   var ok = function () { try { N.uiOk(); } catch (e) {} };
@@ -315,6 +330,10 @@ html[data-ui="light"] .accmore,html[data-ui="light"] .accpick{color:#222;border-
 .ep-n{font:800 18px Outfit,sans-serif;color:var(--mute);min-width:28px}.ep-t{flex:1;min-width:0;display:grid;gap:6px}.ep-t b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ep-bar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.ep-bar u{display:block;height:100%;background:#fff}
 .ep-st{color:var(--mute);font-size:14px;min-width:34px;text-align:right}
+#lock{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;text-align:center;color:#f4f4f8;background:radial-gradient(90% 60% at 50% 0,#4a0a16,transparent),#07070b;overflow:auto}
+#lock .lkb{max-width:420px}#lock svg{width:64px;height:64px;color:#ff2e4d}#lock h1{font-size:clamp(28px,8vw,40px);margin:18px 0 12px}#lock p{margin:0 0 10px;color:#c9c9d6;font-size:17px}#lock small{color:#8f8fa3;overflow-wrap:anywhere}#lock .lkb>div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+html.locked,html.locked body{overflow:hidden!important}html.locked body>:not(#lock):not(script):not(style){visibility:hidden!important}
+html.site,html.site body{touch-action:pan-x pan-y}html.site *{touch-action:inherit}html.site :is(#pScrub,#pStage,#player){touch-action:none}@media (pointer:coarse){html.site :is(input,select,textarea){font-size:max(16px,1em)!important}}
 a[href="/google"]{display:none!important}
 </style>
 <style>
@@ -1825,9 +1844,9 @@ async function linkFiles(force) {
   return S1.busy = S1.busy || (async () => {
     try {
       const t = await FB.token(), r = await tfetch(LINK_BASE + '/movies', { headers: { authorization: 'Bearer ' + t }, cache: 'no-store' }, 8000), j = await r.json();
-      if (!r.ok || !Array.isArray(j.files)) { S1.why = j.error || 'error ' + r.status; S1.code = r.status; return r.status === 403 ? null : S1.files; }
+      if (!r.ok || !Array.isArray(j.files)) { S1.why = j.error || 'error ' + r.status; S1.code = r.status; if (r.status === 403) { S1.files = null; S1.at = 0; for (const k in SGN) delete SGN[k]; ls.set('gr-locked', 1); setTimeout(() => lockOut(), 0); return null; } return S1.files; }
       for (const f of j.files) SGN[f.key] = { url: f.url, via: f.url.replace(/^https?:\/\/[^/]+\/[^/]+\//, LINK_BASE + '/v/'), exp: j.expires };
-      S1.why = ''; S1.code = 200; S1.at = Date.now(); return S1.files = j.files;
+      S1.why = ''; S1.code = 200; if (ls.get('gr-locked', 0)) ls.del('gr-locked'); S1.at = Date.now(); return S1.files = j.files;
     } catch { S1.why = 'no answer'; return S1.files; } finally { S1.busy = null; }
   })();
 }
@@ -2078,7 +2097,7 @@ async function enterDriveMode() {
   let files = [];
   try {
     files = await driveFiles();
-  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length || S1.code === 403) return false; files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
+  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length || S1.code === 403) return false; if (!IS_DESKTOP && ls.get('gr-locked', 0)) { S1.code = 403; return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
   S.movies = driveList(files);
   S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: (FB.user() || {}).uid || 'drive', name: fbName(), email: (FB.user() || {}).email || '', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
   S.st = normState(SERVERLESS ? (ls.get(fbKey(), null) || (() => { const old = ls.get('gr-local-state', null); if (old) { ls.del('gr-local-state'); ls.set('gr-fb-dirty-' + (FB.user() || {}).uid, 1); } return old; })() || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
@@ -2150,10 +2169,26 @@ async function freshLoad(tries) {
     else { S.fromCache = false; ls.set('gr-cache', null); showAuth(e.message); }
   }
 }
+// No access: the whole app or website is closed off, also when it was already open. It opens by itself once access is given.
+let LOCK = null;
+function lockOut() {
+  if (LOCK) return LOCK.p; if (IS_DESKTOP || !FB.has()) return Promise.resolve('');
+  try { if (!$('#player').hidden) closePlayer(); } catch {} try { closeAllOv(); } catch {}
+  const live = S.driveMode, el = document.createElement('div'); el.id = 'lock'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  const mine = (FB.user() || {}).email || '';
+  el.innerHTML = `<div class="lkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.8v2.4"/></svg><h1>You\u2019ve been locked out</h1><p>${isOwner() ? 'Your own email is missing from the access list. Add it back, then tap Try again.' : 'This account can\u2019t use GlassReel. If you think that\u2019s a mistake, ask the person who runs it.'}</p><small>${esc(mine)}</small><div><button class="btn pri" id="lkTry">Try again</button><button class="btn gl" id="lkOut">Sign out</button></div></div>`;
+  document.body.appendChild(el); document.documentElement.classList.add('locked'); setTimeout(() => { const b = el.querySelector('#lkTry'); b && b.focus(); }, 30);
+  let done; const p = new Promise(r => done = r); LOCK = { p };
+  const end = v => { clearInterval(t); el.remove(); document.documentElement.classList.remove('locked'); LOCK = null; done(v); if (v === 'in' && live) { S.driveMode = false; boot(); } };
+  const test = async () => { await linkFiles(true); return S1.code === 200; };
+  const t = setInterval(async () => { if (!document.hidden && await test()) end('in'); }, 60000);
+  el.querySelector('#lkTry').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Checking\u2026'; if (await test()) return end('in'); b.disabled = false; b.textContent = 'Try again'; };
+  el.querySelector('#lkOut').onclick = () => { end('out'); logout(); };
+  return p;
+}
 async function boot() {
   if (SERVERLESS) { if (!FB.has()) { S.driveMode = false; showAuth(); return; } while (!(await enterDriveMode())) {
-    const me = (FB.user() || {}).email || 'this email';
-    if (S1.code === 403 && !IS_DESKTOP) { if (!await ask('Almost there', `Your account works, but ${me} hasn\u2019t been given access yet. Ask the person who invited you to add it, then tap Try again.`, 'Try again', 'Sign out')) { logout(); return; } }
+    if (S1.code === 403 && !IS_DESKTOP) { if (await lockOut() === 'out') return; continue; }
     else await ask('Can\u2019t load your movies', 'Check your internet connection, then try again.', 'Try again', null);
   } return; }
   if (IS_FILE && !S.base) { return connect(); }
@@ -2339,7 +2374,7 @@ function deleteAccount() {
   pw.onkeydown = e => { if (e.key === 'Enter') go.click(); };
 }
 function logout(expired) {
-  if (SERVERLESS) { if (FB.has()) { try { if (!expired) FB.push(S.st).catch(() => {}); } catch {} } FB.clear(); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; ls.del('gr-pid'); closeAllOv(); S.signup = false; showAuth(expired ? 'Please sign in again.' : ''); try { $('#uIn').value = ''; $('#pIn').value = ''; } catch {} return; }
+  if (SERVERLESS) { if (FB.has()) { try { if (!expired) FB.push(S.st).catch(() => {}); } catch {} } FB.clear(); ls.del('gr-locked'); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; ls.del('gr-pid'); closeAllOv(); S.signup = false; showAuth(expired ? 'Please sign in again.' : ''); try { $('#uIn').value = ''; $('#pIn').value = ''; } catch {} return; }
   if (S.user) forgetAcct(S.user.id);
   if (S.token && !expired) api('/api/logout', { method: 'POST' }).catch(() => {});
   S.token = ''; S.user = null; S.pid = ''; ls.del('gr-token'); ls.del('gr-user'); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false;
@@ -3567,12 +3602,16 @@ function closePlayer() {
 }
 function checkPlayerNet() { if (P.m && !P.local && !canStream()) { closePlayer(); isPlus() ? toast('You left the Wi-Fi. Downloads play anywhere.') : openPlus('You left the Wi-Fi. Get Plus to download and watch anywhere.'); } }
 $('#pBack').onclick = closePlayer;
+// full picture: controls away, also while paused. A tap, OK, or moving the mouse brings them back
+function hideControls() { clearTimeout(P.idleT); clearTimeout(P.pauseT); $('#pPause').hidden = true; $('#player').classList.add('idle'); try { const a = document.activeElement; if (a && a !== document.body && $('#player').contains(a)) a.blur(); } catch {} }
+const controlsUp = () => !$('#player').classList.contains('idle');
 function idle() { $('#player').classList.remove('idle'); clearTimeout(P.idleT); P.idleT = setTimeout(() => { if (!vid.paused) $('#player').classList.add('idle'); }, 3000); }
 ['pointermove', 'pointerdown', 'keydown'].forEach(ev => $('#player').addEventListener(ev, idle));
 
 // ---------- TV remote: arrow-key focus moving ----------
 const FOCUSABLE = 'button:not([disabled]),input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])';
 function tvRoot() {
+  if (LOCK) return document.getElementById('lock');
   if (!$('#player').hidden) return !$('#adv').hidden ? $('#adv') : !$('#nextUp').hidden ? $('#nextUp') : $('#pctl');
   return topOv() || ['setup', 'auth', 'who', 'app'].map(id => $('#' + id)).find(e => !e.hidden) || document.body;
 }
@@ -3644,8 +3683,8 @@ function tvMove(dir, fast) {
 }
 function tvPlayerKey(k) {
   if (!$('#adv').hidden) { const sk = $('#adSkip'); if (!sk.disabled) sk.focus(); return k === 'ok' ? (sk.disabled ? null : sk.click()) : null; }
-  const inCtl = document.activeElement && ($('#pctl').contains(document.activeElement) || $('#nextUp').contains(document.activeElement));
-  idle();
+  const inCtl = document.activeElement && ($('#pctl').contains(document.activeElement) || $('#nextUp').contains(document.activeElement)), was = controlsUp();
+  idle(); if (k === 'ok' && !was) { if (TV) tvFocus($('#pPlay') || $('#pBk')); return; }
   if (inCtl) { if (k === 'l' || k === 'r') return tvMove(k); if (k === 'u' || k === 'd') { document.activeElement.blur(); return; } return; }
   if (k === 'ok' || k === 'playpause') vid.paused ? vid.play().catch(() => {}) : vid.pause();
   else if (k === 'play') vid.play().catch(() => {});
@@ -3713,7 +3752,7 @@ if (TV) {
     if (!$('#player').hidden) {
       const k = dir || (e.key === 'Enter' || e.key === ' ' ? 'ok' : e.key === 'MediaPlayPause' ? 'playpause' : null);
       const inCtl = document.activeElement && ($('#pctl').contains(document.activeElement) || $('#nextUp').contains(document.activeElement) || $('#adv').contains(document.activeElement));
-      if (k === 'ok' && inCtl) return; // let the focused button click
+      if (k === 'ok' && inCtl && controlsUp()) return; // let the focused button click
       if (k) { e.preventDefault(); tvPlayerKey(k); } return;
     }
     if (!dir) return;
@@ -3727,13 +3766,18 @@ if (TV) {
 }
 
 // back button (Android)
-window.onNativeBack = () => {
-  if (!$('#player').hidden && !MINI.on) { closePlayer(); return true; }
+const KEYS = TV || matchMedia('(hover:none) and (pointer:none)').matches; // used with a remote
+window.onNativeBack = byKey => {
+  if (LOCK) return false;
+  if (!$('#player').hidden && !MINI.on) {
+    const o = topOv(); if (o) { closeOv(o); return true; } const se = document.querySelector('#np .np-set'); if (se && !se.hidden) { se.hidden = true; idle(); return true; }
+    if ((KEYS || byKey === true) && controlsUp() && $('#adv').hidden && $('#nextUp').hidden) { hideControls(); return true; }
+    closePlayer(); return true; }
   const o = topOv(); if (o) { closeOv(o); return true; }
   if (!$('#app').hidden && S.view !== 'home' && !S.offline) { setView('home'); return true; }
   return false;
 };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') window.onNativeBack(); if (!TV && !$('#player').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.activeElement !== vid) { vid.currentTime += e.key === 'ArrowLeft' ? -10 : 10; } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack') { e.preventDefault(); window.onNativeBack(true); } if (!TV && !$('#player').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.activeElement !== vid) { vid.currentTime += e.key === 'ArrowLeft' ? -10 : 10; } });
 
 // ---------- admin ----------
 const GENRES = ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery', 'Romance', 'Sci-Fi', 'Thriller', 'War', 'Western'];
@@ -5184,12 +5228,16 @@ vid.addEventListener('play', () => { if (SET.loudLess || SET.dialogue) soundGrap
   new MutationObserver(() => { paint(); if (playerEl.hidden) closeSet(); }).observe(playerEl, { attributes: true, attributeFilter: ['class', 'hidden'] });
   // the picture itself: mouse click = play or pause, double click = full screen; a tap on a touch screen shows or hides the controls
   let shown = true, tapT = null; playerEl.addEventListener('pointerdown', () => { shown = !playerEl.classList.contains('idle'); }, true);
-  vid.addEventListener('click', e => { if (MINI.on || G.held) return; if (!set.hidden) return closeSet(); if (e.pointerType === 'touch') { clearTimeout(tapT); const at = Date.now(); if (shown) tapT = setTimeout(() => { if (Date.now() - at >= 300 && !vid.paused) { clearTimeout(P.idleT); playerEl.classList.add('idle'); } }, 320); return; } toggle(); });
-  vid.addEventListener('dblclick', e => { if (e.pointerType === 'touch' || matchMedia('(hover:none)').matches) { clearTimeout(tapT); return; } $('#pFull').click(); });
+  let finger = false; playerEl.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
+  $('#pStage').addEventListener('click', e => { if (e.target !== vid && e.target.id !== 'pStage') return; if (MINI.on || G.held) return; if (!set.hidden) return closeSet();
+    if (finger) { clearTimeout(tapT); if (shown) tapT = setTimeout(hideControls, 300); return; } toggle(); });
+  vid.addEventListener('dblclick', () => { if (finger || matchMedia('(hover:none)').matches) { clearTimeout(tapT); return; } $('#pFull').click(); });
+  if (!TV) document.addEventListener('keydown', e => { if (e.key === 'Enter' && !playerEl.hidden && !MINI.on && !topOv() && !controlsUp()) { e.preventDefault(); e.stopPropagation(); idle(); } }, true);
   document.addEventListener('keydown', e => {
     if (playerEl.hidden || MINI.on || topOv() || !$('#adv').hidden || e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'range') return; const k = e.key.toLowerCase();
-    if ((k === ' ' && !(a && a.tagName === 'BUTTON')) || k === 'k') toggle(); else if (k === 'f') $('#pFull').click(); else if (k === 'm') act.mute();
+    if (k === 'enter' && !TV) { if (!controlsUp()) { e.preventDefault(); idle(); return; } if (a && a.tagName === 'BUTTON' && playerEl.contains(a)) return; toggle(); }
+    else if ((k === ' ' && !(a && a.tagName === 'BUTTON' && playerEl.contains(a))) || k === 'k') toggle(); else if (k === 'f') $('#pFull').click(); else if (k === 'm') act.mute();
     else if (k === 'arrowup' || k === 'arrowdown') { vid.muted = false; vid.volume = Math.max(0, Math.min(1, vid.volume + (k === 'arrowup' ? .1 : -.1))); ls.set('gr-vol', vid.volume); } else return;
     e.preventDefault(); idle();
   });
@@ -5415,10 +5463,27 @@ window.__gr = S;
 
 boot();
 
+// Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
+const UI_V = 127; // filled in when published
+const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
+  ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
+  now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
+  tick() { if (this.go && this.ready() && (document.hidden || Date.now() - this.touched > 12000)) this.now(); },
+  async check() {
+    if (this.go || document.hidden || Date.now() - this.at < 600000) return; this.at = Date.now();
+    if (NATIVE && NATIVE.otaCheck) { this.quiet = true; try { NATIVE.otaCheck(); } catch {} return; }
+    if (!document.documentElement.classList.contains('site') || !UI_V) return;
+    try { const j = await (await fetch('https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/manifest.json?t=' + Math.floor(Date.now() / 60000))).json(); if (j.v > UI_V && sessionStorage.getItem('gr-up') !== String(j.v)) setTimeout(() => { this.go = () => { sessionStorage.setItem('gr-up', j.v); location.reload(); }; }, 90000); } catch {}
+  } };
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(n => document.addEventListener(n, () => { AUTO_UP.touched = Date.now(); }, { capture: true, passive: true }));
+setInterval(() => { AUTO_UP.tick(); AUTO_UP.check(); }, 4000);
+document.addEventListener('visibilitychange', () => { AUTO_UP.tick(); if (!document.hidden) AUTO_UP.check(); });
+
 window.onOtaResult = async (v, err, manual) => {
   const ob = document.getElementById('otaBtn'); if (ob) { ob.disabled = false; ob.textContent = 'Check now'; }
-  if (v > 0) { if (await ask('Update ready', 'New looks and fixes have downloaded.', 'Restart now', 'Later')) { try { stopAllVideo(); } catch {} NATIVE.otaReload(); } }
-  else if (manual) toast(err ? 'Couldn\u2019t check for updates: ' + err : 'You have the latest version');
+  const byHand = manual && !AUTO_UP.quiet; AUTO_UP.quiet = false;
+  if (v > 0) { AUTO_UP.go = () => NATIVE.otaReload(); if (byHand) AUTO_UP.now(); }
+  else if (byHand) toast(err ? 'Couldn\u2019t check for updates: ' + err : 'You have the latest version');
 };
 // Tell the app these screens started fine, so it keeps this update (otherwise it rolls back next launch)
 try { if (NATIVE && NATIVE.uiOk) { NATIVE.uiOk(); localStorage.setItem('gr-okv', String(NATIVE.uiVersion())); } } catch {}
