@@ -1797,10 +1797,12 @@ const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDR
 // Phone and tablet: the GlassReel link helper hands signed-in people private links to the bucket (they stop working after 6 hours). Drive is the backup.
 const LINK_BASE = 'https://glassreel-links.mujjyali313.workers.dev';
 const SGN = {}; // place in the bucket -> { url, exp }
-const S1 = { bad: {}, at: 0, files: null, busy: null, why: '' };
+const S1 = { route: {}, start: 0, at: 0, files: null, busy: null, why: '' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tfetch = (u, o = {}, ms = 4000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
-const linkFor = (k, left = 60) => { const c = k && SGN[k]; return c && c.exp > Date.now() / 1000 + left && !(S1.bad[k] > Date.now()) ? c.url : ''; };
+// 0: straight from the bucket, 1: through the link helper, 2: not from the bucket (Drive)
+const routeOf = k => { const r = S1.route[k]; return r && r.until > Date.now() ? r.n : S1.start; };
+const linkFor = (k, left = 60) => { const c = k && SGN[k]; if (!c || c.exp <= Date.now() / 1000 + left) return ''; const r = routeOf(k); return r === 0 ? c.url : r === 1 ? c.via || c.url : ''; };
 async function linkFiles(force) {
   if (!LINK_BASE || !FB.has()) return null;
   if (!force && S1.files && Date.now() - S1.at < 300000) return S1.files;
@@ -1808,22 +1810,31 @@ async function linkFiles(force) {
     try {
       const t = await FB.token(), r = await tfetch(LINK_BASE + '/movies', { headers: { authorization: 'Bearer ' + t }, cache: 'no-store' }, 8000), j = await r.json();
       if (!r.ok || !Array.isArray(j.files)) { S1.why = j.error || 'error ' + r.status; return r.status === 403 ? null : S1.files; }
-      for (const f of j.files) SGN[f.key] = { url: f.url, exp: j.expires };
+      for (const f of j.files) SGN[f.key] = { url: f.url, via: f.url.replace(/^https?:\/\/[^/]+\/[^/]+\//, LINK_BASE + '/v/'), exp: j.expires };
       S1.why = ''; S1.at = Date.now(); return S1.files = j.files;
     } catch { S1.why = 'no answer'; return S1.files; } finally { S1.busy = null; }
   })();
 }
 // before playing: make sure the link has hours left on it, so a long movie never runs out
 async function ensureStream(m) {
-  const k = m && m.driveFile && R2K[m.driveFile]; if (IS_DESKTOP || !LINK_BASE || !k || S1.bad[k] > Date.now()) return;
-  if (!linkFor(k, 4 * 3600)) await linkFiles(true);
+  const k = m && m.driveFile && R2K[m.driveFile]; if (IS_DESKTOP || !LINK_BASE || !k) return; const c = SGN[k];
+  if (!c || !c.via || c.exp < Date.now() / 1000 + 4 * 3600) await linkFiles(true);
 }
-// a link failed on this device: use Drive for that video for the next 10 minutes. True if there is a Drive copy to try.
-function linkFailed(m) {
-  const k = m && m.driveFile && R2K[m.driveFile]; if (IS_DESKTOP || !linkFor(k)) return false;
-  if (m.driveFile.startsWith('r2-')) return false;
-  S1.bad[k] = Date.now() + 600000; return true;
+// this source did not work on this device: remember that for 10 minutes and give the next one ('' when there is none left)
+function nextSource(m) {
+  const k = m && m.driveFile && R2K[m.driveFile], c = k && SGN[k];
+  if (!IS_DESKTOP && c) {
+    const until = Date.now() + 600000;
+    if (routeOf(k) === 0 && c.via) { S1.start = 1; S1.route[k] = { n: 1, until }; return c.via; }
+    if (m.driveFile.startsWith('r2-')) { S1.start = 0; delete S1.route[k]; return ''; }
+    S1.route[k] = { n: 2, until };
+  }
+  return altUrl(m);
 }
+const linkFailed = m => !!nextSource(m);
+const srcName = u => /r2\.cloudflarestorage|:9413/.test(u) ? 'bucket' : LINK_BASE && u.startsWith(LINK_BASE) ? 'bucket, route 2' : /google/.test(u) ? 'Google Drive' : 'this PC';
+// a line in the link helper's own log, so a video that will not start can be looked into (no names, no links)
+function vidLog(what) { if (IS_DESKTOP || !LINK_BASE) return; try { const e = vid.error; fetch(LINK_BASE + '/diag?' + new URLSearchParams({ what, src: srcName(vid.src), wait: Math.round((Date.now() - (P.loadAt || Date.now())) / 100) / 10, ready: vid.readyState, net: vid.networkState, err: e ? e.code + ' ' + String(e.message || '').replace(/https?:\S+/g, '').slice(0, 120) : '' }), { mode: 'no-cors' }).catch(() => {}); } catch {} }
 const videoUrl = m => m && m.driveFile ? playUrl(m.driveFile) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
 // Banners from Google Drive: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
 const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
@@ -3483,22 +3494,25 @@ function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
 let loadT = null, fbTried = false;
 const altUrl = m => m && m.driveFile && !m.driveFile.startsWith('r2-') ? driveUrl(m.driveFile) : '';
 function startLoad(m, url, isFb) {
-  clearTimeout(loadT); fbTried = !!isFb; vid.src = url;
+  clearTimeout(loadT); fbTried = !!isFb; vid.src = url; P.loadAt = Date.now(); P.logged = false;
   $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
+  if (!IS_DESKTOP) setTimeout(() => { if (P.m === m && vid.readyState < 2 && vid.getAttribute('src') === url) $('#ldv div').textContent = 'Loading… (' + srcName(url) + ')'; }, 2500);
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
-    if (!isFb && altUrl(m)) { linkFailed(m); return startLoad(m, altUrl(m), true); }
+    vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx, nx === altUrl(m)); vid.play().catch(() => {}); return; }
     $('#ldv div').textContent = 'This video won\u2019t load. Tap to retry';
     $('#ldv').style.pointerEvents = 'auto';
-    $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); };
-  }, 14000);
+    $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); vid.play().catch(() => {}); };
+  }, srcName(url) === 'bucket' ? 8000 : 16000);
 }
-vid.onplaying = () => { clearTimeout(loadT); $('#ldv').hidden = true; $('#ldv').style.pointerEvents = 'none'; };
+vid.onplaying = () => { if (!P.logged) { P.logged = true; vidLog('playing'); } clearTimeout(loadT); $('#ldv').hidden = true; $('#ldv').style.pointerEvents = 'none'; };
 const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
 vid.onwaiting = () => { $('#ldv').hidden = false; };
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
-  if (P.m.driveFile && !fbTried && altUrl(P.m)) { const m = P.m, at = vid.currentTime || 0; linkFailed(m); startLoad(m, altUrl(m), true); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); return; }
+  vidLog('error');
+  const nxt = P.m.driveFile && !fbTried ? nextSource(P.m) : '';
+  if (nxt) { const m = P.m, at = vid.currentTime || 0; startLoad(m, nxt, nxt === altUrl(m)); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); vid.play().catch(() => {}); return; }
   const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
