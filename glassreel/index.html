@@ -3214,6 +3214,7 @@ document.addEventListener('click', e => {
 // Series tab: each show is one big picture that melts into its title, with every episode below as its own still from the video
 function frameFail(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else im.remove(); }
 // ---------- pictures of each video, kept in the private bucket (pics/...). Drive's own preview is the backup ----------
+const picDay = '2-' + Math.floor(Date.now() / 864e5); // a picture you replace shows up by the next day at the latest
 const PIC = {}; // picture -> { p: promise, url, at }
 const picKey = m => { const k = m && m.driveFile && R2K[m.driveFile]; return k && k.startsWith('movies/') && (IS_DESKTOP || (LINK_BASE && FB.has())) ? 'pics/' + k.slice(7) + '.jpg' : ''; };
 function loadPic(k) {
@@ -3221,7 +3222,7 @@ function loadPic(k) {
   const n = PIC[k] = { url: '', at: Date.now() };
   return n.p = (async () => {
     try {
-      const r = IS_DESKTOP ? await fetch(r2Url(k)) : await fetch(LINK_BASE + '/pic?k=' + encodeURIComponent(k), { headers: { authorization: 'Bearer ' + await FB.token() } });
+      const r = IS_DESKTOP ? await fetch(r2Url(k) + '?d=' + picDay) : await fetch(LINK_BASE + '/pic?k=' + encodeURIComponent(k) + '&d=' + picDay, { headers: { authorization: 'Bearer ' + await FB.token() } });
       if (r.ok) n.url = URL.createObjectURL(await r.blob());
     } catch { n.at = Date.now() - 270000; }
     return n.url;
