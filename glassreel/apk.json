@@ -1,8 +1,8 @@
 {
   "app.glassreel": {
-    "v": 53,
+    "v": 61,
     "file": "GlassReel.apk",
-    "note": "One GlassReel app for everyone. Sign in with the owner email for admin and uploads."
+    "note": "Newest GlassReel, with the new Home screen built in."
   },
   "app.glassreel.tv": {
     "v": 47,
