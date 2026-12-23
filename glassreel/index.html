@@ -573,15 +573,15 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
 #player.mini #pctl,#player.mini #pInfo{display:none!important}
 @media (orientation:portrait) and (max-width:760px){
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip){display:block;overflow-y:auto;overscroll-behavior:contain;background:var(--bg,#07070b);color:var(--ink)}
- html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pStage{position:sticky;top:0;inset:auto;width:100%;height:calc(100vw * 9 / 16 + var(--sat));padding-top:var(--sat);z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.45)}
- html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top{top:calc(6px + var(--sat));left:6px;right:6px;padding:2px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pStage{position:sticky;top:var(--sat);inset:auto;top:var(--sat);box-sizing:border-box;width:100%;height:calc(100vw / var(--vr,1.7778));min-height:0;padding:0;margin:var(--sat) 0 0;z-index:3;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+ html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top{top:6px;left:6px;right:6px;padding:2px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top::before,html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top::after{display:none}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top h3{display:none}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .top .icb{background:rgba(0,0,0,.45);color:#fff}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pctl{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;opacity:1!important;pointer-events:auto!important;margin:12px 12px 0;max-width:none;border-radius:18px;justify-content:flex-start}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pInfo{display:block;padding:14px 16px calc(36px + var(--sab))}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pSkip{bottom:14px;right:12px;padding:9px 16px;font-size:14px}
- html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #partyPill{top:calc(var(--sat) + 8px)}
+ html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #partyPill{top:8px}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #nextUp{position:fixed}
  #player.full.rot #pStage{position:fixed;inset:auto;top:50%;left:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
  #player.full.rot #pctl,#player.full.rot #pInfo{display:none!important}
@@ -749,7 +749,7 @@ html:not(.tv) #pPause{z-index:3;pointer-events:none}
 @media (hover:hover){.np-more button:hover{background:#2b2b37}}
 @media (hover:none),(pointer:coarse),(max-width:760px){.np-mid{display:flex}#np .pc{display:none}.np-bot{padding-inline:12px}}
 @media (max-width:760px){.np-ttl b{font-size:15px}.np-ttl span{font-size:13px}.np-time{font-size:13px;padding:0 4px}#np .np-row .npb{width:42px;height:42px}#np .np-row .npb svg{width:23px;height:23px}#np .np-mid .big{width:64px;height:64px}#np .np-mid .big svg{width:34px;height:34px}#np .np-mid .npb:not(.big) svg{width:34px;height:34px}}
-@media (orientation:portrait) and (max-width:760px){html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-top{padding-top:calc(4px + var(--sat));padding-left:4px}html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-bot{padding-bottom:2px}
+@media (orientation:portrait) and (max-width:760px){html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-top{padding-top:6px;padding-left:6px}html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-bot{padding-bottom:2px}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-set{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:70vh;border-radius:22px 22px 0 0;padding-bottom:calc(20px + var(--sab))}}
 html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 @media (prefers-reduced-motion:reduce){#np,#np *{transition:none!important}}
@@ -1036,7 +1036,7 @@ html #auth.nfauth .nfcard h1{font-size:30px;margin-bottom:20px}
 #adv .skip{position:absolute;right:18px;bottom:calc(24px + var(--sab))}
 #adv .upsell{position:absolute;left:18px;bottom:calc(24px + var(--sab))}
 #ldv{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none}
-#ldv div{padding:12px 20px;border-radius:999px;font-weight:600}
+#ldv .glass{padding:12px 20px;border-radius:999px;font-weight:600}#ldv .spin{width:56px;height:56px;margin:0;border-width:4px;border-color:rgba(255,255,255,.22);border-top-color:#fff}
 /* ================= NEW HOME: carousel + trailer + chips + 3 styles ================= */
 .hc{position:relative;margin-bottom:6px}
 .hcs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -1621,12 +1621,12 @@ html:not(.tv) body .hpair i{width:min(420px,92vw,52vh)!important;height:auto!imp
 </style>
 <div id="player" hidden>
  <div id="pStage">
- <video id="vid" playsinline preload="auto"></video>
+ <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" id="vid" playsinline preload="auto"></video>
  <div id="miniBar"><span class="mt" id="mnT"></span><button id="mnPlay" aria-label="Play or pause"></button><div style="display:flex;gap:8px"><button id="mnBig" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button id="mnX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
  <div id="gHud"><span id="gHudT"></span><div class="gb"><i id="gHudB"></i></div></div><div id="holdPill">2× ▶▶</div>
  <button id="pSkip" hidden>Skip intro</button><div id="partyPill" class="glass" hidden></div>
  <div class="top glass"><button class="icb" id="pBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="pTitle"></h3><button class="icb right" id="pFull" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icb" id="pMini" aria-label="Mini player (keep watching while you browse)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><rect x="12" y="11" width="7" height="6" rx="1.5" fill="currentColor"/></svg></button></div>
- <div id="ldv" hidden><div class="glass">Loading…</div></div>
+ <div id="ldv" hidden><div class="spin" role="status" aria-label="Loading"></div></div>
  <div id="tvbar"><div class="tr"><i id="tvFill"></i></div><div class="tt"><span id="tvCur">0:00</span><span id="tvDur">0:00</span></div></div>
  </div>
  <div id="pPause" hidden><div class="ppin"><span>You’re watching</span><b id="ppT"></b><i id="ppM"></i><p id="ppD"></p><small>Paused</small></div></div><div class="pctl glass" id="pctl"><div id="pScrub" aria-hidden="true"><div class="psT"><i id="psFill"></i><b id="psKnob"></b></div><div id="psTip" hidden><canvas id="psCv" width="192" height="108"></canvas><span id="psTime">0:00</span></div></div><button id="pSnd" aria-label="Sound settings">Sound</button><button id="pEps" hidden aria-label="Episodes">Episodes</button><button id="pNext" hidden aria-label="Next episode">Next ⏭</button><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
@@ -1688,6 +1688,10 @@ function netType() {
 }
 
 // ---------- state ----------
+// the Android app itself already leaves room for the clock bar and the gesture bar: don't add that room twice
+if (window.GlassReelNative) { document.documentElement.style.setProperty('--sat', '0px'); document.documentElement.style.setProperty('--sab', '0px'); }
+// Android draws a gray play picture behind a video with no frame yet: every video gets a see-through one instead
+{ const ce = document.createElement.bind(document); document.createElement = (t, o) => { const e = ce(t, o); if (/^video$/i.test(t)) e.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; return e; }; }
 // lists saved by older versions keep working
 for (const k of ['gr-cache', 'gr-dl']) { try { const v = localStorage.getItem(k); if (v && /"d\w{4}File"/.test(v)) localStorage.setItem(k, v.replace(/"d\w{4}File"/g, '"srcId"').replace(/"d\w{4}Stream"/g, '"onlineSrv"')); } catch {} }
 const S = {
@@ -2032,12 +2036,14 @@ async function libFiles() {
   }
   ls.set('gr-r2', R2K); return files;
 }
+// season 1's own thumbnails, used until the uploaded ones are there
+const epArt = e => e.season === 1 && e.episode >= 1 && e.episode <= 20 && /dragons rising/i.test(e.show || '') ? `https://static.tvmaze.com/uploads/images/original_untouched/${e.episode < 11 ? '463/' + (1158477 + e.episode) : '485/' + (1214855 + e.episode)}.jpg` : '';
 function libList(files) {
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   return files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show); return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.frame = epArt(ep); o.backdrop = bannerFor(ep.show); return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, srcId: f.id, soon: false });
     // pictures from old versions can't load: use the show banner, or the movie's own picture
@@ -2512,7 +2518,7 @@ function netNote() {
 const SH_MAX = 10;
 const shortsOf = () => visible(S.movies.filter(m => m.short && m.ready));
 function shortSlide(m) {
-  return `<section class="sh" data-id="${esc(m.id)}"><video playsinline ${SET.shAuto ? '' : 'loop'} ${SET.shMute ? 'muted' : ''} crossorigin="anonymous" preload="none" src="${esc(videoUrl(m))}">${m.subs ? `<track kind="subtitles" srclang="en" label="Captions" src="${esc(mediaUrl(m.subs))}" ${SET.shCC ? 'default' : ''}>` : ''}</video>
+  return `<section class="sh" data-id="${esc(m.id)}"><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" playsinline ${SET.shAuto ? '' : 'loop'} ${SET.shMute ? 'muted' : ''} crossorigin="anonymous" preload="none" src="${esc(videoUrl(m))}">${m.subs ? `<track kind="subtitles" srclang="en" label="Captions" src="${esc(mediaUrl(m.subs))}" ${SET.shCC ? 'default' : ''}>` : ''}</video>
    <div class="shov">${channelOf(m) && !S.offline ? `<div class="shch"><button class="chav" data-ch="${esc(channelOf(m))}">${esc(channelOf(m)[0].toUpperCase())}</button><b>@${esc(channelOf(m))}</b>${subBtn(channelOf(m))}</div>` : ''}<b>${esc(m.title.replace(/^(Duet: )+/, 'Duet: '))}</b>${m.desc ? `<p>${esc(m.desc.replace(/^(Duet: )+/, 'Duet: '))}</p>` : ''}</div>
    <div class="shside"><button class="shbtn${m.liked ? ' on' : ''}" data-like="${esc(m.id)}" aria-label="Like"><span class="shic">${ICON.heartS}</span><span data-lc>${m.likes || 0}</span></button>
    <button class="shbtn" data-cm="${esc(m.id)}" aria-label="Comments"><span class="shic">${ICON.chatS}</span><span data-cc>${m.comments || 0}</span></button>
@@ -2718,7 +2724,7 @@ function ytCard(m) {
 }
 function shortsShelf() {
   const l = shortsOf().slice(0, 12); if (!l.length || !SET.shortsTab) return '';
-  return `<section class="yshelf"><div class="rowh"><h2>Shorts</h2></div><div class="row">${l.map(m => `<button class="ysh" data-short="${esc(m.id)}" style="${poster(m) ? `background-image:url('${esc(poster(m))}')` : ''}">${poster(m) ? '' : `<video muted playsinline preload="metadata" src="${esc(videoUrl(m))}#t=1"></video>`}<span>${esc(m.title)}</span></button>`).join('')}</div></section>`;
+  return `<section class="yshelf"><div class="rowh"><h2>Shorts</h2></div><div class="row">${l.map(m => `<button class="ysh" data-short="${esc(m.id)}" style="${poster(m) ? `background-image:url('${esc(poster(m))}')` : ''}">${poster(m) ? '' : `<video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted playsinline preload="metadata" src="${esc(videoUrl(m))}#t=1"></video>`}<span>${esc(m.title)}</span></button>`).join('')}</div></section>`;
 }
 function slideHtml(m, i, top, prog) {
   const { bd, src, useBd } = heroBg(m); const r = top.findIndex(x => x.id === m.id); const inList = (S.st.list[S.pid] || []).includes(m.id);
@@ -2727,7 +2733,7 @@ function slideHtml(m, i, top, prog) {
   const bgHtml = own || bd ? `<div class="hbg blur" style="background-image:url('${esc(own || bd)}')"></div>` : `<div class="hbg blur" style="background:${artBg(m)}"></div>`;
   const pair = own ? `<div class="hpair"><i style="background-image:url('${esc(own)}')"></i></div>` : `<div class="hpair"><i class="art" style="background:${artBg(m)}"><b>${esc(m.title)}</b></i></div>`;
   return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}">${bgHtml}${pair}
-    <video class="htr" muted playsinline loop preload="none"></video>
+    <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="htr" muted playsinline loop preload="none"></video>
     <div class="hin">${r >= 0 ? `<div class="badge10"><b>TOP 10</b><span>#${r + 1} today</span></div>` : ''}${logoOf(m) ? `<h1 class="clogoh"><img class="clogo" alt="${esc(m.title)}" src="${esc(logoOf(m))}"></h1>` : `<h1>${esc(m.title)}</h1>`}
       <div class="meta">${[m.year ? `<span>${esc(m.year)}</span>` : '', m.rating ? `<span class="pill">${esc(m.rating)}</span>` : '', m.duration ? `<span>${fmtDur(m.duration)}</span>` : '', m.genre ? `<span>${esc(m.genre)}</span>` : ''].filter(Boolean).join('<i class="dot"></i>')}</div>
       <p class="d">${esc(m.desc || '')}</p>
@@ -2749,7 +2755,7 @@ function hoverCard(c, m) {
   const inList = (S.st.list[S.pid] || []).includes(m.id); const th = thumbOf(m.id); const pr = (S.st.prog[S.pid] || {})[m.id];
   const eps = isEp(m) ? showEps(m.show) : null; const seasons = eps ? new Set(eps.map(x => x.season || 1)).size : 0;
   const box = document.createElement('div'); box.className = 'hcard'; box.style.cssText = `left:${left}px;top:${top}px;width:${W}px`;
-  box.innerHTML = `<div class="hcv" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"><video muted playsinline loop preload="metadata"></video><b class="hct">${esc(isEp(m) ? m.show : m.title)}</b>${pr && pr.d ? `<span class="hcbar"><i style="width:${Math.min(100, pr.t / pr.d * 100).toFixed(0)}%"></i></span>` : ''}</div>
+  box.innerHTML = `<div class="hcv" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted playsinline loop preload="metadata"></video><b class="hct">${esc(isEp(m) ? m.show : m.title)}</b>${pr && pr.d ? `<span class="hcbar"><i style="width:${Math.min(100, pr.t / pr.d * 100).toFixed(0)}%"></i></span>` : ''}</div>
     <div class="hcb"><div class="hcacts"><button class="hcbtn pri" data-hc="play" aria-label="Play">${ICON.play}</button><button class="hcbtn" data-hc="list" aria-label="My List">${inList ? ICON.check : ICON.list}</button>
       <button class="hcbtn" data-hc="thumb" aria-label="Rate">${thumbIcon(th)}</button><span style="flex:1"></span><button class="hcbtn" data-hc="info" aria-label="More info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="hcmeta">${m.rating ? `<span class="hcr">${esc(m.rating)}</span>` : ''}${isEp(m) ? `<span>${seasons} Season${seasons === 1 ? '' : 's'}</span>` : m.duration ? `<span>${fmtDur(m.duration)}</span>` : ''}${m.year ? `<span>${esc(m.year)}</span>` : ''}${m.stars ? `<span>★ ${m.stars}</span>` : ''}</div>
@@ -3419,7 +3425,7 @@ async function playNow(m, forceWeb) {
   const webEp = !local && !!m.srcId;
   if (NATIVE && NATIVE.playNative && !forceWeb && !webEp) {
     // Hand the movie to Android's own player: smoother, and it plays Dolby (AC3/E-AC3) sound the web player can't
-    const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? pr0.t : 0; P.startAt = null;
+    const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? pr0.t : headOf(m); P.startAt = null;
     let subs = ''; if (m.subs && !local) { try { const r = await fetch(mediaUrl(m.subs)); if (r.ok) subs = await r.text(); } catch {} }
     stopAllVideo();
     $('#player').hidden = true; document.body.style.overflow = '';
@@ -3434,19 +3440,24 @@ async function playNow(m, forceWeb) {
     catch { P.native = null; toast('Could not open the player'); }
     P.m = null; return;
   }
-  $('#ldv').hidden = false; P.wait = true; const showing = ident(); // the video already loads behind it
+  ldShow(); P.wait = true; const showing = ident(); // the video already loads behind it
   if (local) { clearTimeout(loadT); vid.src = local; } else startLoad(m, videoUrl(m));
   vid.querySelectorAll('track').forEach(t => t.remove()); if (P.subUrl) { URL.revokeObjectURL(P.subUrl); P.subUrl = ''; }
   if (m.subs && !local) fetch(mediaUrl(m.subs)).then(r => r.ok ? r.text() : '').then(t => { if (!t || P.m !== m) return; P.subUrl = URL.createObjectURL(new Blob([t], { type: 'text/vtt' }));
     const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.label = 'Subtitles'; tr.srclang = 'en'; tr.src = P.subUrl; tr.default = true; vid.appendChild(tr); try { vid.textTracks[0].mode = 'showing'; } catch {} }).catch(() => {});
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const sa = P.startAt; P.startAt = null;
-  vid.onloadedmetadata = () => { if (sa != null) vid.currentTime = sa; else if (pr && pr.t > 10 && (!vid.duration || pr.t < vid.duration - 20)) vid.currentTime = pr.t; };
+  const hd = headOf(m);
+  vid.onloadedmetadata = () => { if (sa != null) vid.currentTime = Math.max(sa, hd); else if (pr && pr.t > 10 && (!vid.duration || pr.t < vid.duration - 20)) vid.currentTime = Math.max(pr.t, hd); else if (hd) vid.currentTime = hd; };
   if (!TV) { vid.play().catch(() => {}); vid.pause(); } // iPhone: lets the video start by itself after the animation
   await showing; if (P.m !== m) return; P.wait = false;
   vid.play().catch(() => {});
   idle(); mediaSessionFor(m); if (SET.sleepDef > 0) setSleep(Math.max(0, SLEEPS.indexOf(+SET.sleepDef))); partyBegin(); tellNative();
 }
+// Dragons Rising season 1: the files open with 10 seconds of other logos. The GlassReel animation plays instead, and the episode starts here
+const headOf = m => m && m.season === 1 && /dragons rising/i.test(m.show || '') ? 9.6 : 0;
+vid.addEventListener('seeking', () => { const h = headOf(P.m); if (h && vid.currentTime < h - .1) vid.currentTime = h; });
+vid.addEventListener('timeupdate', () => { const h = headOf(P.m); if (h && !vid.seeking && vid.currentTime < h - .1) vid.currentTime = h; });
 function runAd() {
   return new Promise(res => {
     const adv = $('#adv'); adv.hidden = false; let n = 5; const sk = $('#adSkip'); sk.disabled = true; sk.textContent = 'Skip in 5'; $('#adCount').textContent = '0:10';
@@ -3525,22 +3536,24 @@ vid.onended = () => {
 function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
 // Loading with a timeout: try the second route once, then show a retry instead of spinning forever
 let loadT = null, fbTried = false;
+// the loading circle, or a message when a video really can't load
+function ldShow(msg) { const l = $('#ldv'); l.hidden = false; l.style.pointerEvents = msg ? 'auto' : 'none'; if (!msg) l.onclick = null; l.innerHTML = msg ? `<div class="glass">${esc(msg)}</div>` : '<div class="spin" role="status" aria-label="Loading"></div>'; }
 function startLoad(m, url, isFb) {
   clearTimeout(loadT); fbTried = !!isFb; vid.src = url; P.loadAt = Date.now(); P.logged = false;
-  $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
-  if (!IS_DESKTOP) setTimeout(() => { if (P.m === m && vid.readyState < 2 && vid.getAttribute('src') === url) $('#ldv div').textContent = 'Still loading…'; }, 2500);
+  ldShow();
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
     vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx); if (!P.wait) vid.play().catch(() => {}); return; }
-    $('#ldv div').textContent = 'This video won\u2019t load. Tap to retry';
-    $('#ldv').style.pointerEvents = 'auto';
+    ldShow('This video won\u2019t load. Tap to retry');
     $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); vid.play().catch(() => {}); };
   }, srcName(url) === 'route 1' ? 8000 : 16000);
 }
 vid.onplaying = () => { if (!P.logged) { P.logged = true; vidLog('playing'); } clearTimeout(loadT); $('#ldv').hidden = true; $('#ldv').style.pointerEvents = 'none'; };
 const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
-vid.onwaiting = () => { $('#ldv').hidden = false; };
+vid.onwaiting = () => ldShow();
+// the box around the video takes the shape of the video, so there are no black bars
+vid.addEventListener('loadedmetadata', () => { const r = vid.videoWidth / vid.videoHeight; $('#pStage').style.setProperty('--vr', r > 0 ? Math.min(2.4, Math.max(1.25, r)).toFixed(4) : 1.7778); });
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
   vidLog('error');
   const nxt = P.m.srcId && !fbTried ? nextSource(P.m) : '';
@@ -4429,7 +4442,7 @@ async function openComments(m, onCount) {
 // ---------- Shorts: duet (split screen with your camera) ----------
 async function openDuet(m) {
   document.querySelectorAll('#shFeed video').forEach(v => v.pause());
-  const ov = overlay(`<div class="dh"><video id="duA" playsinline crossorigin="anonymous" preload="auto" src="${esc(videoUrl(m))}"></video><video id="duB" playsinline muted autoplay></video></div>
+  const ov = overlay(`<div class="dh"><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" id="duA" playsinline crossorigin="anonymous" preload="auto" src="${esc(videoUrl(m))}"></video><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" id="duB" playsinline muted autoplay></video></div>
     <div class="dctl"><button class="btn gl sm" id="duX">Close</button><button class="btn pri" id="duRec">Record duet</button><span class="small mute" id="duMsg">Starting your camera…</span></div>`, 'duet');
   ov.style.zIndex = 85; ov.style.padding = 0; ov.dataset.lock = 1;
   const A = ov.querySelector('#duA'), B = ov.querySelector('#duB'), msg = ov.querySelector('#duMsg'), rec = ov.querySelector('#duRec');
@@ -4458,7 +4471,7 @@ async function openDuet(m) {
     mr.onstop = () => {
       cancelAnimationFrame(raf); A.pause(); rec.textContent = 'Record again'; rec.classList.remove('rec');
       const blob = new Blob(chunks, { type: (type || 'video/webm').split(';')[0] }); const url = URL.createObjectURL(blob);
-      const pv = overlay(`<h3>Your duet</h3><video src="${url}" controls playsinline style="width:100%;border-radius:14px;margin:10px 0;max-height:50vh;background:#000"></video>
+      const pv = overlay(`<h3>Your duet</h3><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" src="${url}" controls playsinline style="width:100%;border-radius:14px;margin:10px 0;max-height:50vh;background:#000"></video>
         <div class="acts"><button class="btn gl" data-a="x">Discard</button>${isAdmin() ? '<button class="btn pri" data-a="post">Post as a Short</button>' : ''}</div>${isAdmin() ? '' : '<p class="small mute">Only the owner can post Shorts. Ask them to add yours.</p>'}`, 'dlg'); pv.style.zIndex = 96;
       pv.querySelector('[data-a="x"]').onclick = () => { URL.revokeObjectURL(url); closeOv(pv); };
       const po = pv.querySelector('[data-a="post"]'); if (po) po.onclick = async () => {
@@ -4842,7 +4855,7 @@ function cinSlide(m, i, top, prog) {
   const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m); const r = top.findIndex(x => x.id === m.id); const inList = (S.st.list[S.pid] || []).includes(m.id);
   const badge = m.featured ? `${CIC.star} Featured` : r >= 0 ? `🔥 Trending Now` : isNew(m) ? '✨ New' : `${CIC.star} Featured`;
   return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}"><div class="cbg${img && !m.backdrop ? ' po' : ''}" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"></div><div class="cfade"></div>
-    <video class="htr" muted playsinline loop preload="none"></video>
+    <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="htr" muted playsinline loop preload="none"></video>
     <div class="cin-in"><span class="cbadge">${badge}</span>${logoOf(m) ? `<h1 class="clogoh"><img class="clogo" alt="${esc(isEp(m) ? m.show : m.title)}" src="${esc(logoOf(m))}"></h1>` : `<h1 class="${(isEp(m) ? m.show : m.title).length > 16 ? 'long' : ''}">${esc(isEp(m) ? m.show : m.title)}</h1>`}<p class="d">${esc(m.desc || [m.year, m.genre].filter(Boolean).join(' · '))}</p>
       <div class="cacts"><button class="cwatch" data-play="${esc(m.id)}">${CIC.play}<span>${prog[m.id] ? 'Resume' : 'Watch Now'}</span></button><button class="cplus" data-cl="${esc(m.id)}" aria-label="${inList ? 'Remove from My List' : 'Add to My List'}" aria-pressed="${inList}">${inList ? CIC.check : CIC.plus}</button></div></div></div>`;
 }
@@ -5028,7 +5041,7 @@ function scrubVid() {
   v.addEventListener('seeked', () => { const cv = $('#psCv'); try { const g = cv.getContext('2d'); g.drawImage(v, 0, 0, cv.width, cv.height); } catch {} SCRUB.busy = false; if (SCRUB.want >= 0 && Math.abs(SCRUB.want - v.currentTime) > 4) { const w = SCRUB.want; SCRUB.want = -1; seekThumb(w); } });
   return v;
 }
-function seekThumb(t) { const v = scrubVid(); if (!v) return; if (SCRUB.busy) { SCRUB.want = t; return; } SCRUB.busy = true; try { v.currentTime = t; } catch { SCRUB.busy = false; } setTimeout(() => { SCRUB.busy = false; }, 1500); }
+function seekThumb(t) { const v = scrubVid(); if (!v) return; t = Math.max(t, headOf(P.m)); if (SCRUB.busy) { SCRUB.want = t; return; } SCRUB.busy = true; try { v.currentTime = t; } catch { SCRUB.busy = false; } setTimeout(() => { SCRUB.busy = false; }, 1500); }
 function scrubAt(ev) { const bar = $('#pScrub .psT'); const b = bar.getBoundingClientRect(), rot = playerEl.classList.contains('rot'), q = ev.touches ? ev.touches[0] : ev; const r = rot ? { width: b.height } : b; const x = Math.max(0, Math.min(1, rot ? (q.clientY - b.top) / b.height : (q.clientX - b.left) / b.width)); return { x, t: x * (vid.duration || 0), r }; }
 function showTip(ev) { if (!vid.duration) return; const { x, t, r } = scrubAt(ev); const tip = $('#psTip'); tip.hidden = false; tip.style.left = Math.max(100, Math.min(r.width - 100, x * r.width)) + 'px'; $('#psTime').textContent = fmtT(t); seekThumb(t); return t; }
 (function wireScrub() {
@@ -5322,7 +5335,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 130; // filled in when published
+const UI_V = 131; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
