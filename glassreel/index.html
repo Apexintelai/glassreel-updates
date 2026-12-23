@@ -803,6 +803,10 @@ html[data-ui=cinema]:not(.tv) .cinrows{margin-top:6px}
 html body .chip.ps[data-ps]{background:#e01f3f!important;color:#fff!important}
 @media(max-width:1099px) and (min-width:600px){html[data-ui=light] .nb-s picture{-webkit-mask-image:linear-gradient(0deg,transparent 42%,#000 78%);mask-image:linear-gradient(0deg,transparent 42%,#000 78%)}}
 @media(max-width:599px){html[data-ui=light] .nb-s picture{-webkit-mask-image:linear-gradient(0deg,transparent 36%,#000 64%,#000 88%,transparent)!important;mask-image:linear-gradient(0deg,transparent 36%,#000 64%,#000 88%,transparent)!important}}
+.cst{position:absolute;left:8px;bottom:8px;z-index:3;padding:4px 9px;border-radius:8px;background:rgba(8,8,12,.86);color:#fff;font:700 12px/1.35 Inter,system-ui,sans-serif;white-space:nowrap}html.tv .cst{font-size:14px;padding:5px 11px}
+@media(min-width:1100px){.nb-t.many{gap:8px}.nb-t.many button{width:clamp(54px,5vw,84px)}}
+@media(max-width:1099px) and (min-width:600px){.nb-t.many{right:max(5vw,18px);gap:8px}.nb-t.many button{flex:0 1 84px;width:auto;min-width:0}}
+.p8{align-items:start!important}.p8 .cst{left:6px;bottom:6px}@media(max-width:599px){.p8 .cst{font-size:9.5px;padding:3px 4px;left:3px;bottom:4px;border-radius:6px}}
 </style>
 </head>
 <body>
@@ -1974,9 +1978,15 @@ const ART = [
   [/^curious george/i, 'kj6MvHlFQcoKgSrVUOC8aI3XfLi.jpg', 'vyXo3N2vJJh4GOgWxZ9J0mA7ggA.jpg', '3YqFugvX6pQA3FU17maO0DgAo7.jpg', 2006, 'G', 'Family', 'A curious little monkey follows the man in the yellow hat to the big city.'],
   [/^paddington in peru/i, 'aKFDfk3pLUDAsy7PZjP3z9dFLbV.jpg', 'jOvC8hfcfXS8iL3r28uIkhQGT99.jpg', 'AvIfrjJL9WRk3TziSvOZCTUHKEn.jpg', 2024, 'PG', 'Family', 'Paddington goes back to Peru, and a visit turns into a jungle adventure.'],
   [/dragons rising/i, '4hv5XY1pvaoCdZwatkPgeYDSPBP.jpg', 'uQQLhzsxpc4bCl9mTMhpn6zQTJW.jpg', 'b0NBZCS3HWP0cZp3AbzXxT03Nqc.jpg', 2023, 'TV-Y7', 'Series', 'The realms have crashed together. New ninja rise, and so do the dragons.'],
-  [/ninjago.*spinjitzu/i, 'beKgqwruOGmVAvRwRvfuOcXwl2Z.jpg', '9UNYDesnwOSGjNov6neQBF163w.jpg', 'flychdbFnPuxl4SjMeODR8RmuKr.jpg', 2011, 'TV-Y7', 'Series', 'Young ninja learn Spinjitzu and defend Ninjago from one enemy after another.']
+  [/ninjago.*spinjitzu/i, 'beKgqwruOGmVAvRwRvfuOcXwl2Z.jpg', '9UNYDesnwOSGjNov6neQBF163w.jpg', 'flychdbFnPuxl4SjMeODR8RmuKr.jpg', 2011, 'TV-Y7', 'Series', 'Young ninja learn Spinjitzu and defend Ninjago from one enemy after another.'],
+  [/^iron man(?!\s*(2|3|ii))/i, 'https://m.media-amazon.com/images/M/MV5BMTczNTI2ODUwOF5BMl5BanBnXkFtZTcwMTU0NTIzMw@@._V1_SX500.jpg', 'on1aCYwoqy37c4arkuggfGYGhoT.jpg', 'cyecB7godJ6kNHGONFjUyVN9OX5.jpg', 2008, 'PG-13', 'Action', 'Tony Stark builds a suit of armour to escape his kidnappers, then uses it to put things right.'],
+  [/^iron man\s*(2|ii)\b/i, 'https://m.media-amazon.com/images/M/MV5BYWYyOGQzOGYtMGQ1My00ZWYxLTgzZjktZWYzN2IwYjkxYzM0XkEyXkFqcGc@._V1_SX500.jpg', 'vioYkmuRlnWr4dZQSblkGSIlzS9.jpg', 'hCVQPB77eXBGh9abVdrWtKpKgkN.jpg', 2010, 'PG-13', 'Action', 'The whole world knows who Iron Man is, and a new enemy wants revenge.'],
+  [/^iron man\s*(3|iii)\b/i, 'https://m.media-amazon.com/images/M/MV5BMjIzMzAzMjQyM15BMl5BanBnXkFtZTcwNzM2NjcyOQ@@._V1_SX500.jpg', 'fnV1OUMdI7wReVkkk6LyIQQAFfc.jpg', 'aZssWFpVpCajlmkJ1A3p5a8o6sC.jpg', 2013, 'PG-13', 'Action', 'Tony Stark loses almost everything and has to fight back with what he can build.'],
+  [/^batman begins/i, 'https://m.media-amazon.com/images/M/MV5BMzA2NDQzZDEtNDU5Ni00YTlkLTg2OWEtYmQwM2Y1YTBjMjFjXkEyXkFqcGc@._V1_SX500.jpg', '', '', 2005, 'PG-13', 'Action', 'How Bruce Wayne trained, came home to Gotham and became Batman.'],
+  [/dark knight(?!\s*rises)/i, 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX500.jpg', 'eMaH8xS0vXae1jm1Ry0S3yRBEhM.jpg', 'dqK9Hag1054tghRQSqLSfrkvQnA.jpg', 2008, 'PG-13', 'Action', 'The Joker throws Gotham into chaos and pushes Batman to his limit.'],
+  [/dark knight\s*rises/i, 'https://m.media-amazon.com/images/M/MV5BMTk4ODQzNDY3Ml5BMl5BanBnXkFtZTcwODA0NTM4Nw@@._V1_SX500.jpg', '', '', 2012, 'PG-13', 'Action', 'Eight years later, Batman returns to save Gotham from Bane.']
 ];
-const TM = (f, w) => 'https://image.tmdb.org/t/p/' + w + '/' + f, ARTC = {}, ARTL = ls.get('gr-art', {});
+const TM = (f, w) => !f ? '' : /^https:/.test(f) ? f : 'https://image.tmdb.org/t/p/' + w + '/' + f, ARTC = {}, ARTL = ls.get('gr-art', {});
 function artOf(m) {
   const n = String((m && (m.show || m.title)) || ''); if (n in ARTC) return ARTC[n];
   const a = ART.find(x => x[0].test(n)); if (a) return ARTC[n] = { p: TM(a[1], 'w500'), t: TM(a[2], 'w780'), w: TM(a[3], 'w1280'), s: TM(a[3], 'w300'), y: a[4], r: a[5], g: a[6], d: a[7] };
@@ -2633,6 +2643,19 @@ function card(m, extra = '') {
   return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(m.show || m.title)}</span>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">` : ''}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${isSer ? esc(serSub) : [m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
+// posters for movies that are on the way. One leaves this row by itself as soon as the movie is in the library.
+const SOON = [['Iron Man 2', 2010], ['Batman Begins', 2005], ['The Dark Knight', 2008], ['The Dark Knight Rises', 2012]];
+const SOON_TOP = ['Iron Man 2', 'The Dark Knight']; // these also show in the banner and in Featured
+function soonList() {
+  if (S.offline || S.hcat) return [];
+  return visible(SOON.map(([title, year]) => ({ id: 'soon:' + title, cs: true, title, year, rating: 'PG-13', genre: 'Action', ready: true }))).filter(x => { const a = ART.find(r => r[0].test(x.title)); return !S.movies.some(m => m.ready && !m.show && a[0].test(m.title)); });
+}
+// one of yours, one on the way, one of yours...
+function soonMix(list) { const t = SOON_TOP.map(n => soonList().find(x => x.title === n)).filter(Boolean), out = []; list.forEach(m => { out.push(m); if (t.length) out.push(t.shift()); }); return out.concat(t); }
+const csCard = x => `<button class="mc cs" data-cs="${esc(x.title)}" aria-label="${esc(x.title)}, coming soon"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(x.title)}</span><img loading="lazy" decoding="async" alt="" src="${esc(artOf(x).p)}" onerror="this.remove()"><span class="cst">Coming soon</span></div><div class="t">${esc(x.title)}</div><div class="sub">${x.year}</div></button>`;
+function soonRow(mk) { const list = soonList(); return list.length ? mk(list.map(csCard).join('')) : ''; }
+const soonWrap = head => cards => `<section class="csec">${head}<div class="rwrap"><button class="arr l glass" aria-label="Scroll left">${ICON.left}</button><div class="row" id="r-cs">${cards}</div><button class="arr r glass" aria-label="Scroll right">${ICON.right}</button></div></section>`;
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cs]'); if (c) toast(c.dataset.cs + ' is coming soon'); });
 function topRow(list) {
   if (!list.length) return '';
   return `<section><div class="rowh"><h2>Top 10 on GlassReel</h2></div><div class="rwrap"><button class="arr l glass" aria-label="Scroll left">${ICON.left}</button>
@@ -2706,7 +2729,7 @@ async function openGemini() {
 function p8Html(list) {
   const p = list.filter(m => poster(m)).slice(0, 8);
   if (p.length < 2) return '';
-  return `<section class="p8sec"><div class="rowh"><h2>Featured</h2></div><div class="p8">${p.map(m => card(m)).join('')}</div></section>`;
+  return `<section class="p8sec"><div class="rowh"><h2>Featured</h2></div><div class="p8">${soonMix(p).map(m => m.cs ? csCard(m) : card(m)).join('')}</div></section>`;
 }
 // Owner only: quietly make banners for movies that have none. A movie that failed is skipped for a day.
 let BANNER_RUNNING = false;
@@ -2869,8 +2892,8 @@ function nbHtml(list, prog) {
   return `<section class="nb" aria-label="Featured">${list.map((m, i) => { const a = artOf(m) || {}, w = wideOf(m), t = a.t || a.p || w, ep = isEp(m), n = ep ? m.show : m.title, on = mine.includes(m.id);
     return `<div class="nb-s${i === at ? ' on' : ''}${a.w || !w || w !== poster(m) ? '' : ' tall'}" data-id="${esc(m.id)}" ${i === at ? '' : 'inert'}>${w ? `<picture><source media="(max-width:599px)" srcset="${esc(t)}"><img alt="" src="${esc(w)}" ${i === at ? '' : 'loading="lazy"'} decoding="async" onerror="this.parentNode.remove()"></picture>` : ''}
       <div class="nb-in"><h1>${esc(n)}</h1><p class="nb-m">${[m.year || a.y, m.rating || a.r, m.duration ? fmtDur(m.duration) : '', a.g || m.genre, ep ? `Season ${m.season || 1}, episode ${m.episode || 1}` : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>${m.desc || a.d ? `<p class="nb-d">${esc(m.desc || a.d)}</p>` : ''}
-        <div class="nb-a"><button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button></div></div></div>`; }).join('')}
-    ${list.length > 1 ? `<div class="nb-t" role="group" aria-label="More to watch">${list.map((m, i) => { const a = artOf(m) || {}; return `<button data-nb="${i}" aria-label="${esc(isEp(m) ? m.show : m.title)}" aria-current="${i === at}"><img alt="" loading="lazy" decoding="async" src="${esc(a.s || wideOf(m))}" onerror="this.remove()"></button>`; }).join('')}</div>` : ''}</section>`;
+        <div class="nb-a">${m.cs ? `<button class="nb-play nb-cs" data-cs="${esc(m.title)}">Coming soon</button>` : `<button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button>`}</div></div></div>`; }).join('')}
+    ${list.length > 1 ? `<div class="nb-t${list.length > 5 ? ' many' : ''}" role="group" aria-label="More to watch">${list.map((m, i) => { const a = artOf(m) || {}; return `<button data-nb="${i}" aria-label="${esc(isEp(m) ? m.show : m.title)}" aria-current="${i === at}"><img alt="" loading="lazy" decoding="async" src="${esc(a.s || wideOf(m))}" onerror="this.remove()"></button>`; }).join('')}</div>` : ''}</section>`;
 }
 function nbGo(i) {
   const sl = [...document.querySelectorAll('.nb-s')]; if (!sl.length) return; i = (i + sl.length) % sl.length; if (i === NB.i) return; NB.i = i; NB.id = sl[i].dataset.id;
@@ -2985,7 +3008,7 @@ function renderHome(main, readyAll) {
   const soon = visible(S.movies.filter(m => m.soon && !m.ready && !m.short && (!S.hcat || m.genre === S.hcat)));
   const style = SET.home || 'netflix';
   const R = style === 'appletv' ? wideRow : row;
-  const carousel = nbHtml(heroList, prog);
+  const carousel = nbHtml(soonMix(heroList), prog);
   const chips = readyAll.length && !S.offline ? `<div class="hcat"><div class="chips" role="group" aria-label="Categories"><button class="chip ps" data-ps><i class="gi" aria-hidden="true">🔀</i>Play Something</button>${cats.length > 1 ? [['', 'All'], ...cats.map(c => [c, c])].map(([k, n]) => `<button class="chip" data-hcat="${esc(k)}" aria-pressed="${(S.hcat || '') === k}" style="--gh:${genreHue(k)}"><i class="gi" aria-hidden="true">${genreIcon(k)}</i>${esc(n)}</button>`).join('') : ''}</div></div>` : '';
   const contRow = SET.cont && cont.length ? ((style === 'netflix' || style === 'grid') && SET.mode !== 'cinema' ? row('Continue watching', cont, 'r-cont') : wideRow('Continue watching', cont, 'r-cont')) : '';
   let body;
@@ -2995,7 +3018,7 @@ function renderHome(main, readyAll) {
   } else {
     body = `${R('From your subscriptions', subsRowList(ready), 'r-subs')}${style === 'appletv' ? wideTop(top) : topRow(top)}${R('Recently added', ready.slice(0, 20), 'r-new')}${R('Coming soon', soon, 'r-soon')}${adBanner()}${R('My List', my, 'r-my')}${last ? R('Because you watched ' + last.title, because, 'r-bec') : ''}${R('Most liked', liked, 'r-like')}${R('Top rated', ready.filter(m => m.stars >= 3.5).sort((a, b) => b.stars - a.stars).slice(0, 15), 'r-rate')}${[...new Set(ready.map(m => m.collection).filter(Boolean))].sort().map((c, i) => R(c, ready.filter(m => m.collection === c), 'r-c' + i)).join('')}${S.hcat ? '' : genres.map((g, i) => R(g, ready.filter(m => m.genre === g), 'r-g' + i)).join('')}`;
   }
-  main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${body}</div>`;
+  main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${soonRow(soonWrap('<div class="rowh"><h2>Iron Man 2 and Batman</h2></div>'))}${body}</div>`;
   if (!heroList.length) main.querySelector('.rows').insertAdjacentHTML('afterbegin', `<div class="empty glass" style="margin-top:calc(90px + var(--sat))"><h3>Nothing in ${esc(S.hcat)} yet</h3></div>`);
   main.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playSomething());
   main.querySelectorAll('[data-hcat]').forEach(b => b.onclick = () => { S.hcat = b.dataset.hcat; render(); const c = $('.hcat'); if (c) c.scrollIntoView({ block: 'start' }); });
@@ -5007,10 +5030,11 @@ function cinHome(main, ready) {
   const lastId = Object.keys(prog).sort((a, b) => (prog[b].at || 0) - (prog[a].at || 0))[0]; const last = ready.find(m => m.id === lastId);
   const because = last ? ready.filter(m => m.id !== last.id && m.genre && m.genre === last.genre).slice(0, 15) : [];
   const shows = ready.filter(isEp);
-  const hero = nbHtml(heroList, prog);
+  const hero = nbHtml(soonMix(heroList), prog);
   main.innerHTML = `${hero}<div class="rows cinrows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}
     ${cinCont(cont)}${cinGenres(ready)}
     ${cinRow('Trending Now', trending, 'r-trend', 'data-go="browse"')}
+    ${soonRow(soonWrap(cinHead('Iron Man 2 and Batman')))}
     ${forYou(ready).length ? cinRow('Top Picks for You', forYou(ready), 'r-pick') : ''}
     ${shows.length ? cinRow('Series', shows, 'r-series', 'data-go="series"') : ''}
     ${cinRow('Recently Added', ready.filter(m => !isEp(m)).slice(0, 20), 'r-new', 'data-go="browse"')}
@@ -5446,7 +5470,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 136; // filled in when published
+const UI_V = 137; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
