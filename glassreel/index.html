@@ -347,7 +347,11 @@ html.tv:not(#a):not(#b) #pctl #pScrub,html.tv:not(#a):not(#b) #pZoom,html.tv:not
 html.tv:not(#a):not(#b) #player .top.glass{background:none!important;border:0!important}html.tv:not(#a):not(#b) #player #pctl{background:none!important;border:0!important;gap:12px!important;padding:0!important;bottom:104px!important;flex-wrap:nowrap!important}html.tv:not(#a):not(#b) #player #pctl button{background:rgba(18,18,26,.88)!important;color:#fff!important;border-radius:12px!important;padding:11px 18px!important;font:600 17px/1.2 Inter,system-ui,sans-serif!important;text-shadow:none!important}
 html.tv:not(#a):not(#b) #player #pctl button:focus{background:#fff!important;color:#111!important;outline:none!important;transform:none!important}
 html.tv:not(#a):not(#b) #tvbar .tr{height:8px}html.tv:not(#a):not(#b) #tvbar .tt{font-size:17px}
+html.tv:not(#a):not(#b) .p8{row-gap:44px!important}html.tv:not(#a):not(#b) .mc:focus{z-index:5}
 #identv{position:absolute;inset:0;z-index:40;width:100%;height:100%;object-fit:cover;background:#000}
+#identSk{position:absolute;z-index:41;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(12,12,18,.78);color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#identSk svg{width:18px;height:18px}#identSk:hover{background:rgba(255,255,255,.2)}#identSk:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html.tv #identSk{right:48px;bottom:44px;font-size:20px;min-height:54px;padding:0 26px;background:#fff;color:#111}
 #lock{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;text-align:center;color:#f4f4f8;background:radial-gradient(90% 60% at 50% 0,#4a0a16,transparent),#07070b;overflow:auto}
 #lock .lkb{max-width:420px}#lock svg{width:64px;height:64px;color:#ff2e4d}#lock h1{font-size:clamp(28px,8vw,40px);margin:18px 0 12px}#lock p{margin:0 0 10px;color:#c9c9d6;font-size:17px}#lock small{color:#8f8fa3;overflow-wrap:anywhere}#lock .lkb>div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 html.locked,html.locked body{overflow:hidden!important}html.locked body>:not(#lock):not(script):not(style){visibility:hidden!important}
@@ -3460,14 +3464,28 @@ function showPreAd(sec, done) {
     if (el >= sec) finish();
   }, 200);
 }
-const IDENT = { el: null, end: null };
+const IDENT = { el: null, end: null, url: '', p: null,
+  // the TV app has it built in; everywhere else it is fetched once and kept on the device
+  get() {
+    if (TV) return Promise.resolve('ident.mp4'); if (this.url) return Promise.resolve(this.url);
+    return this.p || (this.p = (async () => {
+      const old = await PICDB.get('ident1'); let buf = old && old.buf;
+      if (!buf) { const r = await fetch('https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/ident.mp4'); if (!r.ok) throw 0; buf = await r.arrayBuffer(); if (buf.byteLength < 100000) throw 0; PICDB.put('ident1', { buf, hour: '' }); }
+      return this.url = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
+    })().catch(() => { this.p = null; return ''; }));
+  } };
+setTimeout(() => IDENT.get(), 3500); // ready before the first video is opened
 function ident() {
-  if (!TV) return Promise.resolve();
-  return new Promise(done => {
-    const v = document.createElement('video'); v.id = 'identv'; v.playsInline = true; v.src = 'ident.mp4'; v.volume = 1; let over = false;
-    const fin = () => { if (over) return; over = true; clearTimeout(t1); clearTimeout(t2); IDENT.el = IDENT.end = null; v.pause(); v.removeAttribute('src'); try { v.load(); } catch {} v.remove(); done(); };
+  if (IDENT.end) IDENT.end();
+  return new Promise(async done => {
+    const m = P.m; hideControls();
+    const url = IDENT.url || await Promise.race([IDENT.get(), new Promise(r => setTimeout(() => r(''), 1500))]);
+    if (!url || P.m !== m || $('#player').hidden) return done();
+    const v = document.createElement('video'), b = document.createElement('button'); v.id = 'identv'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disableRemotePlayback = true; v.src = url; v.volume = TV ? 1 : vid.volume; v.muted = !TV && vid.muted; let over = false;
+    b.id = 'identSk'; b.type = 'button'; b.innerHTML = 'Skip <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l9-6.5zM16 5.5h3v13h-3z"/></svg>';
+    const fin = () => { if (over) return; over = true; clearTimeout(t1); clearTimeout(t2); IDENT.el = IDENT.end = null; v.pause(); v.removeAttribute('src'); try { v.load(); } catch {} v.remove(); b.remove(); done(); };
     const t1 = setTimeout(() => { if (v.currentTime < .05) fin(); }, 2500), t2 = setTimeout(fin, 7500); // never holds a video up
-    v.onended = v.onerror = fin; IDENT.el = v; IDENT.end = fin; hideControls(); $('#pStage').appendChild(v); v.play().catch(fin);
+    v.onended = v.onerror = fin; b.onclick = e => { e.stopPropagation(); fin(); }; IDENT.el = v; IDENT.end = fin; $('#pStage').append(v, b); if (TV) b.focus({ preventScroll: true }); v.play().catch(fin);
   });
 }
 function play(m, forceWeb) { const sec = adSeconds(); if (!sec) return playNow(m, forceWeb); return showPreAd(sec, () => playNow(m, forceWeb)); }
@@ -3507,7 +3525,7 @@ async function playNow(m, forceWeb) {
     catch { P.native = null; toast('Could not open the player'); }
     P.m = null; return;
   }
-  $('#ldv').hidden = false; const showing = ident(); // the video already loads behind it
+  $('#ldv').hidden = false; P.wait = true; const showing = ident(); // the video already loads behind it
   if (local) { clearTimeout(loadT); vid.src = local; } else startLoad(m, videoUrl(m));
   vid.querySelectorAll('track').forEach(t => t.remove()); if (P.subUrl) { URL.revokeObjectURL(P.subUrl); P.subUrl = ''; }
   if (m.subs && !local) fetch(mediaUrl(m.subs)).then(r => r.ok ? r.text() : '').then(t => { if (!t || P.m !== m) return; P.subUrl = URL.createObjectURL(new Blob([t], { type: 'text/vtt' }));
@@ -3515,7 +3533,8 @@ async function playNow(m, forceWeb) {
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const sa = P.startAt; P.startAt = null;
   vid.onloadedmetadata = () => { if (sa != null) vid.currentTime = sa; else if (pr && pr.t > 10 && (!vid.duration || pr.t < vid.duration - 20)) vid.currentTime = pr.t; };
-  if (TV) { await showing; if (P.m !== m) return; }
+  if (!TV) { vid.play().catch(() => {}); vid.pause(); } // iPhone: lets the video start by itself after the animation
+  await showing; if (P.m !== m) return; P.wait = false;
   vid.play().catch(() => {});
   idle(); mediaSessionFor(m); if (SET.sleepDef > 0) setSleep(Math.max(0, SLEEPS.indexOf(+SET.sleepDef))); partyBegin(); tellNative();
 }
@@ -3576,7 +3595,7 @@ function nextFor(m) {
   const pr = S.st.prog[S.pid] || {};
   return pool.find(x => x.genre && x.genre === m.genre && !pr[x.id]) || pool.find(x => !pr[x.id]) || pool[0];
 }
-vid.onpause = () => { saveProg(true); clearTimeout(P.pauseT); P.pauseT = setTimeout(() => { const m = P.m; if (!m || !vid.paused || vid.ended || $('#player').hidden || MINI.on) return; $('#ppT').textContent = isEp(m) ? nextTitle(m) : m.title; $('#ppM').textContent = [m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : ''].filter(Boolean).join(' · '); $('#ppD').textContent = m.desc || ''; $('#pPause').hidden = false; }, 2600); };
+vid.onpause = () => { if (P.wait) return; saveProg(true); clearTimeout(P.pauseT); P.pauseT = setTimeout(() => { const m = P.m; if (!m || !vid.paused || vid.ended || $('#player').hidden || MINI.on) return; $('#ppT').textContent = isEp(m) ? nextTitle(m) : m.title; $('#ppM').textContent = [m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : ''].filter(Boolean).join(' · '); $('#ppD').textContent = m.desc || ''; $('#pPause').hidden = false; }, 2600); };
 vid.addEventListener('play', () => { clearTimeout(P.pauseT); $('#pPause').hidden = true; });
 $('#pPause').onclick = () => { $('#pPause').hidden = true; vid.play().catch(() => {}); };
 $('#pEps').onclick = () => { const m = P.m; if (!m || !isEp(m)) return; vid.pause(); const eps = showEps(m.show).filter(x => x.ready);
@@ -3604,7 +3623,7 @@ function startLoad(m, url, isFb) {
   if (!IS_DESKTOP) setTimeout(() => { if (P.m === m && vid.readyState < 2 && vid.getAttribute('src') === url) $('#ldv div').textContent = 'Still loading…'; }, 2500);
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
-    vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx, nx === altUrl(m)); if (!IDENT.el) vid.play().catch(() => {}); return; }
+    vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx, nx === altUrl(m)); if (!P.wait) vid.play().catch(() => {}); return; }
     $('#ldv div').textContent = 'This video won\u2019t load. Tap to retry';
     $('#ldv').style.pointerEvents = 'auto';
     $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); vid.play().catch(() => {}); };
@@ -3617,14 +3636,14 @@ vid.onwaiting = () => { $('#ldv').hidden = false; };
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
   vidLog('error');
   const nxt = P.m.driveFile && !fbTried ? nextSource(P.m) : '';
-  if (nxt) { const m = P.m, at = vid.currentTime || 0; startLoad(m, nxt, nxt === altUrl(m)); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); if (!IDENT.el) vid.play().catch(() => {}); return; }
+  if (nxt) { const m = P.m, at = vid.currentTime || 0; startLoad(m, nxt, nxt === altUrl(m)); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); if (!P.wait) vid.play().catch(() => {}); return; }
   const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
   if (P.m && P.watch > 1) postStat(P.m.id, P.watch, vid.duration ? vid.currentTime / vid.duration : -1); P.watch = 0; partyEnd(); exitMini(); playerEl.classList.remove('bpip'); try { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch {}
   if (P.adTimer) clearInterval(P.adTimer); $('#adv').hidden = true; clearInterval(P.nuT); $('#nextUp').hidden = true; setSleep(0);
   if (P.m) saveProg(true);
-  P.m = null; if (IDENT.end) IDENT.end(); vid.pause(); vid.removeAttribute('src'); vid.load();
+  P.m = null; P.wait = false; if (IDENT.end) IDENT.end(); vid.pause(); vid.removeAttribute('src'); vid.load();
   $('#player').hidden = true; $('#ldv').hidden = true; document.body.style.overflow = '';
   try { NATIVE && NATIVE.setPlaying(false); } catch {} tellNative();
   if (S.view === 'home') render();
@@ -3634,7 +3653,7 @@ $('#pBack').onclick = closePlayer;
 // full picture: controls away, also while paused. A tap, OK, or moving the mouse brings them back
 function hideControls() { clearTimeout(P.idleT); clearTimeout(P.pauseT); $('#pPause').hidden = true; $('#player').classList.add('idle'); try { const a = document.activeElement; if (a && a !== document.body && $('#player').contains(a)) a.blur(); } catch {} }
 const controlsUp = () => !$('#player').classList.contains('idle');
-function idle() { $('#player').classList.remove('idle'); clearTimeout(P.idleT); P.idleT = setTimeout(() => { if (!vid.paused) { if (TV) hideControls(); else $('#player').classList.add('idle'); } }, TV ? 4500 : 3000); }
+function idle() { if (P.wait) return; $('#player').classList.remove('idle'); clearTimeout(P.idleT); P.idleT = setTimeout(() => { if (!vid.paused) { if (TV) hideControls(); else $('#player').classList.add('idle'); } }, TV ? 4500 : 3000); }
 ['pointermove', 'pointerdown', 'keydown'].forEach(ev => $('#player').addEventListener(ev, idle));
 
 // ---------- TV remote: arrow-key focus moving ----------
@@ -3711,7 +3730,7 @@ function tvMove(dir, fast) {
   else if (dir === 'u' && !$('#app').hidden && !topOv() && $('#player').hidden) { window.scrollTo(0, 0); tvFocus($('#links [aria-current=true]') || $('#links button')); }
 }
 function tvPlayerKey(k) {
-  if (IDENT.end) { if (k === 'ok' || k === 'playpause' || k === 'play') IDENT.end(); return; }
+  if (P.wait) { if (!IDENT.end) return; if (k === 'ok' || k === 'playpause' || k === 'play') IDENT.end(); return; }
   if (!$('#adv').hidden) { const sk = $('#adSkip'); if (!sk.disabled) sk.focus(); return k === 'ok' ? (sk.disabled ? null : sk.click()) : null; }
   const inCtl = document.activeElement && ($('#pctl').contains(document.activeElement) || $('#nextUp').contains(document.activeElement)), was = controlsUp();
   idle(); if (k === 'ok' && !was) return;
@@ -3801,7 +3820,7 @@ window.onNativeBack = byKey => {
   if (LOCK) return false;
   if (!$('#player').hidden && !MINI.on) {
     const o = topOv(); if (o) { closeOv(o); return true; } const se = document.querySelector('#np .np-set'); if (se && !se.hidden) { se.hidden = true; idle(); return true; }
-    if ((KEYS || byKey === true) && !IDENT.end && controlsUp() && $('#adv').hidden && $('#nextUp').hidden) { hideControls(); return true; }
+    if ((KEYS || byKey === true) && !P.wait && controlsUp() && $('#adv').hidden && $('#nextUp').hidden) { hideControls(); return true; }
     closePlayer(); return true; }
   const o = topOv(); if (o) { closeOv(o); return true; }
   if (!$('#app').hidden && S.view !== 'home' && !S.offline) { setView('home'); return true; }
@@ -5262,6 +5281,7 @@ vid.addEventListener('play', () => { if (SET.loudLess || SET.dialogue) soundGrap
   $('#pStage').addEventListener('click', e => { if (e.target !== vid && e.target.id !== 'pStage') return; if (MINI.on || G.held) return; if (!set.hidden) return closeSet();
     if (finger) { clearTimeout(tapT); if (shown) tapT = setTimeout(hideControls, 300); return; } toggle(); });
   vid.addEventListener('dblclick', () => { if (finger || matchMedia('(hover:none)').matches) { clearTimeout(tapT); return; } $('#pFull').click(); });
+  if (!TV) document.addEventListener('keydown', e => { if (P.wait && !playerEl.hidden && !topOv() && !/^(Escape|GoBack|BrowserBack|Tab|F\d+)$/.test(e.key) && !e.ctrlKey && !e.metaKey) { e.stopPropagation(); if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (IDENT.end) IDENT.end(); } } }, true);
   if (!TV) document.addEventListener('keydown', e => { if (e.key === 'Enter' && !playerEl.hidden && !MINI.on && !topOv() && !controlsUp()) { e.preventDefault(); e.stopPropagation(); idle(); } }, true);
   document.addEventListener('keydown', e => {
     if (playerEl.hidden || MINI.on || topOv() || !$('#adv').hidden || e.ctrlKey || e.metaKey || e.altKey) return; const a = document.activeElement;
@@ -5494,7 +5514,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 128; // filled in when published
+const UI_V = 129; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
