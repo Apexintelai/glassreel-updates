@@ -752,6 +752,8 @@ html:not(.tv) #pPause{z-index:3;pointer-events:none}
 @media (orientation:portrait) and (max-width:760px){html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-top{padding-top:6px;padding-left:6px}html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-bot{padding-bottom:2px}
  html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-set{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:70vh;border-radius:22px 22px 0 0;padding-bottom:calc(20px + var(--sab))}}
 html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
+/* upright phone and tablet: the Skip button sits in the top corner of the video, clear of the controls */
+@media (orientation:portrait) and (max-width:760px){html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pSkip{top:10px;bottom:auto;right:10px;z-index:8}html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-top:has(~*){padding-right:130px}}
 @media (prefers-reduced-motion:reduce){#np,#np *{transition:none!important}}
 </style>
 </head>
@@ -1797,7 +1799,7 @@ function fxDraw(cv, kind, t) {
   }
   c.globalAlpha = 1;
 }
-const SET_DEF = { spSide: true, smartDl: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off' };
+const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off' };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (SET.fx && SET.fx !== 'off') { SET.fx = 'off'; try { ls.set('gr-settings', SET); } catch {} } // animated themes were removed (v87)
 if (SET.mode === 'retro') { SET.mode = 'cinema'; try { ls.set('gr-settings', SET); } catch {} }
@@ -1849,7 +1851,23 @@ const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
 const R2K = ls.get('gr-r2', {});
 const r2Url = k => '/r2/v/' + k.split('/').map(encodeURIComponent).join('/') + '?v=1';
 const oldPic = u => /\/\/[\w.-]+\.(google|googleusercontent)\.com\//i.test(u || ''); // picture links from old versions, no longer used
-const playUrl = id => IS_DESKTOP ? (R2K[id] ? r2Url(R2K[id]) : '') : linkFor(R2K[id]) || (SGN[R2K[id]] || {}).url || '';
+// ---------- picture quality: smaller copies live in movies/_q720/... and movies/_q480/... next to the full one ----------
+const VARS = {}; // full video -> { 720: key, 480: key }
+const Q = { slow: 0, cap: 1080, stalls: [] };
+const qOf = k => { const v = k.match(/^movies\/_q(\d+)\//); return v ? +v[1] : 1080; };
+const qList = k => [1080, ...Object.keys(VARS[k] || {}).map(Number)].sort((a, b) => b - a);
+// how good the picture may be right now
+function qWant() {
+  const set = SET.quality === 'auto' || !SET.quality ? 0 : +SET.quality; let w = set || 1080;
+  if (!set && Q.slow > Date.now()) w = Q.cap; // Auto starts with the best one, and steps down when a video really can't keep up (remembered for 10 minutes)
+  if (SET.dataSaver !== false && netType() === 'cellular') w = Math.min(w, 480);
+  return w;
+}
+const qKey = (k, want) => { if (!k || !VARS[k]) return k; const l = qList(k), q = l.find(x => x <= want) || l[l.length - 1]; return q === 1080 ? k : VARS[k][q]; };
+// the copy that plays: chosen when a video starts, changed only by the quality menu or when the connection can't keep up
+const keyFor = id => { const k = R2K[id]; return P.m && P.m.srcId === id && P.qk ? P.qk : qKey(k, qWant()); };
+const keyUrl = k => !k ? '' : IS_DESKTOP ? r2Url(k) : linkFor(k) || (SGN[k] || {}).url || '';
+const playUrl = id => keyUrl(keyFor(id));
 // Phone, tablet, TV and website: the GlassReel link helper gives signed-in people private links that stop working after 6 hours.
 const LINK_BASE = 'https://glassreel-links.mujjyali313.workers.dev';
 const SGN = {}; // place in the library -> { url, exp }
@@ -1873,12 +1891,12 @@ async function linkFiles(force) {
 }
 // before playing: make sure the link has hours left on it, so a long movie never runs out
 async function ensureStream(m) {
-  const k = m && m.srcId && R2K[m.srcId]; if (IS_DESKTOP || !LINK_BASE || !k) return; const c = SGN[k];
+  const k = m && m.srcId && keyFor(m.srcId); if (IS_DESKTOP || !LINK_BASE || !k) return; const c = SGN[k];
   if (!c || !c.via || c.exp < Date.now() / 1000 + 4 * 3600) await linkFiles(true);
 }
 // this source did not work on this device: remember that for 10 minutes and give the next one ('' when there is none left)
 function nextSource(m) {
-  const k = m && m.srcId && R2K[m.srcId], c = k && SGN[k];
+  const k = m && m.srcId && keyFor(m.srcId), c = k && SGN[k];
   if (!IS_DESKTOP && c) {
     const until = Date.now() + 600000;
     if (routeOf(k) === 0 && c.via) { S1.start = 1; S1.route[k] = { n: 1, until }; return c.via; }
@@ -2029,23 +2047,29 @@ async function r2Files() {
 async function libFiles() {
   const r2 = await r2Files(); if (!r2 || !r2.length) throw new Error('No answer');
   const known = {}, seen = new Set(), files = []; for (const id in R2K) { known[R2K[id]] = id; delete R2K[id]; }
+  for (const k in VARS) delete VARS[k];
+  for (const o of r2) { const q = qOf(o.key); if (q === 1080) continue; const main = 'movies/' + o.key.replace(/^movies\/_q\d+\//, ''); (VARS[main] = VARS[main] || {})[q] = o.key; }
   for (const o of r2) {
-    const k = bannerKey(o.name); if (seen.has(k)) continue; seen.add(k);
+    if (qOf(o.key) !== 1080) continue; const k = bannerKey(o.name); if (seen.has(k)) continue; seen.add(k);
     const id = known[o.key] || 'r2-' + o.key; R2K[id] = o.key;
     files.push({ id, name: o.name, size: String(o.size || ''), mimeType: 'video/mp4', createdTime: o.time });
   }
+  S.bytes = {}; for (const o of r2) S.bytes[o.key] = +o.size || 0;
   ls.set('gr-r2', R2K); return files;
 }
 // season 1's own thumbnails, used until the uploaded ones are there
-const epArt = e => e.season === 1 && e.episode >= 1 && e.episode <= 20 && /dragons rising/i.test(e.show || '') ? `https://static.tvmaze.com/uploads/images/original_untouched/${e.episode < 11 ? '463/' + (1158477 + e.episode) : '485/' + (1214855 + e.episode)}.jpg` : '';
+// the official thumbnail of every Masters of Spinjitzu episode (season -> episode 1, 2, 3...)
+const MART = {"1":"jmPB3-shhx4,oqdi0gUF2Fk,JSRdWFjYsfg,WjBZLD0zw8E,akzYVVnaM6U,StLYRI8ZX-o,TeU1CRuZRBQ,Nk1dfRRCJHQ,8lrEzxXzEsE,JNgiVEJSxKU,VV_rXYa7vDI,O4MuArQNF4E,2wU_cAchEIM,Pf9wl-NrQSs,Vas33IfYy3w,VuHN9KFZ74g,eTQb4NSQfgo,i2YdBg7pm6I,PBvh2SitrHY,lQxLo7a-l1I,Fcg-ZhVeX-g,NgTbbtevIeQ,G0P-jpKs7R8,6hk_9USxdxI,3464xu6GwE4,fdzfiA7eGII,VDznLhTk7ho,boFBtOn9bwY,eU-YOkuXvxE,3LW5Ia2bQiw","2":"PdbX1At5Ouk,89HJk-ZK-IQ,mp4tPSe-RCY,2L9Xc8Bfz3Y,0sAWn-TAvEQ,OQGTJRoj3t8,c1C--D7OdsM,P_6Ua2adGbY,24-ldc499mE,KDSjN2NutJ4,VqEXxCVsGb0,u1eQGYxqoyI,HnZLhrzzskw,ivkQhygMlpM,zF4pmFyCsII,6XpPQn7Sb30,8KPtSalLy9U,YRzt3o4BddI,iNgm8C9WUeE,os46gIgoMyM,JAT8l4IJUsw,plUc_7WC2OQ,sHjfAoAIYP8,bF9HMKOv7rs,99xK5tJ4Pas,I-HfKK1P52Q,7pACke1DqTg,vTw0PSWB87A,5znsv3p5Xbw,xzicTJl1IZ8,jv-81huHXN4,A2qdq41byrg","3":"1drmdcuqdw8,WHLWXZTOwxw,-NACoYnvS8U,jpvLb9yO3e4,2Cniw9_zgQo,w17FHB8lMVM,S7Qoqj0l-iQ,VpekZngY_bw,ekGnZXWLEmQ,LO56w3IBaLs,,SFtJ0R_5Fno,L1p6thVpXkg,olTIphEwojQ,7-V-pAAXXfc,hfnvSU9z-0w,nSc64ZNxYeM,BPOdRBzjXZk,eKC3wUmXt3M,ZkGkYB24DNI","4":"WcfjQROJyEc,-3A0H64ID7I,4ropcr3vc70,,rEjqpvEl-cE,_pCOWEuGg08,qpg1hjeddm0,dJlHinQU308,NxDAyzDfJq0,h-rGSwum-1A,YOyxRJTNnGo,ETaY_MK9mp8,k1aNUanibZc,PZpwvkR9rQY,flsX7HhUIbA,NfAsw0Hc47g,JeEmQZ3VY9w,oT79l8evwPQ,LvFWk2SQRUk,yJNh7PqF4n4,g6G1FL-OjQs,fkOjorfD_po,KOIxZHdLVgk,aZxy8dm8hsU,ybmBVAKe0Hc,dpwUoU5CQD0,nKyWZFTSEn8,q4Fk5Nkxrr8,1eATduUM44E,GvnzTBeIxcI"};
+const mArt = e => { const v = /spinjitzu/i.test(e.show || '') && (MART[e.season] || '').split(',')[e.episode - 1]; return v ? `https://i.ytimg.com/vi/${v}/maxresdefault.jpg` : ''; };
+const epArt = e => mArt(e) || (e.season === 1 && e.episode >= 1 && e.episode <= 20 && /dragons rising/i.test(e.show || '') ? `https://static.tvmaze.com/uploads/images/original_untouched/${e.episode < 11 ? '463/' + (1158477 + e.episode) : '485/' + (1214855 + e.episode)}.jpg` : '');
 function libList(files) {
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   return files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.frame = epArt(ep); o.backdrop = bannerFor(ep.show); return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.frame = epArt(ep); o.art = !!mArt(ep); o.bytes = +f.size || 0; o.backdrop = bannerFor(ep.show); return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
-    const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, srcId: f.id, soon: false });
+    const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, srcId: f.id, soon: false, bytes: +f.size || 0 });
     // pictures from old versions can't load: use the show banner, or the movie's own picture
     const web = u => /^https?:/i.test(u || '') && !oldPic(u);
     if (!web(o.poster)) delete o.poster;
@@ -2947,7 +2971,16 @@ function render() {
 }
 
 // ---------- downloads ----------
-function nativeDownloads() { try { return NATIVE ? JSON.parse(NATIVE.listDownloads() || '[]') : []; } catch { return []; } }
+// the app only takes short ids made of 0-9 and a-f: every video gets one, and it's turned back when the app reports
+const DLID = ls.get('gr-dlid', {});
+function dlId(id) {
+  if (/^[a-f0-9]{6,32}$/.test(id)) return id; let a = 0xdeadbeef, b = 0x41c6ce57, c = 0x9e3779b9;
+  for (let i = 0; i < id.length; i++) { const x = id.charCodeAt(i); a = Math.imul(a ^ x, 2654435761); b = Math.imul(b ^ x, 1597334677); c = Math.imul(c ^ x, 2246822507); a ^= a >>> 15; b ^= b >>> 13; c ^= c >>> 14; }
+  const h = [a, b, c].map(v => (v >>> 0).toString(16).padStart(8, '0')).join(''); if (DLID[h] !== id) { DLID[h] = id; ls.set('gr-dlid', DLID); } return h;
+}
+const dlBack = h => DLID[h] || h;
+function dropDownload(id) { try { NATIVE.deleteDownload(dlId(id)); } catch {} delete S.dlMeta[id]; ls.set('gr-dl', S.dlMeta); }
+function nativeDownloads() { try { return NATIVE ? JSON.parse(NATIVE.listDownloads() || '[]').map(d => Object.assign(d, { id: dlBack(d.id) })) : []; } catch { return []; } }
 function hasDownloads() { return nativeDownloads().length > 0; }
 function localFile(id) { const d = nativeDownloads().find(x => x.id === id); return d ? d.video : ''; }
 function localPoster(id) { const d = nativeDownloads().find(x => x.id === id); return d && d.poster ? d.poster : ''; }
@@ -2964,20 +2997,35 @@ function renderDownloads() {
    ${active.length ? `<div class="acc" style="margin-bottom:18px">${active.map(id => { const m = S.movies.find(x => x.id === id) || S.dlMeta[id] || { title: 'Movie' }; return `<div class="glass"><b>${esc(m.title)}</b><div class="dl-prog"><i style="width:${S.dlProg[id]}%"></i></div><div class="rowx"><span class="mute small">${S.dlProg[id]}% downloaded</span><button class="btn gl sm" data-cancel="${esc(id)}">Cancel</button></div></div>`; }).join('')}</div>` : ''}
    ${items.length ? `<div class="grid">${items.map(m => card(m)).join('')}</div>` : (isPlus() && !active.length ? `<div class="empty glass"><h3>No downloads yet</h3><p class="mute">Open a movie and tap Download to watch it offline.</p></div>` : '')}</div>`;
   const rt = $('#retry'); if (rt) rt.onclick = () => { S.offline = false; S.base = ''; connect(); };
-  main.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { try { NATIVE.cancelDownload(b.dataset.cancel); } catch {} delete S.dlProg[b.dataset.cancel]; render(); });
+  main.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { try { NATIVE.cancelDownload(dlId(b.dataset.cancel)); } catch {} delete S.dlProg[b.dataset.cancel]; render(); });
 }
+const dlSize = (m, q) => { const b = q === 1080 ? m.bytes : (S.bytes || {})[(VARS[R2K[m.srcId]] || {})[q]]; return b > 0 ? (b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB') : ''; };
+// Downloads stay inside the app, like YouTube: they're not in the gallery or in the phone's files, and only GlassReel can play them
 function startDownload(m) {
   if (m.ready === false) return toast('This one isn\u2019t added yet.');
   if (!isPlus()) return openPlus('Downloads are part of Plus.');
-  if (!IN_APP) { const a = document.createElement('a'); a.href = videoUrl(m) + '&dl=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); toast('Saving the file to your device…'); return; }
+  if (!IN_APP) return toast('Downloads only work in the GlassReel app on a phone or tablet.');
   if (!isPlus() && netType() === 'cellular') return openPlus();
-  S.dlMeta[m.id] = { id: m.id, title: m.title, year: m.year, genre: m.genre, rating: m.rating, desc: m.desc, duration: m.duration, show: m.show, season: m.season, episode: m.episode, ready: true }; ls.set('gr-dl', S.dlMeta);
-  S.dlProg[m.id] = 0;
-  try { NATIVE.startDownload2 ? NATIVE.startDownload2(m.id, videoUrl(m), poster(m) || '', m.title) : NATIVE.startDownload(m.id, videoUrl(m), poster(m) || ''); toast('Downloading ' + m.title); } catch { delete S.dlProg[m.id]; toast('Download could not start.'); }
+  const main = R2K[m.srcId], l = main ? qList(main) : [1080];
+  if (l.length > 1 && (SET.dlQ || 'ask') === 'ask') {
+    const ov = overlay(`<h3>Download ${esc(isEp(m) ? epLabel(m) : m.title)}</h3><p class="mute small" style="margin:6px 0 12px">It stays inside GlassReel. Smaller files use less space.</p><div class="formcol">${l.map(q => `<button class="btn gl" data-dq="${q}" style="justify-content:space-between;width:100%"><span>${q === 1080 ? 'Best (1080p)' : q === 720 ? 'Good (720p)' : 'Small (480p)'}</span><span class="mute small">${dlSize(m, q)}</span></button>`).join('')}</div><div class="acts"><button class="btn gl" data-x>Cancel</button></div>`, 'dlg'); raiseTop();
+    ov.querySelector('[data-x]').onclick = () => closeOv(ov); ov.querySelectorAll('[data-dq]').forEach(b => b.onclick = () => { closeOv(ov); downloadNow(m, +b.dataset.dq); }); return;
+  }
+  downloadNow(m, SET.dlQ && SET.dlQ !== 'ask' ? +SET.dlQ : 1080);
 }
-window.onNativeDownload = (id, pct, state, msg) => {
+async function downloadNow(m, q) {
+  S.dlMeta[m.id] = { id: m.id, title: m.title, year: m.year, genre: m.genre, rating: m.rating, desc: m.desc, duration: m.duration, show: m.show, season: m.season, episode: m.episode, srcId: m.srcId, q, ready: true }; ls.set('gr-dl', S.dlMeta);
+  S.dlProg[m.id] = 0; const bad = () => { delete S.dlProg[m.id]; delete S.dlMeta[m.id]; ls.set('gr-dl', S.dlMeta); toast('Download could not start. Try again.'); };
+  try {
+    let k = R2K[m.srcId], url = ''; if (k) { k = qKey(k, q); if (!SGN[k] || SGN[k].exp < Date.now() / 1000 + 2 * 3600) await linkFiles(true); url = keyUrl(k); } else url = videoUrl(m);
+    if (!url) return bad(); const po = /^https?:/i.test(poster(m) || '') ? poster(m) : '';
+    NATIVE.startDownload2 ? NATIVE.startDownload2(dlId(m.id), url, po, m.title) : NATIVE.startDownload(dlId(m.id), url, po); toast('Downloading ' + m.title);
+  } catch { bad(); }
+}
+window.onNativeDownload = (hid, pct, state, msg) => {
+  const id = dlBack(hid); if (state === 'error' || state === 'cancelled') { delete S.dlMeta[id]; ls.set('gr-dl', S.dlMeta); }
   if (state === 'progress') S.dlProg[id] = pct;
-  else { delete S.dlProg[id]; toast(state === 'done' ? 'Download finished' : state === 'cancelled' ? 'Download cancelled' : (/connect|timed? ?out|unreachable|refused|ECONN|host/i.test(msg || '') ? 'Download failed: can\u2019t reach the phone sharing your movies. Open GlassReel Admin on that phone and keep both phones on the same Wi-Fi.' : 'Download failed' + (msg ? ': ' + msg : ''))); }
+  else { delete S.dlProg[id]; toast(state === 'done' ? 'Download finished' : state === 'cancelled' ? 'Download cancelled' : (/connect|timed? ?out|unreachable|refused|ECONN|host/i.test(msg || '') ? 'Download failed. Check your internet and try again.' : 'Download failed' + (msg ? ': ' + msg : ''))); }
   const el = document.querySelector(`[data-dlbar="${CSS.escape(id)}"]`);
   if (el && state === 'progress') el.style.width = pct + '%';
   if (S.view === 'downloads' || state !== 'progress') { if (S.view === 'downloads') render(); const o = topOv(); if (o && o.dataset.mid === id) { closeOv(o); openDetail(id); } }
@@ -3057,7 +3105,15 @@ function openSettings() {
    ${row('Subtitle size', '', seg('subsize', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
    ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
    ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
-   ${IN_APP ? tog('smartDl', 'Smart Downloads', 'When you finish a downloaded episode, it\u2019s deleted and the next one downloads on Wi-Fi') : ''}
+   ${tog('autoSkip', 'Skip intros and recaps by themselves', 'Off: you get a Skip button instead')}
+   ${tog('autoCred', 'Next episode at the credits', 'Counts down when the credits start. You can still watch them')}
+   <h3 class="sech">Quality and data</h3>
+   ${row('Video quality', 'Auto picks the best one your connection can handle.', `<select class="input" data-s2="quality" style="width:auto;min-height:42px">${[['auto', 'Auto'], ['1080', 'Best (1080p)'], ['720', '720p'], ['480', '480p']].map(([v, n]) => `<option value="${v}" ${String(SET.quality || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+   ${tog('dataSaver', 'Data Saver on mobile data', 'Never goes above 480p when you\u2019re not on Wi-Fi')}
+   ${IN_APP ? `<h3 class="sech">Downloads</h3>
+   ${row('Download quality', 'Downloads stay inside GlassReel. They never show up in your gallery.', `<select class="input" data-s2="dlQ" style="width:auto;min-height:42px">${[['ask', 'Ask every time'], ['1080', 'Best (1080p)'], ['720', '720p'], ['480', '480p']].map(([v, n]) => `<option value="${v}" ${String(SET.dlQ || 'ask') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+   ${tog('delDone', 'Delete when finished', 'A download is removed after you watch it to the end')}
+   ${tog('smartDl', 'Get the next episode', 'When you finish a downloaded episode, the next one downloads on Wi-Fi')}` : ''}
    ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
    <h3 class="sech">Shorts</h3>
    ${tog('shortsTab', 'Show the Shorts tab', 'Turn off to hide Shorts everywhere')}
@@ -3235,7 +3291,7 @@ function loadPic(k) {
 }
 function picIn(im) { const b = im.closest('.wait'); if (b) b.classList.remove('wait'); }
 function vidPic(m, attrs = '') {
-  if (S.offline) return ''; const k = picKey(m), b = [webPic(m.frame), webPic(m.frame2)].filter(Boolean); if (!k && !b.length) return '';
+  if (S.offline) return ''; const k = m.art ? '' : picKey(m), b = [webPic(m.frame), webPic(m.frame2)].filter(Boolean); if (!k && !b.length) return '';
   const have = k && PIC[k] && PIC[k].url, src = have || (k ? '' : b.shift());
   return `<img ${attrs} decoding="async" alt="" ${src ? `loading="lazy" src="${esc(src)}"` : `data-pk="${esc(k)}"`} data-b="${esc(b.join('|'))}" onload="picIn(this)" onerror="frameFail(this)">`;
 }
@@ -3343,7 +3399,7 @@ function openDetail(id) {
     rvBox.querySelectorAll('[data-rd]').forEach(b => b.onclick = async () => { try { const nm = await api(`/api/movies/${id}/review?uid=${encodeURIComponent(b.dataset.rd)}`, { method: 'DELETE' }); const i = S.movies.findIndex(x => x.id === id); if (i >= 0) S.movies[i] = nm; closeOv(ov); openDetail(id); } catch (e) { toast(e.message); } });
   }).catch(() => {});
   const dd = ov.querySelector('#dDl'); if (dd) dd.onclick = () => { startDownload(m); if (IN_APP && isPlus()) { closeOv(ov); openDetail(id); } };
-  const dr = ov.querySelector('#dDel'); if (dr) dr.onclick = () => { try { NATIVE.deleteDownload(id); } catch {} delete S.dlMeta[id]; ls.set('gr-dl', S.dlMeta); closeOv(ov); toast('Download removed'); render(); };
+  const dr = ov.querySelector('#dDel'); if (dr) dr.onclick = () => { dropDownload(id); closeOv(ov); toast('Download removed'); render(); };
   const de = ov.querySelector('#dEdit'); if (de) de.onclick = () => { closeOv(ov); openAdmin(m); };
   const dm = ov.querySelector('#dRm'); if (dm) dm.onclick = async () => {
     if (await deleteMovie(m)) closeOv(ov);
@@ -3414,12 +3470,13 @@ async function playNow(m, forceWeb) {
     if (nt === 'none') return toast('You are offline.');
     if (!canStream()) return isPlus() ? toast('Connect to the Wi-Fi to stream. Downloads play anywhere.') : openPlus('Movies only play on the Wi-Fi. Get Plus to download and watch anywhere.');
   } else if (!isPlus()) return openPlus('Downloads are part of Plus.');
-  P.m = m; P.local = !!local; P.lastSave = 0; P.viewed = false; vid.defaultPlaybackRate = SET.speed || 1; vid.playbackRate = SET.speed || 1; $('#pSpd').textContent = (SET.speed || 1) + '×'; $('#pBk').textContent = '−' + SET.skip; $('#pFw').textContent = '+' + SET.skip; $('#nextUp').hidden = true; clearInterval(P.nuT);
+  P.m = m; P.qk = ''; P.qHand = false; P.nuOn = false; P.auto = {}; P.local = !!local; P.lastSave = 0; P.viewed = false; vid.defaultPlaybackRate = SET.speed || 1; vid.playbackRate = SET.speed || 1; $('#pSpd').textContent = (SET.speed || 1) + '×'; $('#pBk').textContent = '−' + SET.skip; $('#pFw').textContent = '+' + SET.skip; $('#nextUp').hidden = true; clearInterval(P.nuT);
   const hh = S.st.hist[S.pid] = (S.st.hist[S.pid] || []).filter(x => x !== m.id); hh.unshift(m.id); hh.length = Math.min(hh.length, 30); saveState();
   $('#pTitle').textContent = isEp(m) ? nextTitle(m) : m.title; fillInfo(m); $('#pPause').hidden = true; $('#pEps').hidden = !isEp(m); $('#pNext').hidden = !(isEp(m) && nextFor(m)); playerEl.scrollTop = 0; $('#player').hidden = false; if (TV) vid.controls = false; document.body.style.overflow = 'hidden';
   try { NATIVE && NATIVE.setPlaying(true); } catch {}
   if (!isPlus() && !forceWeb) await runAd();
   if (!P.m) return;
+  P.qk = m.srcId ? qKey(R2K[m.srcId], qWant()) : ''; Q.stalls = []; Q.at = Date.now();
   await ensureStream(m);
   // Android's own player can sit on "loading" forever with these videos, so phones and tablets use the player in these screens
   const webEp = !local && !!m.srcId;
@@ -3433,7 +3490,7 @@ async function playNow(m, forceWeb) {
     try {
       const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff2e4d'; const pf = prefOf(m.id);
       if (NATIVE.playNative2) NATIVE.playNative2(JSON.stringify({ id: m.id, url: local || videoUrl(m), title: isEp(m) ? nextTitle(m) : m.title, eps: isEp(m) ? showEps(m.show).filter(x => x.ready).map(x => ({ id: x.id, l: epLabel(x), t: x.title, c: x.id === m.id })) : [], start: Math.round(start), subs, accent: acc, speed: SET.speed || 1, skip: SET.skip || 10, sleepMin: SET.sleepDef > 0 ? SET.sleepDef : 0,
-        introS: m.introS != null ? m.introS : -1, introE: m.introE != null ? m.introE : -1, creditsS: m.creditsS != null ? m.creditsS : -1, audio: pf.audio != null ? pf.audio : -1, subsOn: pf.subsOn !== false, autoPip: !!SET.autoPip, poster: poster(m) || '',
+        introS: skipOf(m).ie > 0 ? Math.round(skipOf(m).is || 0) : -1, introE: skipOf(m).ie > 0 ? Math.round(skipOf(m).ie) : -1, creditsS: skipOf(m).cs > 0 ? Math.round(skipOf(m).cs) : -1, audio: pf.audio != null ? pf.audio : -1, subsOn: pf.subsOn !== false, autoPip: !!SET.autoPip, poster: poster(m) || '',
         channel: channelOf(m), subMine: !!chInfo(channelOf(m)).mine, subN: chInfo(channelOf(m)).subs || 0, base: S.base || location.origin, token: S.token, meta: [m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : ''].filter(Boolean).join(' · '), desc: m.desc || '' }));
       else NATIVE.playNative(m.id, local || videoUrl(m), m.title, Math.round(start), subs, acc);
     }
@@ -3523,16 +3580,20 @@ $('#pEps').onclick = () => { const m = P.m; if (!m || !isEp(m)) return; vid.paus
   ov.querySelector('[data-a="x"]').onclick = () => { closeOv(ov); vid.play().catch(() => {}); };
   ov.querySelectorAll('[data-pe]').forEach(b => b.onclick = () => { closeOv(ov); const x = S.movies.find(y => y.id === b.dataset.pe); if (x && x.id !== m.id) { closePlayer(); play(x); } else vid.play().catch(() => {}); }); };
 $('#pNext').onclick = () => { const m = P.m; const nx = m && nextFor(m); if (nx) { closePlayer(); play(nx); } };
-vid.onended = () => {
-  saveProg(true); const cur = P.m; const nx = cur && SET.autonext && !S.offline && SLEEPS[sleepI] !== -1 ? nextFor(cur) : null;
-  if (!nx) return closePlayer();
-  if (AUTO.n >= 3) { vid.pause(); stillWatching(nx, () => { closePlayer(); autoPlay(nx); }, closePlayer); return; }
+// "Next up" with a countdown: at the credits (the credits keep playing behind it) or when the video ends
+function upNext() {
+  if (P.nuOn) return true;
+  const cur = P.m; const nx = cur && SET.autonext && !S.offline && SLEEPS[sleepI] !== -1 ? nextFor(cur) : null; if (!nx) return false;
+  P.nuOn = true; const ended = () => vid.ended || (vid.duration && vid.currentTime > vid.duration - 1);
+  if (AUTO.n >= 3) { vid.pause(); stillWatching(nx, () => { closePlayer(); autoPlay(nx); }, closePlayer); return true; }
   $('#nuT').textContent = nextTitle(nx); $('#nuPo').style.backgroundImage = `url('${poster(nx).replace(/'/g, '%27')}')`; $('#nextUp').hidden = false; $('#player').classList.remove('idle');
   let n = 8; $('#nuSec').textContent = n; clearInterval(P.nuT);
-  P.nuT = setInterval(() => { n--; $('#nuSec').textContent = n; if (n <= 0) { clearInterval(P.nuT); $('#nextUp').hidden = true; closePlayer(); autoPlay(nx); } }, 1000);
-  $('#nuGo').onclick = () => { clearInterval(P.nuT); goNext(nx); };
-  $('#nuNo').onclick = () => { clearInterval(P.nuT); closePlayer(); };
-};
+  P.nuT = setInterval(() => { if (vid.paused && !ended()) return; n--; $('#nuSec').textContent = n; if (n <= 0) { clearInterval(P.nuT); $('#nextUp').hidden = true; if (cur) markDone(cur.id); closePlayer(); autoPlay(nx); } }, 1000);
+  $('#nuGo').onclick = () => { clearInterval(P.nuT); if (cur) markDone(cur.id); goNext(nx); };
+  $('#nuNo').onclick = () => { clearInterval(P.nuT); $('#nextUp').hidden = true; if (ended()) closePlayer(); };
+  return true;
+}
+vid.onended = () => { saveProg(true); if (P.m) markDone(P.m.id); if (!$('#nextUp').hidden) return; P.nuOn = false; if (!upNext()) closePlayer(); };
 function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
 // Loading with a timeout: try the second route once, then show a retry instead of spinning forever
 let loadT = null, fbTried = false;
@@ -3540,7 +3601,7 @@ let loadT = null, fbTried = false;
 function ldShow(msg) { const l = $('#ldv'); l.hidden = false; l.style.pointerEvents = msg ? 'auto' : 'none'; if (!msg) l.onclick = null; l.innerHTML = msg ? `<div class="glass">${esc(msg)}</div>` : '<div class="spin" role="status" aria-label="Loading"></div>'; }
 function startLoad(m, url, isFb) {
   clearTimeout(loadT); fbTried = !!isFb; vid.src = url; P.loadAt = Date.now(); P.logged = false;
-  ldShow();
+  ldShow(); qSlowStart(m, url);
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
     vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx); if (!P.wait) vid.play().catch(() => {}); return; }
@@ -3551,7 +3612,31 @@ function startLoad(m, url, isFb) {
 vid.onplaying = () => { if (!P.logged) { P.logged = true; vidLog('playing'); } clearTimeout(loadT); $('#ldv').hidden = true; $('#ldv').style.pointerEvents = 'none'; };
 const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
 vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textContent = fmtT(vid.currentTime); $('#tvDur').textContent = fmtT(vid.duration); $('#tvFill').style.width = (vid.duration ? vid.currentTime / vid.duration * 100 : 0) + '%'; });
-vid.onwaiting = () => ldShow();
+vid.onwaiting = () => { ldShow(); qStall(); };
+// change quality in the middle of a video, at the same spot
+function qSwitch(k, quiet) {
+  const m = P.m; if (!m || !k || k === P.qk || P.local) return; const at = vid.currentTime, paused = vid.paused, rate = vid.playbackRate; P.qk = k;
+  startLoad(m, keyUrl(k)); vid.addEventListener('loadedmetadata', () => { if (P.m === m) { try { vid.currentTime = at; } catch {} vid.playbackRate = rate; } }, { once: true });
+  if (paused && !P.wait) vid.pause(); else if (!P.wait) vid.play().catch(() => {}); if (!quiet) toast('Quality: ' + qName(k));
+}
+const qName = k => qOf(k) === 1080 ? 'Best (1080p)' : qOf(k) + 'p';
+function qDown(main, low) { Q.slow = Date.now() + 600000; Q.cap = low; Q.stalls = []; Q.at = Date.now(); qSwitch(VARS[main][low], true); }
+// a video that takes too long to begin: start it with a smaller copy instead
+function qSlowStart(m, url) {
+  clearTimeout(Q.s); Q.s = setTimeout(() => {
+    if (P.m !== m || P.local || !m.srcId || vid.readyState >= 3 || vid.getAttribute('src') !== url || (SET.quality && SET.quality !== 'auto') || P.qHand) return;
+    const main = R2K[m.srcId], low = qList(main).find(q => q < qOf(P.qk)); if (low) qDown(main, low);
+  }, 6000);
+}
+// the video keeps stopping to load: go one step down by itself (only in Auto)
+function qStall() {
+  const m = P.m; if (!m || P.wait || P.local || !m.srcId || vid.seeking || vid.currentTime < 2 || (SET.quality && SET.quality !== 'auto') || P.qHand) return;
+  const main = R2K[m.srcId], low = qList(main).find(q => q < qOf(P.qk)); if (!low) return;
+  const at = vid.currentTime; if (Date.now() - (Q.at || 0) < 1500) return; Q.stalls = Q.stalls.filter(t => Date.now() - t < 90000); Q.stalls.push(Date.now());
+  const down = () => qDown(main, low);
+  if (Q.stalls.length >= 3) return down();
+  clearTimeout(Q.t); Q.t = setTimeout(() => { if (P.m === m && !vid.paused && !vid.seeking && vid.readyState < 3 && Math.abs(vid.currentTime - at) < .3) down(); }, 5000);
+}
 // the box around the video takes the shape of the video, so there are no black bars
 vid.addEventListener('loadedmetadata', () => { const r = vid.videoWidth / vid.videoHeight; $('#pStage').style.setProperty('--vr', r > 0 ? Math.min(2.4, Math.max(1.25, r)).toFixed(4) : 1.7778); });
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
@@ -3564,7 +3649,7 @@ function closePlayer() {
   if (P.m && P.watch > 1) postStat(P.m.id, P.watch, vid.duration ? vid.currentTime / vid.duration : -1); P.watch = 0; partyEnd(); exitMini(); playerEl.classList.remove('bpip'); try { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch {}
   if (P.adTimer) clearInterval(P.adTimer); $('#adv').hidden = true; clearInterval(P.nuT); $('#nextUp').hidden = true; setSleep(0);
   if (P.m) saveProg(true);
-  P.m = null; P.wait = false; if (IDENT.end) IDENT.end(); vid.pause(); vid.removeAttribute('src'); vid.load();
+  P.m = null; P.qk = ''; P.wait = false; if (IDENT.end) IDENT.end(); vid.pause(); vid.removeAttribute('src'); vid.load();
   $('#player').hidden = true; $('#ldv').hidden = true; document.body.style.overflow = '';
   try { NATIVE && NATIVE.setPlaying(false); } catch {} tellNative();
   if (S.view === 'home') render();
@@ -4143,12 +4228,13 @@ const fmtHMS = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(
 const parseHMS = v => { v = String(v || '').trim(); if (!v) return null; const p = v.split(':').map(Number); if (p.some(x => isNaN(x) || x < 0)) return null; return p.reduce((a, b) => a * 60 + b, 0); };
 function isDone(id) { return !!stMap('done')[id]; }
 function markDone(id) { if (!id) return; stMap('done')[id] = Date.now(); saveState(); try { const m = movieById(id) || S.dlMeta[id]; if (m) smartDownloads(m); } catch {} }
-// Smart Downloads (Netflix): finish a downloaded episode, it's deleted and the next one downloads
+// Finished a downloaded video: delete it to save space, and get the next episode ready on Wi-Fi
 function smartDownloads(m) {
-  if (!IN_APP || !NATIVE || !isEp(m) || SET.smartDl === false || !localFile(m.id)) return;
-  try { NATIVE.deleteDownload(m.id); } catch {} delete S.dlMeta[m.id]; ls.set('gr-dl', S.dlMeta);
-  const nx = nextFor(m); if (!nx || S.offline || localFile(nx.id) || nx.id in S.dlProg || netType() === 'cellular' || !isPlus()) return;
-  startDownload(nx); toast('Smart Downloads: getting ' + epLabel(nx) + ' ready');
+  if (!IN_APP || !NATIVE || !localFile(m.id)) return; const ep = isEp(m), next = ep && SET.smartDl !== false;
+  if (SET.delDone === false && !next) return;
+  if (SET.delDone !== false) { const drop = () => { if (P.m && P.m.id === m.id) return setTimeout(drop, 3000); dropDownload(m.id); if (S.view === 'downloads') render(); toast('Finished, so the download was deleted'); }; drop(); }
+  if (!next) return; const nx = nextFor(m); if (!nx || S.offline || localFile(nx.id) || nx.id in S.dlProg || netType() === 'cellular' || !isPlus()) return;
+  downloadNow(nx, (S.dlMeta[m.id] || {}).q || (SET.dlQ && SET.dlQ !== 'ask' ? +SET.dlQ : 1080));
 }
 function movieById(id) { return S.movies.find(x => x.id === id); }
 function patchMovie(nm) { const i = S.movies.findIndex(x => x.id === nm.id); if (i >= 0) S.movies[i] = Object.assign({}, S.movies[i], nm); }
@@ -4233,15 +4319,33 @@ function mediaSessionFor(m) {
 }
 
 // ---------- skip intro / credits, bookmarks, subtitles, audio (web player) ----------
+// where title sequences and credits are, for every episode: [starts, ends] of the titles, and where the credits start
+const SKIPS = /*SKIPS*/{"M1x1":[0,0,645],"M1x2":[0,20,645],"M1x3":[0,20,645],"M1x4":[0,20,645],"M1x5":[0,20,645],"M1x6":[0,20,645],"M1x7":[0,20,645],"M1x8":[0,20,645],"M1x9":[0,20,645],"M1x10":[0,20,645],"M1x11":[0,20,645],"M1x12":[0,20,645],"M1x13":[0,20,645],"M1x14":[0,20,645],"M1x15":[0,20,645],"M1x16":[0,20,645],"M1x17":[0,20,645],"M1x18":[0,20,645],"M1x19":[0,20,645],"M1x20":[0,20,645],"M1x21":[0,20,645],"M1x22":[0,20,645],"M1x23":[0,20,645],"M1x24":[0,20,645],"M1x25":[0,20,645],"M1x26":[0,20,645],"M1x27":[0,20,645],"M1x28":[0,20,645],"M1x29":[0,20,645],"M1x30":[0,20,645],"M2x1":[0,0,645],"M2x2":[0,20,645],"M2x3":[0,20,645],"M2x4":[0,20,645],"M2x5":[0,20,645],"M2x6":[0,20,645],"M2x7":[0,20,645],"M2x8":[0,20,645],"M2x9":[0,20,645],"M2x10":[0,20,645],"M2x11":[0,20,645],"M2x12":[0,20,645],"M2x13":[0,20,645],"M2x14":[0,20,645],"M2x15":[0,20,645],"M2x16":[0,20,645],"M2x17":[0,0,645],"M2x18":[0,20,645],"M2x19":[0,20,645],"M2x20":[0,20,645],"M2x21":[0,20,645],"M2x22":[0,20,645],"M2x23":[0,20,645],"D4x1":[0,0,1305],"D4x2":[0,0,1305],"D4x3":[0,0,1305],"D4x4":[0,0,1305],"D4x5":[0,0,1305],"D4x6":[0,0,1305],"D4x7":[0,0,1305],"D4x8":[0,0,1305],"D4x9":[0,0,1305],"D4x10":[0,0,1305],"D4x11":[0,0,1305],"D4x12":[0,0,1305],"D4x13":[0,0,1305],"D4x14":[0,0,1305],"D4x15":[0,0,1305],"D4x16":[0,0,1305],"D4x17":[0,0,1305],"D4x18":[0,0,1305],"D4x19":[0,0,1305],"D4x20":[0,0,1305],"D1x1":[0,0,1337],"D1x2":[0,0,1337],"D1x3":[0,0,1336],"D1x4":[0,0,1338],"D1x5":[0,0,1336],"D1x8":[0,0,1337]}/*END*/;
+function skipOf(m) {
+  if (!m) return {}; const k = isEp(m) ? (/dragons rising/i.test(m.show) ? 'D' : /spinjitzu/i.test(m.show) ? 'M' : '') + m.season + 'x' + m.episode : '', a = SKIPS[k] || [];
+  return { rs: m.recapS, re: m.recapE, is: m.introS != null ? m.introS : a[0], ie: m.introE != null ? m.introE : a[1], cs: m.creditsS != null ? m.creditsS : a[2] };
+}
 function checkSkip() {
   const m = P.m, b = $('#pSkip'); if (!b) return;
-  if (!m || MINI.on) { b.hidden = true; return; }
-  const t = vid.currentTime, d = vid.duration || 0; let w = '';
-  if (m.introE > 0 && t >= (m.introS || 0) && t < m.introE - 1) w = 'Skip intro';
-  else if (m.creditsS > 0 && d && t >= m.creditsS && t < d - 2) w = 'Skip credits';
+  if (!m || MINI.on || P.wait || !$('#nextUp').hidden) { b.hidden = true; return; }
+  const t = vid.currentTime, d = vid.duration || 0, k = skipOf(m); let w = '';
+  if (k.re > 0 && t >= (k.rs || 0) && t < k.re - 1) w = 'Skip recap';
+  else if (k.ie > 0 && t >= (k.is || 0) && t < k.ie - 1) w = 'Skip intro';
+  else if (k.cs > 0 && d && t >= k.cs && t < d - 2) w = isEp(m) && nextFor(m) && !S.offline ? 'Next episode' : 'Skip credits';
+  P.auto = P.auto || {};
+  if (w && !P.auto[w] && !vid.paused && !vid.seeking) {
+    P.auto[w] = 1;
+    if (/recap|intro/.test(w) && SET.autoSkip) { b.hidden = true; vid.currentTime = w === 'Skip recap' ? k.re : k.ie; toast(w === 'Skip recap' ? 'Skipped the recap' : 'Skipped the intro'); return; }
+    if (w === 'Next episode' && SET.autoCred !== false && SET.autonext && SLEEPS[sleepI] !== -1) { b.hidden = true; upNext(); return; }
+  }
   b.hidden = !w; if (w && b.textContent !== w) b.textContent = w;
 }
-$('#pSkip').onclick = () => { const m = P.m; if (!m) return; if (m.introE > 0 && vid.currentTime < m.introE) { vid.currentTime = m.introE; toast('Skipped intro'); } else vid.currentTime = Math.max(0, (vid.duration || 1) - 0.25); };
+$('#pSkip').onclick = () => {
+  const m = P.m; if (!m) return; const k = skipOf(m), t = vid.currentTime;
+  if (k.re > 0 && t < k.re) vid.currentTime = k.re; else if (k.ie > 0 && t < k.ie) vid.currentTime = k.ie;
+  else { const nx = isEp(m) && !S.offline && nextFor(m); if (nx) { saveProg(true); markDone(m.id); goNext(nx); } else vid.currentTime = Math.max(0, (vid.duration || 1) - 0.25); }
+  $('#pSkip').hidden = true;
+};
 $('#pMark').onclick = async () => {
   const m = P.m; if (!m) return; const t = Math.round(vid.currentTime); const was = !vid.paused; vid.pause();
   const p = ask('Bookmark at ' + fmtHMS(t), 'Add a note so you remember why (optional).', 'Save', 'Cancel', ''); raiseTop();
@@ -5111,12 +5215,14 @@ vid.addEventListener('play', () => { if (SET.loudLess || SET.dialogue) soundGrap
     const chip = (g, v, t, on) => `<button type="button" class="np-c" data-${g}="${v}" aria-pressed="${on}">${t}</button>`, z = Math.round(ZM.z * 100);
     set.innerHTML = `<div class="np-sh"><b>Settings</b><button type="button" class="npb" data-close aria-label="Close">${ICON.x}</button></div>
       <h4>Speed</h4><div class="np-cs">${[.75, 1, 1.25, 1.5, 2].map(v => chip('sp', v, v === 1 ? 'Normal' : v + '×', vid.playbackRate === v)).join('')}</div>
+      ${P.m && P.m.srcId && !P.local ? `<h4>Quality</h4><div class="np-cs">${chip('q', 'auto', 'Auto', !P.qHand && (!SET.quality || SET.quality === 'auto'))}${qList(R2K[P.m.srcId]).map(q => chip('q', q, q === 1080 ? 'Best (1080p)' : q + 'p', (P.qHand || (SET.quality && SET.quality !== 'auto')) && qOf(P.qk || '') === q)).join('')}</div>` : ''}
       <h4>Picture</h4><div class="np-cs">${chip('fit', 0, 'Fit', !ZM.fill && z === 100)}${chip('fit', 1, 'Fill screen', ZM.fill && z === 100)}</div>
       <label class="np-z"><span>Zoom</span><input type="range" min="100" max="300" step="5" value="${z}" style="--v:${(z - 100) / 2}%"><em>${z}%</em></label>
       <h4>Sleep timer</h4><div class="np-cs">${SLEEPS.map((v, k) => chip('sl', k, v === 0 ? 'Off' : v < 0 ? 'End of video' : v + ' min', sleepI === k)).join('')}</div>
       <div class="np-more">${$('#pAud').hidden ? '' : '<button type="button" data-go="pAud">Audio track</button>'}<button type="button" data-go="pSnd">Sound</button><button type="button" data-go="pMark">Bookmark this moment</button><button type="button" data-go="mini">Mini player</button></div>`;
     set.querySelector('[data-close]').onclick = closeSet;
     set.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { vid.playbackRate = +x.dataset.sp; $('#pSpd').textContent = x.dataset.sp + '×'; drawSet(); });
+    set.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const main = R2K[P.m.srcId], v = x.dataset.q; P.qHand = v !== 'auto'; if (v === 'auto') { SET.quality = 'auto'; saveSet(); } qSwitch(qKey(main, v === 'auto' ? qWant() : +v)); drawSet(); });
     set.querySelectorAll('[data-fit]').forEach(x => x.onclick = () => { ZM.z = 1; ZM.fill = x.dataset.fit === '1'; applyZoom(); drawSet(); });
     set.querySelectorAll('[data-sl]').forEach(x => x.onclick = () => { setSleep(+x.dataset.sl); drawSet(); });
     const zr = set.querySelector('.np-z input'); zr.oninput = () => { ZM.z = zr.value / 100; ZM.fill = ZM.z > 1; applyZoom(); zr.style.setProperty('--v', (zr.value - 100) / 2 + '%'); set.querySelector('em').textContent = zr.value + '%'; };
@@ -5329,13 +5435,13 @@ function detailMore(ov, m, box) {
   const lb = box.querySelector('#dLists'); if (lb) lb.onclick = () => openListPicker(m);
 }
 window.__auto = AUTO;
-try { if (NATIVE && NATIVE.downloadsInProgress) Object.assign(S.dlProg, JSON.parse(NATIVE.downloadsInProgress() || "{}")); } catch {}
+try { if (NATIVE && NATIVE.downloadsInProgress) { const j = JSON.parse(NATIVE.downloadsInProgress() || '{}'); for (const k in j) S.dlProg[dlBack(k)] = j[k]; } } catch {}
 window.__gr = S;
 
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 131; // filled in when published
+const UI_V = 132; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
