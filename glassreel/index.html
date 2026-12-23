@@ -1688,6 +1688,8 @@ function netType() {
 }
 
 // ---------- state ----------
+// lists saved by older versions keep working
+for (const k of ['gr-cache', 'gr-dl']) { try { const v = localStorage.getItem(k); if (v && /"d\w{4}File"/.test(v)) localStorage.setItem(k, v.replace(/"d\w{4}File"/g, '"srcId"').replace(/"d\w{4}Stream"/g, '"onlineSrv"')); } catch {} }
 const S = {
   base: IS_FILE ? '' : location.origin, mode: IS_FILE ? nget('getMode', '') : 'web',
   token: ls.get('gr-token', ''), user: ls.get('gr-user', null), movies: [], st: { profiles: [], list: {}, prog: {} },
@@ -1697,7 +1699,7 @@ const S = {
 const TIER_LIST = [['free', 'Free'], ['plusPremium', 'Plus Lite'], ['plus', 'Plus'], ['premium', 'Premium'], ['pro', 'Pro']];
 const TIER_N = Object.fromEntries(TIER_LIST);
 // GlassReel for Windows (the .exe) runs the page at 127.0.0.1:47821: everyone there gets Pro
-const SERVERLESS = true; // no GlassReel server: movies and banners come from cloud storage, everything else is saved on the device
+const SERVERLESS = true; // no GlassReel server: movies come from the library, everything else is saved on the device
 const IS_DESKTOP = location.hostname === 'glassreel.localhost' || (location.hostname === '127.0.0.1' && location.port === '47821');
 const TIER = () => (IS_DESKTOP || SERVERLESS) ? 'pro' : S.user ? (S.user.tier || (S.user.admin ? 'pro' : (S.user.plus ? 'plus' : 'free'))) : 'free';
 const isPlus = () => IS_DESKTOP || SERVERLESS || !!(S.user && (S.user.admin || ['plus', 'pro'].includes(TIER())));
@@ -1839,25 +1841,18 @@ async function api(path, opt = {}) {
   return j;
 }
 const mediaUrl = p => p ? (/^https?:/.test(p) ? p : S.base + p) : '';
-// ---------- cloud mode: when the GlassReel server can't be reached, play straight from the movies folder ----------
-const GDRIVE = { key: 'AIzaSyDPcYIob8PhDDjMYw_dERN0BTlNxoRqgYc', folder: '1TLSflQym5I3k2VY0IWLwxXNI71RwSgf1' };
-// the PC app fetches from cloud itself (Google can refuse requests that come from a local page)
-// PC app: movies that are in the Cloudflare bucket play from there (R2K: movie file -> place in the bucket); cloud is the backup
+// ---------- where the videos come from (R2K: movie id -> its place in the library) ----------
 const R2K = ls.get('gr-r2', {});
 const r2Url = k => '/r2/v/' + k.split('/').map(encodeURIComponent).join('/') + '?v=1';
-// ---------- cloud storage on/off: changed only by an update, there is no switch in the app. Off means: no videos, lists or previews from cloud. The banner folder is still used ----------
-const DRIVE_OFF = true;
-const noDrive = () => DRIVE_OFF;
-const isDrivePic = u => /\/\/(drive|lh\d+|[\w.-]+)\.(google|googleusercontent)\.com\//i.test(u || '');
-const playUrl = id => noDrive() ? (IS_DESKTOP ? (R2K[id] ? r2Url(R2K[id]) : '') : linkFor(R2K[id]) || (SGN[R2K[id]] || {}).url || '') : IS_DESKTOP && R2K[id] ? r2Url(R2K[id]) : !IS_DESKTOP && linkFor(R2K[id]) ? linkFor(R2K[id]) : IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
-const driveUrl = id => IS_DESKTOP ? `/gdrive/${encodeURIComponent(id)}?key=${GDRIVE.key}` : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true&key=${GDRIVE.key}`;
-// Phone and tablet: the GlassReel link helper hands signed-in people private links to the bucket (they stop working after 6 hours). cloud is the backup.
+const oldPic = u => /\/\/[\w.-]+\.(google|googleusercontent)\.com\//i.test(u || ''); // picture links from old versions, no longer used
+const playUrl = id => IS_DESKTOP ? (R2K[id] ? r2Url(R2K[id]) : '') : linkFor(R2K[id]) || (SGN[R2K[id]] || {}).url || '';
+// Phone, tablet, TV and website: the GlassReel link helper gives signed-in people private links that stop working after 6 hours.
 const LINK_BASE = 'https://glassreel-links.mujjyali313.workers.dev';
-const SGN = {}; // place in the bucket -> { url, exp }
+const SGN = {}; // place in the library -> { url, exp }
 const S1 = { route: {}, start: 0, at: 0, files: null, busy: null, why: '' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const tfetch = (u, o = {}, ms = 4000) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
-// 0: straight from the bucket, 1: through the link helper, 2: not from the bucket (cloud)
+// 0: the direct link, 1: through the link helper
 const routeOf = k => { const r = S1.route[k]; return r && r.until > Date.now() ? r.n : S1.start; };
 const linkFor = (k, left = 60) => { const c = k && SGN[k]; if (!c || c.exp <= Date.now() / 1000 + left) return ''; const r = routeOf(k); return r === 0 ? c.url : r === 1 ? c.via || c.url : ''; };
 async function linkFiles(force) {
@@ -1874,29 +1869,26 @@ async function linkFiles(force) {
 }
 // before playing: make sure the link has hours left on it, so a long movie never runs out
 async function ensureStream(m) {
-  const k = m && m.driveFile && R2K[m.driveFile]; if (IS_DESKTOP || !LINK_BASE || !k) return; const c = SGN[k];
+  const k = m && m.srcId && R2K[m.srcId]; if (IS_DESKTOP || !LINK_BASE || !k) return; const c = SGN[k];
   if (!c || !c.via || c.exp < Date.now() / 1000 + 4 * 3600) await linkFiles(true);
 }
 // this source did not work on this device: remember that for 10 minutes and give the next one ('' when there is none left)
 function nextSource(m) {
-  const k = m && m.driveFile && R2K[m.driveFile], c = k && SGN[k];
+  const k = m && m.srcId && R2K[m.srcId], c = k && SGN[k];
   if (!IS_DESKTOP && c) {
     const until = Date.now() + 600000;
     if (routeOf(k) === 0 && c.via) { S1.start = 1; S1.route[k] = { n: 1, until }; return c.via; }
-    if (m.driveFile.startsWith('r2-') || noDrive()) { S1.start = 0; delete S1.route[k]; return ''; }
-    S1.route[k] = { n: 2, until };
+    S1.start = 0; delete S1.route[k];
   }
-  return altUrl(m);
+  return '';
 }
 const linkFailed = m => !!nextSource(m);
-const srcName = u => /r2\.cloudflarestorage|:9413/.test(u) ? 'bucket' : LINK_BASE && u.startsWith(LINK_BASE) ? 'bucket, route 2' : /google/.test(u) ? 'cloud storage' : 'this PC';
+const srcName = u => LINK_BASE && u.startsWith(LINK_BASE) ? 'route 2' : /^https:/.test(u) || /:9413/.test(u) ? 'route 1' : 'this PC';
 // a line in the link helper's own log, so a video that will not start can be looked into (no names, no links)
 function vidLog(what) { if (IS_DESKTOP || !LINK_BASE) return; try { const e = vid.error; fetch(LINK_BASE + '/diag?' + new URLSearchParams({ what, src: srcName(vid.src), wait: Math.round((Date.now() - (P.loadAt || Date.now())) / 100) / 10, ready: vid.readyState, net: vid.networkState, err: e ? e.code + ' ' + String(e.message || '').replace(/https?:\S+/g, '').slice(0, 120) : '' }), { mode: 'no-cors' }).catch(() => {}); } catch {} }
-const videoUrl = m => m && m.driveFile ? playUrl(m.driveFile) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
-// Banners from cloud storage: an image named like the movie (e.g. "Sky Racers.jpg") in this folder becomes its banner.
-const GBANNERS = '1nthSmTClYx9--Mc-FSUgz8MNR84hv2uq';
-const DB = { map: null, at: 0 };
+const videoUrl = m => m && m.srcId ? playUrl(m.srcId) : `${S.base}/media/${m.id}/video?t=${encodeURIComponent(S.token)}`;
 // "Dog Man-CLEAN.mp4" -> "Dog Man"
+const OFF_BANNER = /^curious george\b/i; // these never show in the big banner on Home
 const cleanTitle = n => String(n || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[-_ .]*\b(clean|1080p|720p|2160p|4k|hd|web[- ]?dl|bluray|x26[45]|hevc)\b.*$/i, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
 const bannerKey = t => cleanTitle(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Show artwork shipped with the app screens (used for series on home and the Series page)
@@ -1904,31 +1896,15 @@ const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com
   [/ninjago.*spinjitzu/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago-spinjitzu.jpg']]; // true: the show's full name is already written on the picture
 function bannerFor(title) {
   for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
-  const k = bannerKey(title); if (!k || !DB.map) return '';
-  if (DB.map[k]) return DB.map[k];
-  for (const b in DB.map) if (b.length >= 3 && (k.startsWith(b + ' ') || b.startsWith(k + ' '))) return DB.map[b];
   return '';
 }
 function applyBanners(list) {
-  if (!DB.map || !Array.isArray(list)) return false; let changed = false;
+  if (!Array.isArray(list)) return false; let changed = false;
   for (const m of list) { const u = m && (bannerFor(m.title) || (m.show && bannerFor(m.show))); if (u && m.backdrop !== u) { m.backdrop = u; changed = true; } }
   return changed;
 }
-// whenever the movie list is replaced (server refresh, edits, cloud mode), put the cloud banners back on
+// whenever the movie list is replaced (refresh, edits), put the show banners back on
 { let mv = S.movies || []; Object.defineProperty(S, 'movies', { configurable: true, enumerable: true, get() { return mv; }, set(v) { mv = v; applyBanners(v); } }); }
-async function driveBanners() {
-  if (!DB.map || Date.now() - DB.at > 600000) {
-    try {
-      const q = encodeURIComponent(`'${GBANNERS}' in parents and trashed=false and mimeType contains 'image/'`);
-      const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`);
-      const j = await r.json(); if (!r.ok) throw new Error('drive');
-      DB.map = {}; for (const f of j.files || []) DB.map[bannerKey(f.name)] = `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1280`;
-      DB.at = Date.now();
-    } catch { return; }
-  }
-  const changed = applyBanners(S.movies);
-  if (changed) { try { saveCache(); } catch {} try { if (!$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search') render(); } catch {} }
-}
 // ---------- GlassReel accounts: Firebase email sign-in + cloud copy of profiles, progress and list ----------
 const FB = (() => {
   const KEY = 'AIzaSyDjtnRISnMsJo4gqNshJulHJwlMGxZs79E', PROJ = 'glassreel-8bdc3', SK = 'gr-fb';
@@ -2016,7 +1992,7 @@ async function fbSyncDown() {
     else { await FB.push(S.st); }
   } catch (e) { if (e.expired) { throw e; } /* offline: use what's on this device */ }
 }
-// Episodes in cloud: "Ninjago S01E03 - Rise of the Snakes.mp4", "Ninjago S1E3.mp4" or "Ninjago 1x03.mp4" -> series Ninjago, season 1, episode 3
+// Episode names: "Ninjago S01E03 - Rise of the Snakes.mp4", "Ninjago S1E3.mp4" or "Ninjago 1x03.mp4" -> series Ninjago, season 1, episode 3
 // Also "Seed and Soil _ Season 4, Episode 5 _ Full Episode _ LEGO NINJAGO_ Dragons Rising.mp4" and "LEGO NINJAGO _ Season 1 Episode 1_ Title.mp4"
 function showName(n) {
   if (!/ninjago/i.test(n)) return n;
@@ -2042,71 +2018,52 @@ function parseEp(name) {
   const t = (r[6] || '').replace(/[._]+/g, ' ').replace(/^[\s-]+/, '').trim();
   return { show: showName(show), season, episode, title: t || `Episode ${episode}` };
 }
-// Videos in the movies folder and its series folders (Show / Season N), two levels deep
-async function driveVideos(parent, depth) {
-  if (noDrive()) throw new Error('cloud storage is switched off');
-  const base = `https://www.googleapis.com/drive/v3/files?fields=files(id,name,size,mimeType,createdTime,thumbnailLink)&orderBy=createdTime%20desc&pageSize=500&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${GDRIVE.key}`;
-  const get = async q => { const r = await fetch(base + '&q=' + encodeURIComponent(q)); const d = await r.json(); if (!r.ok) throw new Error((d && d.error && d.error.message) || 'Drive error'); return d.files || []; };
-  let out = await get(`'${parent}' in parents and trashed=false and mimeType contains 'video/'`);
-  if (depth < 2) { const dirs = await get(`'${parent}' in parents and trashed=false and mimeType='application/vnd.google-apps.folder'`); for (const d of dirs) out = out.concat(await driveVideos(d.id, depth + 1)); }
-  return out;
-}
 async function r2Files() {
   if (!IS_DESKTOP) return linkFiles();
   try { const r = await fetch('/r2/list', { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return Array.isArray(j.files) ? j.files : null; } catch { return null; }
 }
-async function driveFiles() {
-  let err = null;
-  const drive = async () => { let f = await driveVideos(GDRIVE.folder, 0); const grRoot = ls.get('gr-root', ''); if (grRoot) f = f.concat(await driveVideos(grRoot, 0)); return f; };
-  const [d, r2] = await Promise.all([drive().catch(e => { err = e; return null; }), r2Files()]);
-  if (!d && !(r2 && r2.length)) throw err || new Error('Drive error');
-  const seen = new Set(), files = (d || []).filter(f => { const k = bannerKey(f.name); if (seen.has(k)) return false; seen.add(k); return true; }); // same name twice: keep the newest copy
-  if (r2) {
-    const known = {}; for (const id in R2K) { known[R2K[id]] = id; delete R2K[id]; }
-    const byName = new Map(files.map(f => [bannerKey(f.name), f]));
-    for (const o of r2) {
-      const k = bannerKey(o.name), f = byName.get(k);
-      if (f) { if (!R2K[f.id]) R2K[f.id] = o.key; continue; }
-      const id = known[o.key] || 'r2-' + o.key; const n = { id, name: o.name, size: String(o.size || ''), mimeType: 'video/mp4', createdTime: o.time }; // only in the bucket
-      R2K[id] = o.key; byName.set(k, n); files.push(n);
-    }
-    ls.set('gr-r2', R2K);
+async function libFiles() {
+  const r2 = await r2Files(); if (!r2 || !r2.length) throw new Error('No answer');
+  const known = {}, seen = new Set(), files = []; for (const id in R2K) { known[R2K[id]] = id; delete R2K[id]; }
+  for (const o of r2) {
+    const k = bannerKey(o.name); if (seen.has(k)) continue; seen.add(k);
+    const id = known[o.key] || 'r2-' + o.key; R2K[id] = o.key;
+    files.push({ id, name: o.name, size: String(o.size || ''), mimeType: 'video/mp4', createdTime: o.time });
   }
-  return files;
+  ls.set('gr-r2', R2K); return files;
 }
-function driveList(files) {
+function libList(files) {
   const norm = t => bannerKey(cleanTitle(t));
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   return files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, driveFile: f.id, soon: false }, ep); const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : ''; o.frame = noDrive() || f.id.startsWith('r2-') ? '' : `https://drive.google.com/thumbnail?id=${encodeURIComponent(f.id)}&sz=w1000`; o.frame2 = thumb; o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show) || thumb; return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.backdrop = bannerFor(ep.show); return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
-    const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, driveFile: f.id, soon: false });
-    // pictures stored on the (switched-off) server can't load: use the cloud banner, or cloud's own preview frame of the movie
-    const web = u => /^https?:/i.test(u || '') && !(noDrive() && isDrivePic(u));
+    const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, srcId: f.id, soon: false });
+    // pictures from old versions can't load: use the show banner, or the movie's own picture
+    const web = u => /^https?:/i.test(u || '') && !oldPic(u);
     if (!web(o.poster)) delete o.poster;
-    const thumb = f.thumbnailLink ? f.thumbnailLink.replace(/=s\d+$/, '=s1280') : '';
-    o.backdrop = bannerFor(o.title) || (web(o.backdrop) ? o.backdrop : '') || thumb;
+    o.backdrop = bannerFor(o.title) || (web(o.backdrop) ? o.backdrop : '') || (PIC[picKey(o)] || {}).url || '';
     return o;
   });
 }
-// While the app is open, look in cloud now and then and slot new videos in by themselves
+// While the app is open, look for new videos now and then and slot new videos in by themselves
 const DR = { at: Date.now(), busy: false };
-async function refreshDrive(min) {
-  if (!S.driveMode || S.offline || DR.busy || document.hidden || Date.now() - DR.at < (min || 20000)) return;
+async function refreshLib(min) {
+  if (!S.libMode || S.offline || DR.busy || document.hidden || Date.now() - DR.at < (min || 20000)) return;
   DR.busy = true; DR.at = Date.now();
   try {
-    const files = await driveFiles(), sig = l => l.map(m => m.driveFile + '|' + m.title).sort().join();
-    const list = driveList(files), had = new Set(S.movies.map(m => m.driveFile)), fresh = list.filter(m => !had.has(m.driveFile));
-    if (files.length && sig(list) !== sig(S.movies.filter(m => m.driveFile))) {
-      S.movies = [...list, ...S.movies.filter(m => !m.driveFile)]; try { saveCache(); } catch {}
+    const files = await libFiles(), sig = l => l.map(m => m.srcId + '|' + m.title).sort().join();
+    const list = libList(files), had = new Set(S.movies.map(m => m.srcId)), fresh = list.filter(m => !had.has(m.srcId));
+    if (files.length && sig(list) !== sig(S.movies.filter(m => m.srcId))) {
+      S.movies = [...list, ...S.movies.filter(m => !m.srcId)]; try { saveCache(); } catch {}
       if (!$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search' && S.view !== 'shorts') { const y = window.scrollY; render(); window.scrollTo(0, y); }
       if (fresh.length && $('#player').hidden) toast(fresh.length === 1 ? 'New: ' + fresh[0].title : fresh.length + ' new videos added');
     }
   } catch {} finally { DR.busy = false; }
 }
-setInterval(() => refreshDrive(60000), 65000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(refreshDrive, 800); });
+setInterval(() => refreshLib(60000), 65000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(refreshLib, 800); });
 // NEW tag on episodes: shown for a day after this device first sees them, or until they are started
 function newEps(eps) {
   let m = ls.get('gr-ep-seen', null); const first = !m, now = Date.now(); m = m || {}; let ch = first;
@@ -2114,18 +2071,18 @@ function newEps(eps) {
   if (ch) ls.set('gr-ep-seen', m);
   return x => now - (m[x.id] || 0) < 864e5;
 }
-async function enterDriveMode() {
-  if (S.driveMode) return true;
+async function enterLibMode() {
+  if (S.libMode) return true;
   let files = [];
   try {
-    files = await driveFiles();
-  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.driveFile); if (!SERVERLESS || !old.length || S1.code === 403) return false; if (!IS_DESKTOP && ls.get('gr-locked', 0)) { S1.code = 403; return false; } files = old.map(m => ({ id: m.driveFile, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
-  S.movies = driveList(files);
-  S.driveMode = true; S.offline = false; S.user = SERVERLESS ? { id: (FB.user() || {}).uid || 'drive', name: fbName(), email: (FB.user() || {}).email || '', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'drive', name: 'Guest' });
+    files = await libFiles();
+  } catch (e) { const old = ((ls.get('gr-cache', null) || {}).movies || []).filter(m => m.srcId); if (!SERVERLESS || !old.length || S1.code === 403) return false; if (!IS_DESKTOP && ls.get('gr-locked', 0)) { S1.code = 403; return false; } files = old.map(m => ({ id: m.srcId, name: m.title, saved: m })); toast('Offline. Showing your saved list.'); }
+  S.movies = libList(files);
+  S.libMode = true; S.offline = false; S.user = SERVERLESS ? { id: (FB.user() || {}).uid || 'guest', name: fbName(), email: (FB.user() || {}).email || '', tier: 'pro' } : (S.user || ls.get('gr-user', null) || { id: 'guest', name: 'Guest' });
   S.st = normState(SERVERLESS ? (ls.get(fbKey(), null) || (() => { const old = ls.get('gr-local-state', null); if (old) { ls.del('gr-local-state'); ls.set('gr-fb-dirty-' + (FB.user() || {}).uid, 1); } return old; })() || (ls.get('gr-cache', null) || {}).st) : (S.st && S.st.profiles && S.st.profiles.length ? S.st : (ls.get('gr-cache', null) || {}).st));
-  if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }];
-  if (SERVERLESS) { try { await Promise.race([fbSyncDown(), sleep(6000)]); } catch (e) { if (e.expired) { S.driveMode = false; logout(true); return true; } } if (!S.st.profiles.length) S.st.profiles = [{ id: 'pdrive', name: S.user.name }]; }
-  if (!SERVERLESS) toast('GlassReel server is down. Playing straight from cloud storage.'); driveBanners();
+  if (!S.st.profiles.length) S.st.profiles = [{ id: 'pmain', name: S.user.name }];
+  if (SERVERLESS) { try { await Promise.race([fbSyncDown(), sleep(6000)]); } catch (e) { if (e.expired) { S.libMode = false; logout(true); return true; } } if (!S.st.profiles.length) S.st.profiles = [{ id: 'pmain', name: S.user.name }]; }
+  if (!SERVERLESS) toast('GlassReel server is down.');
   try { if (!$('#app').hidden) render(); else showWho(true); } catch { try { showWho(true); } catch {} }
   return true;
 }
@@ -2166,13 +2123,13 @@ function ask(title, msg, ok = 'OK', cancel = 'Cancel', input = null) {
 // ---------- screens ----------
 function show(id) { for (const s of ['setup', 'auth', 'who', 'app']) $('#' + s).hidden = s !== id; window.scrollTo(0, 0); }
 
-function saveCache() { try { ls.set('gr-cache', { base: S.base, user: S.user && { id: S.user.id }, movies: S.movies, st: S.st, ann: S.ann, driveStream: S.driveStream, at: Date.now() }); } catch {} }
+function saveCache() { try { ls.set('gr-cache', { base: S.base, user: S.user && { id: S.user.id }, movies: S.movies, st: S.st, ann: S.ann, onlineSrv: S.onlineSrv, at: Date.now() }); } catch {} }
 async function freshLoad(tries) {
   try {
     const me = await api('/api/me'); S.user = Object.assign({}, S.user, me.user); ls.set('gr-user', S.user);
     const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => S.ann), api('/api/info').catch(() => ({}))]);
     if (!Array.isArray(mv) || !me || !me.user) throw Object.assign(new Error('waking'), { net: true });
-    S.driveStream = !!(inf && inf.driveStream); S.gNeed = !!(inf && inf.googleNeeded); S.ann = an; S.movies = mv;
+    S.onlineSrv = !!(inf && inf.online); S.gNeed = !!(inf && inf.googleNeeded); S.ann = an; S.movies = mv;
     // Server is the truth. Only keep changes made on this screen while it was showing the saved copy (newest wins for progress).
     const fresh = normState(st);
     if (S.cacheDirty && S.st) {
@@ -2181,12 +2138,12 @@ async function freshLoad(tries) {
       for (const pid in lp) { sp[pid] = sp[pid] || {}; for (const id in lp[pid]) { const a = lp[pid][id], b = sp[pid][id]; if (!b || (a && (a.at || 0) > (b.at || 0))) sp[pid][id] = a; } }
     }
     const wasDirty = !!S.cacheDirty; S.cacheDirty = false;
-    S.st = fresh; S.fromCache = false; saveCache(); if (wasDirty) saveState(); driveBanners();
+    S.st = fresh; S.fromCache = false; saveCache(); if (wasDirty) saveState();
     try { if (!$('#app').hidden) checkReminders(); } catch {}
     if (!$('#app').hidden) { if (!topOv() && $('#player').hidden && S.view !== 'search') render(); try { paintMe(); } catch {} }
     else if (!$('#who').hidden) showWho();
   } catch (e) {
-    if ((e.status === 503 || ((e.net || e.status >= 500) && tries >= 2)) && !S.driveMode) { enterDriveMode(); return; }
+    if ((e.status === 503 || ((e.net || e.status >= 500) && tries >= 2)) && !S.libMode) { enterLibMode(); return; }
     if (e.net || (e.status && e.status >= 500)) { if (tries < 30) setTimeout(() => freshLoad(tries + 1), tries < 3 ? 3000 : 6000); else { if (tries === 30) toast('Can\u2019t reach GlassReel right now. Showing your saved list.'); setTimeout(() => freshLoad(31), 30000); } }
     else { S.fromCache = false; ls.set('gr-cache', null); showAuth(e.message); }
   }
@@ -2196,12 +2153,12 @@ let LOCK = null;
 function lockOut() {
   if (LOCK) return LOCK.p; if (IS_DESKTOP || !FB.has()) return Promise.resolve('');
   try { if (!$('#player').hidden) closePlayer(); } catch {} try { closeAllOv(); } catch {}
-  const live = S.driveMode, el = document.createElement('div'); el.id = 'lock'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  const live = S.libMode, el = document.createElement('div'); el.id = 'lock'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   const mine = (FB.user() || {}).email || '';
   el.innerHTML = `<div class="lkb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.8v2.4"/></svg><h1>You\u2019ve been locked out</h1><p>${isOwner() ? 'Your own email is missing from the access list. Add it back, then tap Try again.' : 'This account can\u2019t use GlassReel. If you think that\u2019s a mistake, ask the person who runs it.'}</p><small>${esc(mine)}</small><div><button class="btn pri" id="lkTry">Try again</button><button class="btn gl" id="lkOut">Sign out</button></div></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('locked'); setTimeout(() => { const b = el.querySelector('#lkTry'); b && b.focus(); }, 30);
   let done; const p = new Promise(r => done = r); LOCK = { p };
-  const end = v => { clearInterval(t); el.remove(); document.documentElement.classList.remove('locked'); LOCK = null; done(v); if (v === 'in' && live) { S.driveMode = false; boot(); } };
+  const end = v => { clearInterval(t); el.remove(); document.documentElement.classList.remove('locked'); LOCK = null; done(v); if (v === 'in' && live) { S.libMode = false; boot(); } };
   const test = async () => { await linkFiles(true); return S1.code === 200; };
   const t = setInterval(async () => { if (!document.hidden && await test()) end('in'); }, 60000);
   el.querySelector('#lkTry').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Checking\u2026'; if (await test()) return end('in'); b.disabled = false; b.textContent = 'Try again'; };
@@ -2209,31 +2166,31 @@ function lockOut() {
   return p;
 }
 async function boot() {
-  if (SERVERLESS) { if (!FB.has()) { S.driveMode = false; showAuth(); return; } while (!(await enterDriveMode())) {
+  if (SERVERLESS) { if (!FB.has()) { S.libMode = false; showAuth(); return; } while (!(await enterLibMode())) {
     if (S1.code === 403 && !IS_DESKTOP) { if (await lockOut() === 'out') return; continue; }
     else await ask('Can\u2019t load your movies', 'Check your internet connection, then try again.', 'Try again', null);
   } return; }
   if (IS_FILE && !S.base) { return connect(); }
-  if (!S.token) { try { await api('/api/info'); } catch (e) { if ((e.net || e.status >= 500) && await enterDriveMode()) return; } showAuth(); return; }
+  if (!S.token) { try { await api('/api/info'); } catch (e) { if ((e.net || e.status >= 500) && await enterLibMode()) return; } showAuth(); return; }
   // Instant open: show the last saved library straight away while the server answers (or wakes up).
   const cache = ls.get('gr-cache', null);
   const cacheOk = cache && cache.base === S.base && cache.user && S.user && cache.user.id === S.user.id && Array.isArray(cache.movies);
   if (cacheOk && !S.fromCache) {
-    S.fromCache = true; S.movies = cache.movies; S.st = normState(cache.st); S.ann = cache.ann || {}; S.driveStream = !!cache.driveStream; S.offline = false;
-    showWho(true); driveBanners();
+    S.fromCache = true; S.movies = cache.movies; S.st = normState(cache.st); S.ann = cache.ann || {}; S.onlineSrv = !!cache.onlineSrv; S.offline = false;
+    showWho(true);
     freshLoad(0);
     return;
   }
   try {
     const me = await api('/api/me'); S.user = me.user; ls.set('gr-user', S.user);
     const [mv, st, an, inf] = await Promise.all([api('/api/movies'), api('/api/state'), api('/api/announce').catch(() => ({})), api('/api/info').catch(() => ({}))]);
-    S.driveStream = !!(inf && inf.driveStream); S.gNeed = !!(inf && inf.googleNeeded);
+    S.onlineSrv = !!(inf && inf.online); S.gNeed = !!(inf && inf.googleNeeded);
     S.ann = an;
     S.movies = mv; S.st = normState(st); S.offline = false;
     saveCache();
-    showWho(true); driveBanners();
+    showWho(true);
   } catch (e) {
-    if ((e.net || e.status >= 500) && await enterDriveMode()) return;
+    if ((e.net || e.status >= 500) && await enterLibMode()) return;
     if (e.net) { if (S.user && isPlus() && hasDownloads()) { goOffline(); toast('You are offline. Showing your downloads.'); } else if (CLOUD) { show('setup'); $('#modePick').hidden = true; $('#finding').hidden = false; $('#findMsg').textContent = 'Can\u2019t reach GlassReel online. Check your internet, then tap Try again.'; $('#findBack').hidden = true; } else if (IS_FILE) { S.base = ''; connect(); } else showAuth(e.message); }
     else if (S.token) showAuth(e.message);
   }
@@ -2291,7 +2248,7 @@ $('#findBack').onclick = () => { try { NATIVE.stopFind(); } catch {} showSetup()
 $('#offlineBtn').onclick = () => goOffline();
 
 function showAuth(msg) {
-  if (SERVERLESS && FB.has()) { if (S.driveMode) { try { showWho(true); } catch {} } else boot(); return; }
+  if (SERVERLESS && FB.has()) { if (S.libMode) { try { showWho(true); } catch {} } else boot(); return; }
   show('auth'); try { showVerify(false); } catch {} $('#authBack').hidden = !(S.addingAcct && ACCTS().length); $('#authErr').textContent = msg || ''; $('#changeSrv').hidden = !IS_FILE || FIXED; $('#changeSrv').textContent = 'Change mode'; setAuthMode(S.signup);
   $('#authHint').textContent = SERVERLESS ? '' : S.mode === 'host' && !S.hasAdmin ? 'Create your admin account. Only you can upload movies.' : '';
 }
@@ -2309,7 +2266,7 @@ function setAuthMode(sign) {
 async function authWall() {
   const bg = $('#nfBg'); if (!bg || bg.dataset.done || bg.dataset.busy) return; bg.dataset.busy = '1';
   let pics = ((ls.get('gr-cache', null) || {}).movies || S.movies || []).map(m => m && (m.backdrop || m.poster)).filter(u => /^https?:/i.test(u || ''));
-  if (pics.length < 6) { try { await driveBanners(); pics = Object.values(DB.map || {}); } catch {} }
+  pics = pics.filter(u => !oldPic(u)); if (pics.length < 6) pics = pics.concat(SHOW_ART.map(x => x[1]));
   bg.dataset.busy = '';
   pics = [...new Set(pics)]; if (!pics.length) return;
   for (let i = pics.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pics[i], pics[j]] = [pics[j], pics[i]]; }
@@ -2325,7 +2282,7 @@ function showVerify(sent) {
 }
 $('#verCheck').onclick = async () => {
   const b = $('#verCheck'); b.disabled = true; $('#verErr').textContent = '';
-  try { if (await FB.checkVerified()) { S.addingAcct = false; S.driveMode = false; S.pid = ''; ls.del('gr-pid'); showVerify(false); b.disabled = false; return boot(); } $('#verErr').textContent = 'Not verified yet. Tap the link in the email first.'; }
+  try { if (await FB.checkVerified()) { S.addingAcct = false; S.libMode = false; S.pid = ''; ls.del('gr-pid'); showVerify(false); b.disabled = false; return boot(); } $('#verErr').textContent = 'Not verified yet. Tap the link in the email first.'; }
   catch (e) { $('#verErr').textContent = e.message; }
   b.disabled = false;
 };
@@ -2342,7 +2299,7 @@ $('#authForm').onsubmit = async e => {
   if (SERVERLESS) {
     try {
       const em = $('#uIn').value.trim().toLowerCase(), pw = $('#pIn').value;
-      if (S.signup) { await FB.signUp(em, pw); try { await FB.sendVerify(); } catch {} } else { await FB.signIn(em, pw); if (await FB.checkVerified()) { $('#pIn').value = ''; S.addingAcct = false; S.driveMode = false; S.pid = ''; ls.del('gr-pid'); btn.disabled = false; return boot(); } try { await FB.sendVerify(); } catch {} }
+      if (S.signup) { await FB.signUp(em, pw); try { await FB.sendVerify(); } catch {} } else { await FB.signIn(em, pw); if (await FB.checkVerified()) { $('#pIn').value = ''; S.addingAcct = false; S.libMode = false; S.pid = ''; ls.del('gr-pid'); btn.disabled = false; return boot(); } try { await FB.sendVerify(); } catch {} }
       $('#pIn').value = ''; showVerify(true);
     } catch (er) { $('#authErr').textContent = er.message; }
     btn.disabled = false; return;
@@ -2364,13 +2321,13 @@ function rememberAcct() {
 function forgetAcct(id) { ls.set('gr-accts', ACCTS().filter(a => a.user && a.user.id !== id)); }
 async function switchAcct(a) {
   if (!a) return; closeAllOv();
-  S.token = a.token; S.user = a.user; S.pid = ''; ls.set('gr-token', a.token); ls.set('gr-user', a.user); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false; S.driveMode = false;
+  S.token = a.token; S.user = a.user; S.pid = ''; ls.set('gr-token', a.token); ls.set('gr-user', a.user); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false; S.libMode = false;
   await boot();
 }
 function drawAccts() {
-  const box = $('#acctRow'); if (!box) return; if (S.user && S.token && !S.driveMode) rememberAcct();
+  const box = $('#acctRow'); if (!box) return; if (S.user && S.token && !S.libMode) rememberAcct();
   if (SERVERLESS && S.user && FB.has()) { box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.email || S.user.name)}</b></div><button class="btn gl small" id="otherAcct">Sign out</button>`; $('#otherAcct').onclick = () => logout(); return; }
-  if (!S.user || S.driveMode) { box.innerHTML = S.driveMode ? (SERVERLESS ? '' : '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>') : ''; return; }
+  if (!S.user || S.libMode) { box.innerHTML = S.libMode ? (SERVERLESS ? '' : '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>') : ''; return; }
   const others = ACCTS().filter(a => a.user && a.user.id !== S.user.id && (!a.base || a.base === S.base));
   box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.name || S.user.username || '')}</b></div>`
     + (others.length ? `<div class="accts">${others.map((a, i) => `<button class="acct" data-acct="${i}"><b>${esc(String(a.user.name || '?').slice(0, 1).toUpperCase())}</b>${esc(a.user.name || a.user.username || 'Account')}</button>`).join('')}</div>` : '')
@@ -2391,12 +2348,12 @@ function deleteAccount() {
     go.disabled = true; ov.querySelector('#delErr').textContent = '';
     try { await FB.remove(pw.value); } catch (e) { ov.querySelector('#delErr').textContent = e.message; go.disabled = false; return; }
     try { const u = ls.get('gr-fb-gone', null); ls.del('gr-pid'); } catch {}
-    closeOv(ov); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; closeAllOv(); S.signup = false; showAuth(''); toast('Your account was deleted.');
+    closeOv(ov); S.libMode = false; S.st = null; S.user = null; S.pid = ''; closeAllOv(); S.signup = false; showAuth(''); toast('Your account was deleted.');
   };
   pw.onkeydown = e => { if (e.key === 'Enter') go.click(); };
 }
 function logout(expired) {
-  if (SERVERLESS) { if (FB.has()) { try { if (!expired) FB.push(S.st).catch(() => {}); } catch {} } FB.clear(); ls.del('gr-locked'); S.driveMode = false; S.st = null; S.user = null; S.pid = ''; ls.del('gr-pid'); closeAllOv(); S.signup = false; showAuth(expired ? 'Please sign in again.' : ''); try { $('#uIn').value = ''; $('#pIn').value = ''; } catch {} return; }
+  if (SERVERLESS) { if (FB.has()) { try { if (!expired) FB.push(S.st).catch(() => {}); } catch {} } FB.clear(); ls.del('gr-locked'); S.libMode = false; S.st = null; S.user = null; S.pid = ''; ls.del('gr-pid'); closeAllOv(); S.signup = false; showAuth(expired ? 'Please sign in again.' : ''); try { $('#uIn').value = ''; $('#pIn').value = ''; } catch {} return; }
   if (S.user) forgetAcct(S.user.id);
   if (S.token && !expired) api('/api/logout', { method: 'POST' }).catch(() => {});
   S.token = ''; S.user = null; S.pid = ''; ls.del('gr-token'); ls.del('gr-user'); ls.del('gr-pid'); ls.del('gr-cache'); S.fromCache = false;
@@ -2491,7 +2448,7 @@ async function refreshData(force) {
 setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 45000);
 function enterApp() { applyTheme(); markSeen(); refreshData(true); show('app'); setView(S.offline ? 'downloads' : 'home'); if (!S.offline) { startCastLink(); setTimeout(checkReminders, 1200); } }
 function setView(v) {
-  if (v === 'series' || v === 'home') setTimeout(refreshDrive, 300);
+  if (v === 'series' || v === 'home') setTimeout(refreshLib, 300);
   if (v === 'superpipe') { openSuperPipe(); return; }
   S.view = v;
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
@@ -2504,13 +2461,13 @@ function setView(v) {
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
   paintMe(p);
-  $('#adminBtn').hidden = !(isAdmin() || (S.driveMode && isOwner())) || (S.offline && !S.driveMode) || isKids();
+  $('#adminBtn').hidden = !(isAdmin() || (S.libMode && isOwner())) || (S.offline && !S.libMode) || isKids();
   render(); placePill(); window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setView(b.dataset.go); });
 $('#meBtn').onclick = () => setView('account');
 $('#randBtn').onclick = () => { const pool = S.movies.filter(m => m.ready && !m.short); if (!pool.length) return toast('No movies yet'); openDetail(pool[Math.floor(Math.random() * pool.length)].id); };
-$('#adminBtn').onclick = () => (S.driveMode && !isAdmin()) ? openDriveAdd() : openAdmin();
+$('#adminBtn').onclick = () => (S.libMode && !isAdmin()) ? openAddInfo() : openAdmin();
 
 let seenBefore = 0;
 function markSeen() { const k = 'gr-seen-' + S.pid; seenBefore = ls.get(k, 0) || Date.now(); ls.set(k, Date.now()); }
@@ -2689,7 +2646,7 @@ function openShortsBatch() {
     <h2 style="margin:0;font-size:clamp(24px,5vw,32px);padding-right:52px">Add Shorts</h2>
     <p class="mute small" style="margin:0">Pick up to ${SH_MAX} vertical videos at once. Give each one a title, then tap Upload all. They upload one after another.</p>
     <input class="input" id="shChan" maxlength="60" placeholder="Channel or artist for these Shorts (optional)">
-    ${S.driveStream ? '<p class="mute small" style="margin:0">Uploading Shorts isn\u2019t available on the online server yet, because it has no room to store videos. Movies from cloud storage work.</p>' : `<button class="btn pri" id="shPick">${ICON.up}Choose up to ${SH_MAX} videos</button>`}
+    ${S.onlineSrv ? '<p class="mute small" style="margin:0">Uploading Shorts isn\u2019t available on the online server yet, because it has no room to store videos.</p>' : `<button class="btn pri" id="shPick">${ICON.up}Choose up to ${SH_MAX} videos</button>`}
     <div class="sbatch" id="shList"></div>
     <div class="err" id="shErr"></div>
     <div id="shProg" hidden><div class="dl-prog" style="height:10px"><i id="shBar"></i></div><p class="mute small" id="shTxt"></p></div>
@@ -2904,7 +2861,7 @@ function renderHome(main, readyAll) {
   const ready = S.hcat ? readyAll.filter(m => m.genre === S.hcat) : readyAll;
   const prog = S.st.prog[S.pid] || {};
   const feat = ready.filter(m => m.featured);
-  const heroList = (feat.length ? feat.slice() : ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || b.created - a.created)).slice(0, 6);
+  const heroList = (feat.length ? feat.slice() : ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || b.created - a.created)).filter(m => !OFF_BANNER.test(m.title)).slice(0, 6);
   const cont = ready.filter(m => prog[m.id] && prog[m.id].d && prog[m.id].t / prog[m.id].d < .97).sort((a, b) => prog[b.id].at - prog[a.id].at);
   const my = (S.st.list[S.pid] || []).map(id => ready.find(m => m.id === id)).filter(Boolean);
   const genres = [...new Set(ready.map(m => m.genre).filter(Boolean))].sort();
@@ -3028,7 +2985,7 @@ function renderAccount() {
   const main = $('#main'); const p = prof();
   main.innerHTML = `<div class="view"><h1>${isCin() ? 'Settings' : 'Account'}</h1>${isCin() ? `<div class="chips" style="margin-bottom:14px">${SET.shortsTab ? '<button class="chip" data-go="shorts">Shorts</button>' : ''}${TV ? '' : '<button class="chip" data-go="downloads">Downloads</button>'}<button class="chip" data-go="search">Search</button></div>` : ''}<div class="acc">
    <div class="glass"><div style="display:flex;gap:14px;align-items:center">${S.user && S.user.avatarV ? `<img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}" style="width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none">` : (p ? avatar(p, 56).replace('class="av"', 'class="av" style="border-radius:16px;font:800 24px Outfit;display:grid;place-items:center"') : '')}<div><h3>${esc(S.user ? S.user.name : '')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><div class="mute small">${isAdmin() ? 'Owner account' : isPlus() ? 'Plus member' : 'Free account'}${p ? ' · watching as ' + esc(p.name) : ''}</div></div></div>
-    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${(isAdmin() || (S.driveMode && isOwner())) && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}${S.driveMode && !isAdmin() ? 'Add movies and banners' : 'Add or edit movies'}</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
+    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${(isAdmin() || (S.libMode && isOwner())) && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}${S.libMode && !isAdmin() ? 'Add movies and banners' : 'Add or edit movies'}</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
    ${S.offline ? '' : `<div class="glass"><h3>More</h3><div class="rowx"><button class="btn gl sm" id="acHist">Watch history</button>${isAdmin() ? '<button class="btn gl sm" id="acGemini">Gemini key</button>' : ''}<button class="btn gl sm" id="acSubs">Subscriptions</button><button class="btn gl sm" id="acParty">Join a watch party</button><button class="btn gl sm" id="acPin">${S.st.parentPin ? 'Change parent PIN' : 'Set a parent PIN'}</button>${isAdmin() ? '<button class="btn gl sm" id="acPays">Payments (test)</button><button class="btn pri sm" id="acTools">Owner tools</button>' : ''}</div></div>`}
    <div class="glass"><h3>Theme</h3><p class="mute small" style="margin:0">Just for ${esc(p ? p.name : 'this profile')}.</p>
     <div class="themes" role="group" aria-label="Theme">${Object.entries(THEMES).map(([k, t]) => `<button data-th="${k}" aria-pressed="${((p && p.theme) || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 70%)"></i>${t.n}</button>`).join('')}</div>
@@ -3052,7 +3009,7 @@ function renderAccount() {
   main.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { if (!p) return; p.glass = b.dataset.gl; saveState(); applyTheme(); render(); });
   const rq = $('#rqGo'); if (rq) { const loadRq = async () => { try { const l = await api('/api/requests'); $('#rqList').innerHTML = l.length ? l.map(r => `<div class="small" style="display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)"><span style="flex:1">${esc(r.title)}</span><span class="${r.status === 'added' ? '' : 'mute'}" style="${r.status === 'added' ? 'color:#7ce38b;font-weight:700' : ''}">${r.status === 'added' ? 'Added' : r.status === 'declined' ? 'Not available' : 'Waiting'}</span></div>`).join('') : ''; } catch {} };
     loadRq(); rq.onclick = async () => { const t = $('#rqT').value.trim(); if (!t) return toast('Type a movie name'); try { await api('/api/requests', { method: 'POST', body: { title: t, note: $('#rqN').value.trim() } }); $('#rqT').value = ''; $('#rqN').value = ''; toast('Request sent'); loadRq(); } catch (e) { toast(e.message); } }; }
-  const a2 = $('#adm2'); if (a2) a2.onclick = () => (S.driveMode && !isAdmin()) ? openDriveAdd() : openAdmin();
+  const a2 = $('#adm2'); if (a2) a2.onclick = () => (S.libMode && !isAdmin()) ? openAddInfo() : openAdmin();
   const chPhotoBtn = $('#chPhoto'), photoInput = $('#photoIn');
   if (chPhotoBtn && photoInput) {
     chPhotoBtn.onclick = () => photoInput.click();
@@ -3088,7 +3045,6 @@ function openSettings() {
    <div class="modes">${UI_MODES.map(([k, n, d, bg, nav, card]) => `<button class="modecard" data-k="mode" data-v="${k}" aria-pressed="${(UI_MODES.some(x => x[0] === SET.mode) ? SET.mode : 'liquid') === k}"><div class="mp" style="${bg}"><i class="n" style="${nav}"></i><i class="c1" style="${card}"></i><i class="c2" style="${card}"></i><i class="c3" style="${card}"></i><i class="t" style="${nav}"></i></div><b>${n}</b><span>${d}</span></button>`).join('')}</div>
    ${(() => { const cur = (SET.accent || (THEMES[SET.theme || (prof() || {}).theme] || THEMES.crimson).acc).toLowerCase(); const top = ['#e50914', '#3d8bff', '#22c55e', '#a855f7', '#f59e0b']; const more = ['#ff4d8d', '#22d3ee', '#14b8a6', '#facc15', '#f97316', '#6366f1', '#ec4899', '#84cc16', '#ffffff', '#94a3b8']; const sw = c => `<button class="accsw${cur === c ? ' on' : ''}" data-accc="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${cur === c}"></button>`; return `<div class="setrow accrow"><div style="flex:1;min-width:140px"><b>Accent colour</b><div class="mute small">Buttons and highlights</div></div><div class="accbox">${top.map(sw).join('')}<button class="accmore" data-accmore aria-label="More colours" aria-expanded="false">▾</button></div><div class="accfull" hidden>${more.map(sw).join('')}<label class="accpick" title="Any colour"><input type="color" data-acc value="${esc(cur)}" aria-label="Pick any colour">＋</label>${SET.accent ? '<button class="btn gl sm" data-accx>Reset</button>' : ''}</div></div>`; })()}
    ${row('Text size', '', seg('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
-   ${NATIVE && NATIVE.gStatus && isOwner() ? `<h3 class="sech">Uploads</h3><div id="gaBox" class="setrow" style="flex-direction:column;align-items:stretch;gap:10px"><div id="gaStat" class="mute small">…</div><div id="gaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div>` : ''}
    <h3 class="sech">Playback</h3>
    ${row('Default speed', 'Every movie starts at this speed.', `<select class="input" data-p="speed" style="width:auto;min-height:42px">${[[0.75, '0.75×'], [1, '1×'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']].map(([v, n]) => `<option value="${v}" ${SET.speed == v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
    ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
@@ -3104,22 +3060,6 @@ function openSettings() {
    ${tog('hideDone', 'Hide movies I\u2019ve finished', 'They still show in My List and Watch history')}
    ${NATIVE && NATIVE.getBootStart && isAdmin() && !CLOUD ? `<h3 class="sech">This phone</h3>${row('Start sharing when the phone turns on', 'GlassReel starts hosting after a restart, so movies are ready without opening the app.', `<label class="sw"><input type="checkbox" data-nb ${NATIVE.getBootStart() ? 'checked' : ''} aria-label="Start sharing when the phone turns on"><span></span></label>`)}
     <p class="mute small" style="margin:0 0 10px">Tip: add the GlassReel tile to your Quick Settings to open it with one tap.</p>` : ''}
-   <div id="dfBox">${isAdmin() && !S.offline ? `<h3 class="sech">Movie folder</h3>
-    <p class="mute small" style="margin:0 0 10px">Only you can change this. Movies in your shared movies folder are added automatically every 6 hours, and when you tap Scan now. Share the folder as “Anyone with the link” first.</p>
-    ${S.driveStream ? `<div class="glass" id="gBox" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Google account</b><p class="mute small" id="gStat" style="margin:6px 0 10px">Checking\u2026</p><div class="rowx" style="margin:0"><button class="btn pri sm" id="gIn" hidden>Sign in with Google</button><button class="btn gl sm" id="gOut" hidden>Disconnect</button></div><p class="mute small" style="margin:10px 0 0">Movies then play through GlassReel signed in as you, so Google doesn\u2019t block them. Friends never see your account. Read-only: GlassReel can never change or delete your files. Do this on a laptop or phone browser, not inside the app.</p></div>` : ''}
-    <div class="formcol">
-     <input class="input" id="dfFolder" placeholder="Paste the folder link from cloud storage" maxlength="400" inputmode="url">
-     <input class="input" id="dfKey" type="password" autocomplete="off" placeholder="Google API key (paste once, then leave blank)" maxlength="200">
-     <div class="rowx" style="margin:0"><button class="btn pri sm" id="dfSave">Save and scan</button><button class="btn gl sm" id="dfScan">Scan now</button></div>
-     <p class="small" id="dfStatus" style="margin:0;color:var(--mut)">Loading…</p>
-     <details class="small mute"><summary>How to get a Google API key (free, about 5 minutes)</summary>
-      <ol style="padding-left:20px;margin:8px 0 0">
-       <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> and create a project.</li>
-       <li>Go to APIs &amp; Services, then Library, and turn on “files API”.</li>
-       <li>Go to Credentials, tap Create credentials, then API key.</li>
-       <li>Paste the key here once. GlassReel keeps it on your phone.</li>
-      </ol></details>
-    </div>` : ''}</div>
    ${NATIVE && NATIVE.uiVersion ? `<h3 class="sech">Updates</h3>${row('App screens', 'Version ' + NATIVE.uiVersion() + '. New looks and fixes download by themselves when the app opens.', '<button class="btn gl sm" id="otaBtn">Check now</button>')}${NATIVE.installApk ? row('App', 'Version ' + NATIVE.appVersion() + '. Bigger updates, like a new home-screen icon, install with one tap.', '<button class="btn gl sm" id="apkBtn">Check for app update</button>') : ''}` : ''}
    <div class="rowx" style="margin-top:18px"><button class="btn gl sm" id="setReset">Reset to defaults</button></div>
    </div>`;
@@ -3138,41 +3078,10 @@ function openSettings() {
   ov.querySelector('[data-s]').onchange = e => { SET.sort = e.target.value; S.bs = undefined; saveSet(); render(); };
   ov.querySelectorAll('[data-anim]').forEach(b => b.onclick = () => { const a = ANIM_THEMES.find(x => x[0] === b.dataset.anim); if (!a) return; if (!paidFx()) { closeSet(ov); return openPlus('Animated themes are part of the paid plans.'); } SET.theme = a[2]; SET.fx = a[3]; SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); toast(a[1] + ' is on'); });
   ov.querySelectorAll('[data-s2]').forEach(sel => sel.onchange = () => { if (sel.dataset.s2 === 'fx' && fxLocked(sel.value)) { sel.value = SET.fx || 'off'; closeSet(ov); return openPlus('This moving background is part of the paid plans.'); } SET[sel.dataset.s2] = sel.value; if (sel.dataset.s2 === 'theme') SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); });
-  wireDrive(ov);
   ov.querySelectorAll('[data-glset]').forEach(b => b.onclick = () => { const pp = prof(); if (!pp) return; pp.glass = b.dataset.glset; saveState(); applyTheme(); ov.querySelectorAll('[data-glset]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const ob = ov.querySelector('#otaBtn'); if (ob) ob.onclick = () => { ob.disabled = true; ob.textContent = 'Checking…'; NATIVE.otaCheck(); };
   const ab = ov.querySelector('#apkBtn'); if (ab) ab.onclick = () => apkCheck(true);
   ov.querySelector('#setReset').onclick = () => { SET = Object.assign({}, SET_DEF); S.bs = undefined; saveSet(); closeSet(ov); openSettings(); render(); toast('Settings reset'); };
-}
-
-function wireDrive(ov) {
-  const box = ov.querySelector('#dfBox'); if (!box || !box.innerHTML.trim()) return;
-  const st = ov.querySelector('#dfStatus'), fo = ov.querySelector('#dfFolder'), ke = ov.querySelector('#dfKey');
-  let timer = null;
-  const show = i => {
-    st.textContent = i.status + (i.hasKey || S.driveStream ? '' : ' Add your Google API key to start.');
-    clearTimeout(timer); if (i.scanning) timer = setTimeout(load, 2500);
-  };
-  const load = async () => { try { show(await api('/api/drive')); } catch (e) { st.textContent = e.message; } };
-  ov.querySelector('#dfSave').onclick = async () => {
-    const folder = fo.value.trim(); if (!folder) return toast('Paste the folder link first');
-    st.textContent = 'Saving…';
-    try { show(await api('/api/drive', { method: 'POST', body: { folder, key: ke.value.trim() } })); ke.value = ''; fo.value = ''; toast('Folder saved. Scanning now.'); }
-    catch (e) { st.textContent = e.message; }
-  };
-  const gb = ov.querySelector('#gBox');
-  if (gb) {
-    const gs = ov.querySelector('#gStat'), gi = ov.querySelector('#gIn'), go = ov.querySelector('#gOut');
-    const gshow = i => {
-      gi.hidden = !i.configured || i.connected; go.hidden = !i.connected;
-      gs.textContent = !i.configured ? 'Google sign-in isn\u2019t set up on the server yet.' : i.connected ? 'Connected' + (i.email ? ' as ' + i.email : '') + '. Movies stream through GlassReel.' : 'Not connected. Movies play straight from cloud, and Google sometimes blocks them.';
-    };
-    api('/api/google').then(gshow).catch(e => { gs.textContent = e.message; });
-    gi.onclick = async () => { try { const r = await api('/api/google/start', { method: 'POST' }); if (IS_FILE) { toast('Open GlassReel in a web browser to sign in with Google.'); return; } location.href = r.url; } catch (e) { toast(e.message); } };
-    go.onclick = async () => { if (!await ask('Disconnect Google?', 'Movies will go back to playing straight from cloud.', 'Disconnect', 'Cancel')) return; try { gshow(await api('/api/google/disconnect', { method: 'POST' })); toast('Disconnected'); } catch (e) { toast(e.message); } };
-  }
-  ov.querySelector('#dfScan').onclick = async () => { try { show(await api('/api/drive/scan', { method: 'POST' })); toast('Scanning the folder'); } catch (e) { st.textContent = e.message; } };
-  load();
 }
 
 async function changePw() {
@@ -3287,7 +3196,7 @@ document.addEventListener('click', e => {
 // the show's picture is only used when an episode has no picture of its own, never while one is still loading
 function standIn(im) { const b = im.closest && im.closest('[data-art]'); if (b) { b.style.backgroundImage = `url('${b.dataset.art.replace(/'/g, '%27')}')`; b.classList.remove('wait'); } }
 function frameFail(im) { const b = (im.dataset.b || '').split('|').filter(Boolean); if (b.length) { im.src = b.shift(); im.dataset.b = b.join('|'); } else { standIn(im); im.remove(); } }
-// ---------- pictures of each video, kept in the private bucket (pics/...). cloud's own preview is the backup ----------
+// ---------- pictures of each video, private, only for signed-in people ----------
 const picHour = '3-' + Math.floor(Date.now() / 36e5); // a picture you replace shows up within the hour
 const PIC = {}; // picture -> { p: promise, url, at }
 // pictures are also saved on this device, so they show at once the next time
@@ -3295,7 +3204,7 @@ const PICDB = { db: null,
   open() { return this.db || (this.db = new Promise(ok => { let t = setTimeout(() => ok(null), 1500); const end = v => { clearTimeout(t); ok(v); }; try { const q = indexedDB.open('gr-pics', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => end(q.result); q.onerror = q.onblocked = () => end(null); } catch { end(null); } })); },
   async get(k) { const d = await this.open(); if (!d) return null; return new Promise(ok => { const t = setTimeout(() => ok(null), 1500); try { const q = d.transaction('p').objectStore('p').get(k); q.onsuccess = () => { clearTimeout(t); ok(q.result || null); }; q.onerror = () => ok(null); } catch { ok(null); } }); },
   async put(k, v) { const d = await this.open(); if (!d) return; try { d.transaction('p', 'readwrite').objectStore('p').put(v, k); } catch {} } };
-const picKey = m => { const k = m && m.driveFile && R2K[m.driveFile]; return k && k.startsWith('movies/') && (IS_DESKTOP || (LINK_BASE && FB.has())) ? 'pics/' + k.slice(7) + '.jpg' : ''; };
+const picKey = m => { const k = m && m.srcId && R2K[m.srcId]; return k && k.startsWith('movies/') && (IS_DESKTOP || (LINK_BASE && FB.has())) ? 'pics/' + k.slice(7) + '.jpg' : ''; };
 async function getPic(k) {
   const r = IS_DESKTOP ? await fetch(r2Url(k) + '?d=' + picHour) : await fetch(LINK_BASE + '/pic?k=' + encodeURIComponent(k) + '&d=' + picHour, { headers: { authorization: 'Bearer ' + await FB.token() } });
   if (!r.ok) return null; const buf = await r.arrayBuffer(); if (buf.byteLength < 100) return null; PICDB.put(k, { buf, hour: picHour }); return buf;
@@ -3331,7 +3240,7 @@ function vidPic(m, attrs = '') {
 let picBusy = false;
 async function fillBackdrops() {
   if (picBusy || S.offline) return; picBusy = true; let ch = false;
-  try { for (const m of S.movies.filter(x => x.driveFile && !isEp(x) && !webPic(x.poster) && !webPic(x.backdrop) && picKey(x))) { const u = await loadPic(picKey(m)); if (u) { m.backdrop = u; ch = true; } } } finally { picBusy = false; }
+  try { for (const m of S.movies.filter(x => x.srcId && !isEp(x) && !webPic(x.poster) && !webPic(x.backdrop) && picKey(x))) { const u = await loadPic(picKey(m)); if (u) { m.backdrop = u; ch = true; } } } finally { picBusy = false; }
   if (ch && !$('#app').hidden && !topOv() && $('#player').hidden && S.view !== 'search' && S.view !== 'shorts') { const y = window.scrollY; render(); window.scrollTo(0, y); }
 }
 setInterval(fillBackdrops, 20000); setTimeout(fillBackdrops, 6000);
@@ -3341,7 +3250,7 @@ function renderSeries(main, ready) {
   const pr = S.st.prog[S.pid] || {}, done = stMap('done');
   const info = shows.map(show => {
     const eps = all.filter(m => m.show === show).sort(epSort), seasons = [...new Set(eps.map(x => x.season || 1))].sort((a, b) => a - b), n = eps.length ? showNext(show) : null, nx = n && eps.includes(n) ? n : eps[0];
-    const tabs = Array.from({ length: Math.max(1, ...seasons) }, (_, k) => k + 1); // seasons not in cloud yet still get a button
+    const tabs = Array.from({ length: Math.max(1, ...seasons) }, (_, k) => k + 1); // seasons not added yet still get a button
     if (!tabs.includes(sel[show])) sel[show] = (nx && nx.season) || 1;
     const art = S.offline ? '' : bannerFor(show) ? mediaUrl(bannerFor(show)) : eps.length ? webPic(eps[0].frame) || poster(eps[0]) : '';
     const logo = !!art && SHOW_ART.some(([re, , named]) => named && re.test(show));
@@ -3507,7 +3416,7 @@ async function playNow(m, forceWeb) {
   if (!P.m) return;
   await ensureStream(m);
   // Android's own player can sit on "loading" forever with these videos, so phones and tablets use the player in these screens
-  const webEp = !local && !!m.driveFile;
+  const webEp = !local && !!m.srcId;
   if (NATIVE && NATIVE.playNative && !forceWeb && !webEp) {
     // Hand the movie to Android's own player: smoother, and it plays Dolby (AC3/E-AC3) sound the web player can't
     const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? pr0.t : 0; P.startAt = null;
@@ -3614,20 +3523,19 @@ vid.onended = () => {
   $('#nuNo').onclick = () => { clearInterval(P.nuT); closePlayer(); };
 };
 function goNext(nx) { $('#nextUp').hidden = true; closePlayer(); play(nx); }
-// Loading with a timeout: try the second Google address once, then show a retry instead of spinning forever
+// Loading with a timeout: try the second route once, then show a retry instead of spinning forever
 let loadT = null, fbTried = false;
-const altUrl = m => m && !noDrive() && m.driveFile && !m.driveFile.startsWith('r2-') ? driveUrl(m.driveFile) : '';
 function startLoad(m, url, isFb) {
   clearTimeout(loadT); fbTried = !!isFb; vid.src = url; P.loadAt = Date.now(); P.logged = false;
   $('#ldv').hidden = false; $('#ldv').style.pointerEvents = 'none'; $('#ldv div').textContent = 'Loading…';
   if (!IS_DESKTOP) setTimeout(() => { if (P.m === m && vid.readyState < 2 && vid.getAttribute('src') === url) $('#ldv div').textContent = 'Still loading…'; }, 2500);
   loadT = setTimeout(() => {
     if (P.m !== m || vid.readyState >= 2) return;
-    vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx, nx === altUrl(m)); if (!P.wait) vid.play().catch(() => {}); return; }
+    vidLog('stuck'); const nx = isFb ? '' : nextSource(m); if (nx) { startLoad(m, nx); if (!P.wait) vid.play().catch(() => {}); return; }
     $('#ldv div').textContent = 'This video won\u2019t load. Tap to retry';
     $('#ldv').style.pointerEvents = 'auto';
     $('#ldv').onclick = () => { $('#ldv').onclick = null; startLoad(m, videoUrl(m)); vid.play().catch(() => {}); };
-  }, srcName(url) === 'bucket' ? 8000 : 16000);
+  }, srcName(url) === 'route 1' ? 8000 : 16000);
 }
 vid.onplaying = () => { if (!P.logged) { P.logged = true; vidLog('playing'); } clearTimeout(loadT); $('#ldv').hidden = true; $('#ldv').style.pointerEvents = 'none'; };
 const fmtT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
@@ -3635,8 +3543,8 @@ vid.addEventListener('timeupdate', () => { if (!TV) return; $('#tvCur').textCont
 vid.onwaiting = () => { $('#ldv').hidden = false; };
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
   vidLog('error');
-  const nxt = P.m.driveFile && !fbTried ? nextSource(P.m) : '';
-  if (nxt) { const m = P.m, at = vid.currentTime || 0; startLoad(m, nxt, nxt === altUrl(m)); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); if (!P.wait) vid.play().catch(() => {}); return; }
+  const nxt = P.m.srcId && !fbTried ? nextSource(P.m) : '';
+  if (nxt) { const m = P.m, at = vid.currentTime || 0; startLoad(m, nxt); if (at > 5) vid.addEventListener('loadedmetadata', () => { if (P.m === m) try { vid.currentTime = at; } catch {} }, { once: true }); if (!P.wait) vid.play().catch(() => {}); return; }
   const m = P.m; $('#ldv').hidden = true; closePlayer(); diagnose(m); };
 function closePlayer() {
   exitFullWeb();
@@ -3745,9 +3653,9 @@ function tvPlayerKey(k) {
 async function diagnose(m) {
   let msg = 'This movie could not play.';
   try {
-    const r = await fetch(videoUrl(m), IS_DESKTOP || m.driveFile ? { headers: { Range: 'bytes=0-1' } } : { method: 'HEAD' });
+    const r = await fetch(videoUrl(m), IS_DESKTOP || m.srcId ? { headers: { Range: 'bytes=0-1' } } : { method: 'HEAD' });
     let why = r.headers.get('X-Gr-Reason') || '';
-    if (!r.ok && m.driveFile) { try { const j = await r.clone().json(); why = (j.error && ((j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || j.error.message)) || why; } catch {} }
+    if (!r.ok && m.srcId) { try { const j = await r.clone().json(); why = (j.error && ((j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || j.error.message)) || why; } catch {} }
     if (/quota|rate|limit|download/i.test(why) && !/notFound/i.test(why)) { ask('Try again later', `"${m.title}" is busy right now. Other movies should still play.`, 'OK', ''); return; }
     if (r.status === 403 || r.status === 401) msg = `"${m.title}" isn\u2019t available right now. Try again in a minute.`;
     else if (r.status === 404) msg = isAdmin() ? `The video file for "${m.title}" is missing. Open it in Admin → Library and tap "Add video file".` : `"${m.title}" isn't ready yet. Ask the admin to add its video again.`;
@@ -3763,8 +3671,8 @@ window.onNativePlayerDone = (id, pos, dur, ended, error, what, extra, more) => {
     const m = S.movies.find(x => x.id === id) || P.native; P.native = null;
     if (m && !localFile(m.id) && linkFailed(m)) { toast('Trying the backup copy…'); if (pos > 5) P.startAt = pos; playNow(m); return; }
     if (m) {
-      // if Google itself refused the file, say so (the other player would just freeze on the same refusal)
-      const blocked = (m.driveFile && !localFile(m.id)) ? fetch(videoUrl(m), { headers: { Range: 'bytes=0-1' } }).then(r => r.status === 403 || r.status === 401 || r.status === 404).catch(() => false) : Promise.resolve(false);
+      // if the file itself was refused, say so (the other player would just freeze on the same refusal)
+      const blocked = (m.srcId && !localFile(m.id)) ? fetch(videoUrl(m), { headers: { Range: 'bytes=0-1' } }).then(r => r.status === 403 || r.status === 401 || r.status === 404).catch(() => false) : Promise.resolve(false);
       blocked.then(b => { if (b) { try { $('#player').hidden = true; document.body.style.overflow = ''; } catch {} diagnose(m); } else { toast('Trying the other player…'); playNow(m, true); } });
     }
     return;
@@ -3970,63 +3878,12 @@ async function autoFillMovie(mv) {
 const OWNER = 'mujjyali313@gmail.com';
 // Admin = signed in to GlassReel with the owner's email (same in every app: phone, tablet, TV, Windows)
 function isOwner() { const u = (FB.user && FB.user()) || {}; return !!(FB.has && FB.has()) && String(u.email || '').toLowerCase() === OWNER; }
-const UPL = { rows: {}, left: 0 };
-const pad2 = n => String(Math.max(0, n | 0)).padStart(2, '0');
-function upPicked(ov, list) {
-  const box = ov.querySelector('#upForm'); if (!box) return;
-  if (!list.length) { box.innerHTML = '<p class="mute small" style="margin:10px 0 0">No videos picked.</p>'; return; }
-  list.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
-  const shows = [...new Set(S.movies.filter(isEp).map(m => m.show))];
-  const ext = n => (String(n).match(/\.[a-z0-9]{2,4}$/i) || ['.mp4'])[0].toLowerCase();
-  const gb = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
-  box.innerHTML = `<div class="formcol" style="margin-top:12px">
-    <div class="seg2" role="radiogroup" style="display:flex;gap:8px"><button class="btn sm pri" data-kind="series" aria-pressed="true">Series episodes</button><button class="btn sm gl" data-kind="movie" aria-pressed="false">Movies</button></div>
-    <div id="upSer" class="formcol" style="gap:8px">
-      <label class="small">Series name<input id="upShow" list="upShows" value="${esc(shows[0] || 'Ninjago')}" autocomplete="off"><datalist id="upShows">${shows.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
-      <div style="display:flex;gap:10px"><label class="small" style="flex:1">Season<input id="upSeason" type="number" min="1" max="99" value="1" inputmode="numeric"></label><label class="small" style="flex:1">First episode<input id="upEp" type="number" min="1" max="999" value="1" inputmode="numeric"></label></div>
-    </div>
-    <div id="upRows" class="formcol" style="gap:8px">${list.map((f, i) => `<div class="glass uprow" data-tok="${esc(f.token)}" style="border-radius:12px;padding:10px"><div class="mute small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)} · ${gb(f.size || 0)}</div><input class="upT" placeholder="Episode title (optional)" value="" style="margin-top:6px"><div class="small upN" style="margin-top:6px"></div><div class="upBar" style="height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--acc)"></i></div><div class="small upS mute" style="margin-top:4px"></div></div>`).join('')}</div>
-    <button class="btn pri" id="upGo">Upload ${list.length} video${list.length === 1 ? '' : 's'}</button><p class="mute small" id="upMsg" style="margin:0"></p></div>`;
-  let kind = 'series';
-  const rows = [...box.querySelectorAll('.uprow')];
-  const names = () => rows.map((r, i) => { const f = list[i], t = r.querySelector('.upT').value.trim();
-    if (kind === 'movie') return (t || cleanTitle(f.name) || 'Movie') + ext(f.name);
-    const show = (box.querySelector('#upShow').value.trim() || 'Series'), se = +box.querySelector('#upSeason').value || 1, ep = (+box.querySelector('#upEp').value || 1) + i;
-    return `${show} S${pad2(se)}E${pad2(ep)}${t ? ' - ' + t : ''}${ext(f.name)}`; });
-  const draw = () => { const n = names(); rows.forEach((r, i) => { r.querySelector('.upN').textContent = 'Saves as: ' + n[i]; r.querySelector('.upT').placeholder = kind === 'movie' ? 'Movie name' : 'Episode title (optional)'; if (kind === 'movie' && !r.querySelector('.upT').value) r.querySelector('.upT').value = cleanTitle(list[i].name); }); box.querySelector('#upSer').hidden = kind !== 'series'; };
-  box.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; box.querySelectorAll('[data-kind]').forEach(x => { const on = x === b; x.className = 'btn sm ' + (on ? 'pri' : 'gl'); x.setAttribute('aria-pressed', on); }); if (kind === 'series') rows.forEach(r => { r.querySelector('.upT').value = ''; }); draw(); });
-  box.addEventListener('input', draw); draw();
-  box.querySelector('#upGo').onclick = () => {
-    const msg = box.querySelector('#upMsg');
-    let st = {}; try { st = JSON.parse(NATIVE.gStatus()); } catch {}
-    if (!st.in || !st.write) { msg.textContent = 'Sign in with the account that has your movies, tap Allow, then come back and tap Upload again.'; NATIVE.gSignInWrite(); return; }
-    const n = names(); let started = 0;
-    const clean = v => String(v).replace(/[|\\/:*?"<>]+/g, ' ').trim();
-    const dest = kind === 'movie' ? GDRIVE.folder : 'path:' + GDRIVE.folder + '|' + clean(box.querySelector('#upShow').value.trim() || 'Series') + '|Season ' + (+box.querySelector('#upSeason').value || 1);
-    rows.forEach((r, i) => { const tok = r.dataset.tok; UPL.rows[tok] = r; if (NATIVE.driveUpload(tok, n[i], dest)) { started++; r.querySelector('.upS').textContent = 'Waiting…'; } else r.querySelector('.upS').textContent = 'Pick this video again.'; });
-    UPL.left = started; box.querySelector('#upGo').disabled = true; box.querySelectorAll('input,[data-kind]').forEach(x => x.disabled = true);
-    msg.textContent = started ? `Uploading ${started}. You can leave this screen; a notification shows the progress.` : 'Nothing could start. Pick the videos again.';
-  };
-}
-window.onDriveUpload = (tok, pct, state, m) => {
-  if (state === 'root') { ls.set('gr-root', m); return; }
-  const r = UPL.rows[tok]; const bar = r && r.querySelector('.upBar i'), s = r && r.querySelector('.upS');
-  if (state === 'progress' && bar) { bar.style.width = pct + '%'; s.textContent = pct + '%'; }
-  if (state === 'done') { if (bar) { bar.style.width = '100%'; s.textContent = 'Uploaded'; } toast('Uploaded'); }
-  if (state === 'error') { if (s) s.textContent = /404/.test(m) ? 'This account can\u2019t add to the movies folder. Sign in with the account that has your movies.' : 'Failed: ' + m; }
-  if (state === 'done' || state === 'error') { UPL.left = Math.max(0, UPL.left - 1); if (!UPL.left) setTimeout(async () => { try { S.driveMode = false; await enterDriveMode(); render(); } catch {} }, 3000); }
-};
-function openDriveAdd() {
-  const link = id => 'https://drive.google.com/drive/folders/' + id;
+function openAddInfo() {
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 24px 24px">
    <h2 style="font-size:28px">Add movies and banners</h2>
-   <p class="mute small" style="margin:8px 0 16px">Put files in these folders and they show up here on their own.</p>
-   <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Movies</b><p class="mute small" style="margin:6px 0 10px">Drop the video in the movies folder.</p><a class="btn pri sm" href="${link(GDRIVE.folder)}" target="_blank" rel="noopener">Open the movies folder</a></div>
-   <div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px"><b>Banners</b><p class="mute small" style="margin:6px 0 10px">Drop a picture in the banners folder with exactly the same name as the movie. To change a banner, upload the new picture there (delete the old one).</p><a class="btn pri sm" href="${link(GBANNERS)}" target="_blank" rel="noopener">Open the banners folder</a></div>
-   ${isOwner() ? `<div class="glass" style="border-radius:16px;padding:14px;margin:0 0 12px" id="upBox"><b>Upload from this device</b>${NATIVE && NATIVE.driveUpload ? `<p class="mute small" style="margin:6px 0 10px">Pick videos from your gallery. They go straight into your movies folder, and keep uploading with the screen off.</p><button class="btn pri sm" id="upPick">Pick videos</button><div id="upForm"></div>` : `<p class="mute small" style="margin:6px 0 0">Install the newest GlassReel app on this device to upload from your gallery.</p>`}</div>` : ''}
-   <button class="btn gl" id="drRef">Refresh the list now</button><p class="mute small" id="drRefMsg" style="margin:8px 0 0"></p></div>`);
-  const up = ov.querySelector('#upPick'); if (up) up.onclick = () => { window.onNativePickedMany = list => upPicked(ov, list || []); NATIVE.pickVideosFrom('gallery'); };
-  ov.querySelector('#drRef').onclick = async () => { const m = ov.querySelector('#drRefMsg'); m.textContent = 'Checking…'; try { S.driveMode = false; await enterDriveMode(); m.textContent = 'Updated.'; try { render(); } catch {} } catch (e) { m.textContent = 'Couldn\u2019t refresh. Try again.'; } };
+   <p class="mute" style="margin:8px 0 16px">On your PC, run Upload GlassReel Movies. New videos and pictures show up here on their own.</p>
+   <button class="btn pri" id="drRef">Refresh the list now</button><p class="mute small" id="drRefMsg" style="margin:8px 0 0"></p></div>`);
+  ov.querySelector('#drRef').onclick = async () => { const m = ov.querySelector('#drRefMsg'); m.textContent = 'Checking\u2026'; try { S1.at = 0; const files = await libFiles(); S.movies = libList(files); saveCache(); m.textContent = 'Updated.'; try { render(); } catch {} } catch (e) { m.textContent = 'Couldn\u2019t refresh. Try again.'; } };
 }
 function openAdmin(edit) {
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div style="padding:26px 24px 24px">
@@ -4046,7 +3903,7 @@ function upForm(ov, edit) {
   const F = { file: null, duration: edit ? edit.duration : 0, posterUrl: '', backdropUrl: '', posterBlob: null, frameBlob: null };
   const b = ov.querySelector('#admBody');
   b.innerHTML = `<form id="upF" class="formcol">
-   <label class="glass" id="fCard" ${S.driveStream ? 'hidden' : ''} style="border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;cursor:pointer">${ICON.up}<span><b id="fName">${edit ? (edit.ready ? 'Replace video file (optional)' : 'Add the video file. It is missing') : 'Choose a movie file'}</b><br><span class="mute small" id="fInfo">MP4, MKV, MOV, AVI, WebM and more</span></span><input type="file" id="fIn" accept="video/*,.mkv,.mov,.avi,.m4v,.ts,.webm,.mp4" hidden></label>
+   <label class="glass" id="fCard" ${S.onlineSrv ? 'hidden' : ''} style="border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;cursor:pointer">${ICON.up}<span><b id="fName">${edit ? (edit.ready ? 'Replace video file (optional)' : 'Add the video file. It is missing') : 'Choose a movie file'}</b><br><span class="mute small" id="fInfo">MP4, MKV, MOV, AVI, WebM and more</span></span><input type="file" id="fIn" accept="video/*,.mkv,.mov,.avi,.m4v,.ts,.webm,.mp4" hidden></label>
    <div style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start">
     <div><div id="poPrev" style="aspect-ratio:2/3;border-radius:14px;background:rgba(255,255,255,.07) center/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></div>
      <label class="btn gl sm" style="width:100%;margin-top:8px">Own image<input type="file" id="poIn" accept="image/jpeg,image/png,image/webp" hidden></label>${edit && (edit.poster || edit.backdrop) ? '<button type="button" class="btn gl sm" id="poRm" style="width:100%;margin-top:8px">Remove picture</button>' : ''}
@@ -4076,8 +3933,7 @@ function upForm(ov, edit) {
    <label class="glass" style="border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 13h4M13 13h4M7 16h10"/></svg><span><b id="subName">${edit && edit.subs ? 'Subtitles added. Tap to replace' : 'Add subtitles (optional)'}</b><br><span class="mute small">.srt or .vtt file</span></span><input type="file" id="subIn" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden></label>
    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="mFeat" style="width:22px;height:22px;accent-color:var(--acc)"> Show in the big banner on Home</label>
    <div id="sndNote"></div>
-   ${S.driveStream && !edit ? '<div class="glass" style="border-radius:16px;padding:14px;margin:0" id="onlineNote"><b>Add movies from cloud storage</b><p class="mute small" style="margin:6px 0 10px">Put the video in your connected folder, then tap the button. New videos also get added on their own every few hours.</p><button type="button" class="btn pri sm" id="drScanNow">Check the folder now</button><p class="mute small" id="drScanMsg" style="margin:8px 0 0"></p><p class="mute small" style="margin:10px 0 0">Or paste a link to one video in the box further down.</p></div>' : ''}
-   <label class="f">${S.driveStream ? 'link to the video' : 'Or paste a link'}<input class="input" id="mDrive" placeholder="https://drive.google.com/file/d/…" maxlength="400" inputmode="url"><span class="mute small">${S.driveStream ? 'Nothing is uploaded. The movie plays from cloud.' : 'The file must be shared as “Anyone with the link”. The host downloads it for you.'}</span></label>
+   <label class="f">Or paste a link<input class="input" id="mLink" placeholder="https://" maxlength="400" inputmode="url"></label>
    <div id="upProg" hidden><div class="dl-prog" style="height:10px"><i id="upBar"></i></div><p class="mute small" id="upTxt"></p></div>
    <div class="err" id="upErr"></div>
    <button class="btn pri" type="submit" id="upGo">${edit ? 'Save changes' : 'Upload movie'}</button>${edit ? `<button class="btn gl" type="button" id="edDel">${ICON.trash}Delete this movie</button>` : ''}</form>`;
@@ -4112,15 +3968,6 @@ function upForm(ov, edit) {
     if (!/-->/.test(t)) { toast('That file has no subtitles in it.'); return; }
     F.subs = new Blob([t], { type: 'text/vtt' }); q('#subName').textContent = f.name;
   };
-  const dsn = q('#drScanNow'); if (dsn) dsn.onclick = async () => {
-    const msg = q('#drScanMsg'); dsn.disabled = true; msg.textContent = 'Checking your movies folder\u2026';
-    try {
-      let st = await api('/api/drive/scan', { method: 'POST' });
-      for (let i = 0; i < 30 && st.scanning; i++) { await sleep(1500); st = await api('/api/drive'); }
-      msg.textContent = /not connected|paste the folder/i.test(st.status || '') ? 'Connect your movies folder first: Settings, movies folder.' : (st.status || 'Done.'); S.movies = await api('/api/movies'); render();
-    } catch (e) { msg.textContent = /folder link|API key/i.test(e.message) ? 'Connect your movies folder first: Settings, movies folder.' : e.message; }
-    dsn.disabled = false;
-  };
   const prm = q('#poRm'); if (prm) prm.onclick = () => { F.removePoster = true; F.posterBlob = null; F.posterUrl = ''; F.backdropUrl = ''; setPrev(''); prm.textContent = 'Picture will be removed when you save'; prm.disabled = true; };
   q('#loIn').onchange = e => { const f = e.target.files[0]; if (!f) return; F.logoBlob = f; F.removeLogo = false; q('#loPrev').style.backgroundImage = `url('${URL.createObjectURL(f)}')`; };
   const lrm = q('#loRm'); if (lrm) lrm.onclick = () => { F.removeLogo = true; F.logoBlob = null; q('#loPrev').style.backgroundImage = ''; lrm.textContent = 'Logo will be removed when you save'; lrm.disabled = true; };
@@ -4144,8 +3991,8 @@ function upForm(ov, edit) {
   }
   q('#upF').onsubmit = async e => {
     e.preventDefault(); if (A.busy) return;
-    const driveUrl = q('#mDrive') ? q('#mDrive').value.trim() : '';
-    if (!edit && !F.file && !F.native && !driveUrl && !q('#mSoon').checked) { q('#upErr').textContent = S.driveStream ? 'Paste the link to the video.' : 'Choose a movie file or paste a link.'; return; }
+    const pasted = q('#mLink') ? q('#mLink').value.trim() : '';
+    if (!edit && !F.file && !F.native && !pasted && !q('#mSoon').checked) { q('#upErr').textContent = 'Choose a movie file or paste a link.'; return; }
     A.busy = true; q('#upGo').disabled = true; q('#upErr').textContent = ''; q('#upProg').hidden = false;
     const meta = { title: q('#mTitle').value.trim(), year: q('#mYear').value, genre: q('#mGenre').value.trim(), rating: q('#mRating').value.trim(), desc: q('#mDesc').value.trim(), featured: q('#mFeat').checked, collection: q('#mCol').value.trim(), duration: F.duration };
     if (F.audio) meta.audio = F.audio;
@@ -4158,7 +4005,7 @@ function upForm(ov, edit) {
       mv = edit ? await api('/api/movies/' + edit.id, { method: 'PATCH', body: meta }) : await api('/api/movies', { method: 'POST', body: meta });
       if (F.native) await nativeImport(F.native.token, mv.id, p => say(4 + p * 86, `Adding video… ${Math.round(p * 100)}%`));
       else if (F.file) { await putFile(`/api/movies/${mv.id}/video?name=${encodeURIComponent(F.file.name)}`, F.file, F.file.type || 'video/mp4', p => say(4 + p * 86, `Uploading video… ${Math.round(p * 100)}%`)); }
-      if (!edit && driveUrl && !F.file && !F.native) { say(4, S.driveStream ? 'Linking the movie from cloud storage…' : 'Pulling the movie from cloud storage… this can take a while'); await api(`/api/movies/${mv.id}/video-from-url`, { method: 'POST', body: { url: driveUrl } }); }
+      if (!edit && pasted && !F.file && !F.native) { say(4, 'Getting the movie… this can take a while'); await api(`/api/movies/${mv.id}/video-from-url`, { method: 'POST', body: { url: pasted } }); }
       say(92, 'Adding poster…');
       let official = false;
       if (F.removePoster && !F.posterUrl && !F.posterBlob) { await api(`/api/movies/${mv.id}/poster`, { method: 'DELETE' }).catch(() => {}); await api(`/api/movies/${mv.id}/backdrop`, { method: 'DELETE' }).catch(() => {}); }
@@ -4910,12 +4757,7 @@ function stopHold() { clearTimeout(G.holdT); if (!G.held) return; vid.playbackRa
 })();
 
 
-// Owner warning when the cloud storage sign-in has run out (movies won't play until it's renewed)
-function gNote() {
-  if (!S.gNeed || !isAdmin() || S.offline) return '';
-  return `<div class="announce glass" style="border-color:#ffc94d"><span style="font-size:22px">⚠️</span><span style="flex:1">Your cloud storage sign-in ran out, so movies won’t play for anyone. ${IS_FILE ? 'Open glassreel.onrender.com in a web browser and sign in again in Account, movies folder.' : 'Sign in again to fix it.'}</span>${IS_FILE ? '' : '<button class="btn light sm" id="gFix">Sign in</button>'}</div>`;
-}
-document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('#gFix'); if (!b) return; try { const r = await api('/api/google/start', { method: 'POST' }); location.href = r.url; } catch (err) { toast(err.message); } });
+function gNote() { return ''; }
 
 // genre tiles (shown big in the Cinema look)
 const GENRE_IC = { '': '🍿', action: '🎬', comedy: '😄', drama: '🎭', 'sci-fi': '🪐', scifi: '🪐', 'science fiction': '🪐', adventure: '⭐', horror: '👻', fantasy: '🐉', thriller: '💎', animation: '✨', family: '🏠', kids: '🧸', romance: '💖', documentary: '🎥', crime: '🕵️', mystery: '🔍', war: '⚔️', music: '🎵', musical: '🎵', western: '🤠', sport: '⚽', sports: '⚽', history: '📜', anime: '🌸' };
@@ -5031,7 +4873,7 @@ function forYou(ready) { return ready.filter(m => thumbOf(m.id) !== -1).map(m =>
 function cinHome(main, ready) {
   const prog = S.st.prog[S.pid] || {};
   const feat = ready.filter(m => m.featured);
-  const heroList = (feat.length ? feat.slice() : ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || b.created - a.created)).slice(0, 5);
+  const heroList = (feat.length ? feat.slice() : ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || b.created - a.created)).filter(m => !OFF_BANNER.test(m.title)).slice(0, 5);
   const cont = ready.filter(m => prog[m.id] && prog[m.id].d && prog[m.id].t / prog[m.id].d < .97).sort((a, b) => prog[b.id].at - prog[a.id].at);
   const top = ready.filter(m => m.views > 0).sort((a, b) => b.views - a.views || b.likes - a.likes).slice(0, 10);
   const trending = top.length >= 3 ? top : ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || b.created - a.created).slice(0, 15);
@@ -5476,45 +5318,11 @@ function detailMore(ov, m, box) {
 window.__auto = AUTO;
 try { if (NATIVE && NATIVE.downloadsInProgress) Object.assign(S.dlProg, JSON.parse(NATIVE.downloadsInProgress() || "{}")); } catch {}
 window.__gr = S;
-/* ---- Google sign-in on the phone / TV pairing ---- */
-(() => {
-  if (!(window.GlassReelNative && window.GlassReelNative.gStatus)) return;
-  const N = window.GlassReelNative; let pairMsg = '', tvCode = '';
-  const st = () => { try { return JSON.parse(N.gStatus()); } catch { return {}; } };
-  const draw = () => {
-    const box = document.getElementById('gaBox'); if (!box) return;
-    const i = st(), stat = box.querySelector('#gaStat'), b = box.querySelector('#gaBtns');
-    const bt = (id, t, cls) => `<button class="btn ${cls || ''}" id="${id}">${t}</button>`;
-    if (i.tv) {
-      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. You can upload videos from this device.' : 'Not signed in. Sign in on your phone, then pair it here. No typing on the TV.';
-      b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : '') + bt('gaTvPair', i.in ? 'Pair again' : 'Show pairing code', 'primary') + (tvCode ? `<span style="font-size:34px;font-weight:800;letter-spacing:.3em;margin-left:8px">${tvCode}</span>` : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
-    } else {
-      stat.textContent = i.in ? 'Signed in' + (i.email ? ' as ' + i.email : '') + '. You can upload videos from this device.' : 'Sign in to upload videos from this device.';
-      b.innerHTML = (i.in ? bt('gaOut', 'Sign out') : bt('gaIn', 'Sign in', 'primary')) + (i.in ? `<input class="input" id="gaCode" inputmode="numeric" maxlength="4" placeholder="TV code" style="width:110px;min-height:42px">` + bt('gaSend', 'Send to TV') : '') + (pairMsg ? `<span class="mute small">${pairMsg}</span>` : '');
-    }
-  };
-  window.onGoogle = () => { pairMsg = ''; draw(); };
-  window.onGPair = (k, v) => {
-    if (k === 'code') tvCode = v; else if (k === 'done') { tvCode = ''; pairMsg = 'Paired.'; try { toast('Signed in from your phone'); } catch {} }
-    else if (k === 'sent') { pairMsg = 'Sent. The TV is signed in.'; try { toast('Sent to the TV'); } catch {} }
-    else if (k === 'error') { pairMsg = v; }
-    draw();
-  };
-  document.addEventListener('click', async e => {
-    const t = e.target.closest && e.target.closest('#gaIn,#gaOut,#gaTvPair,#gaSend'); if (!t) return;
-    if (t.id === 'gaIn') N.gSignIn();
-    else if (t.id === 'gaOut') { if (!await ask('Sign out?', 'You won\u2019t be able to upload from this device until you sign in again.', 'Sign out', 'Cancel')) return; N.gSignOut(); }
-    else if (t.id === 'gaTvPair') { pairMsg = 'Waiting for your phone\u2026'; N.tvPairStart(); }
-    else if (t.id === 'gaSend') { const c = (document.getElementById('gaCode') || {}).value || ''; if (!/^\d{4}$/.test(c.trim())) { pairMsg = 'Type the 4 numbers shown on the TV.'; return draw(); } pairMsg = 'Looking for the TV\u2026'; N.phonePair(c.trim()); }
-    draw();
-  });
-  new MutationObserver(() => { if (document.getElementById('gaBox') && !document.getElementById('gaBox').dataset.d) { document.getElementById('gaBox').dataset.d = 1; draw(); } }).observe(document.body, { childList: true, subtree: true });
-})();
 
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 129; // filled in when published
+const UI_V = 130; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
