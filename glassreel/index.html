@@ -755,6 +755,34 @@ html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 /* upright phone and tablet: the Skip button sits in the top corner of the video, clear of the controls */
 @media (orientation:portrait) and (max-width:760px){html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) #pSkip{top:10px;bottom:auto;right:10px;z-index:8}html:not(.tv):not(.npip) #player:not(.mini):not(.full):not(.bpip) .np-top:has(~*){padding-right:130px}}
 @media (prefers-reduced-motion:reduce){#np,#np *{transition:none!important}}
+
+/* ===== who's watching, profile editor, settings ===== */
+.avc{width:78%;height:78%;display:block;fill:#fff}.avc .l{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.avc .t{stroke-width:3.500}.avc .f{fill:#fff}.avc .s{fill:#fff}.avc .d{fill:#15151d}.avc .dk{stroke:#15151d}
+.av{display:grid;place-items:center;overflow:hidden}#meBtn .avc{margin:auto}
+.kd{display:inline-block;font:700 12px/1 Inter,system-ui,sans-serif;font-style:normal;padding:4px 9px;border-radius:99px;background:#7ce38b;color:#04220b}
+.whoin{width:min(860px,100%);text-align:center}.whoin h1{margin:0;font-size:clamp(32px,6vw,52px);letter-spacing:-.02em}.whoin #whoS{margin:10px 0 0}
+#who .profs{gap:clamp(18px,4vw,34px);margin:clamp(26px,5vh,48px) auto 0;max-width:none}#who .prof{width:clamp(112px,26vw,148px);gap:0;border:0;background:none;color:var(--ink);cursor:pointer}
+#who .pfw{position:relative;display:block;width:100%;aspect-ratio:1}#who .prof .av{width:100%;height:100%;border-radius:28%;border:0;box-shadow:0 12px 30px rgba(0,0,0,.4)}#who .prof .av::after{display:none}
+#who .prof b{font:700 18px/1.25 Outfit,sans-serif;margin-top:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who .prof small{min-height:24px;margin-top:6px;display:flex;gap:6px;justify-content:center;align-items:center;color:var(--mute,#a5a5b3)}#who .prof small svg{width:16px;height:16px}
+#who .av.add{background:rgba(255,255,255,.07)!important;border:0!important;box-shadow:none!important;color:var(--mute,#a5a5b3)}#who .av.add svg{width:36%;height:36%}#who .prof:is(:hover,:focus-visible) .av{transform:scale(1.04);box-shadow:0 0 0 4px var(--ink),0 14px 34px rgba(0,0,0,.5)}
+#who .pen{position:absolute;inset:0;display:grid;place-items:center;border-radius:28%;background:rgba(0,0,0,.5);color:#fff}#who .pen svg{width:30%;height:30%}.whob{margin:clamp(24px,5vh,44px) 0 0;text-align:center}#who .acctrow{margin-top:14px}
+.lnk{border:0;background:none;color:var(--mute,#a5a5b3);font:600 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px;cursor:pointer}
+.pfe{padding:26px 22px 24px}.pfe h2{margin:0 50px 18px 0;font-size:26px}.pfe h4,.sets h4{margin:24px 2px 10px;font:600 14px Inter,system-ui,sans-serif;color:var(--mute,#a5a5b3)}.pfh{display:flex;gap:16px;align-items:center}.pfh .f{flex:1;min-width:0}.pfh .input{width:100%}
+.pfa{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.pfa button,.pfu{aspect-ratio:1;border:0;border-radius:28%;display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}.pfu{background:rgba(127,127,127,.16);color:var(--ink);align-content:center;gap:2px;font:600 12px Inter,system-ui,sans-serif}.pfu svg{width:24px;height:24px}
+.pfa button[aria-pressed=true],.pfu.on{box-shadow:0 0 0 3px var(--panel,#14141c),0 0 0 6px var(--ink)}.pfc{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.pfc button:not(.lnk){width:40px;height:40px;border-radius:50%;border:1px solid rgba(127,127,127,.4);padding:0;cursor:pointer}.pfc button[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel,#14141c),0 0 0 6px var(--ink)}.pfe .sgrp{margin-top:24px}.pfe .input.pin{width:104px;text-align:center;letter-spacing:.2em}.pfe .acts{margin-top:20px}.btn.dang,.dang b{color:#ff7b7b!important}
+.sgrp{border-radius:20px;background:rgba(127,127,127,.12);overflow:hidden}.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:11px 16px;box-sizing:border-box;border:0;background:none;color:var(--ink);font:inherit;text-align:left;position:relative}button.srow,label.srow{cursor:pointer}.srow+.srow::before,.splist+.srow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:rgba(127,127,127,.2)}.srow[hidden]{display:none}
+.srow .st{flex:1;min-width:0;display:grid;gap:3px}.srow .st b{font:600 16px/1.3 Inter,system-ui,sans-serif}.srow .st small{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mute,#a5a5b3)}.srow .brk{overflow-wrap:anywhere}.srow.col{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:16px}
+.sic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--ink)}.sic svg{width:21px;height:21px}.sgo{color:var(--mute,#a5a5b3);flex:none;display:grid}.sgo svg{width:18px;height:18px}
+.tgl{width:52px;height:31px;border-radius:99px;background:rgba(127,127,127,.42);position:relative;flex:none;transition:background .2s}.tgl::after{content:"";position:absolute;width:25px;height:25px;border-radius:50%;left:3px;top:3px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .2s}[aria-checked=true]>.tgl{background:var(--acc)}[aria-checked=true]>.tgl::after{transform:translateX(21px)}
+.sch{display:flex;flex-wrap:wrap;gap:8px}.sch button{min-height:42px;padding:0 16px;border-radius:99px;border:0;background:rgba(127,127,127,.18);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}.sch button[aria-pressed=true]{background:var(--ink);color:var(--bg,#07070b)}
+.sets{padding-left:max(5vw,18px);padding-right:max(5vw,18px);max-width:1080px;margin:0 auto;box-sizing:border-box}.view.sets>h1{padding:0;margin:0 0 18px}.shead{display:flex;align-items:center;gap:16px;margin-bottom:16px}.shead .grow{flex:1;min-width:0}.shead h2{margin:0 0 4px;font-size:24px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shead .btn svg{width:18px;height:18px}
+.squick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-bottom:18px}.squick button{display:grid;justify-items:center;gap:7px;padding:14px 4px 12px;border:0;border-radius:18px;background:rgba(127,127,127,.12);color:var(--ink);font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer}.squick svg{width:23px;height:23px}
+.stop{display:flex;align-items:center;gap:8px;margin:0 0 6px -8px}.stop h1{margin:0;font-size:28px;line-height:1.2}.stop .icb{width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.stop .icb svg{width:26px;height:26px}
+.spage>.sgrp{margin-top:16px}.spage h4+.sgrp{margin-top:0}.view.sets .spage .modes{margin:0;grid-template-columns:repeat(3,1fr)!important}.snote{margin:12px 4px 0;font-size:14px;line-height:1.5;color:var(--mute,#a5a5b3)}.sth{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.sth button{display:grid;justify-items:center;gap:7px;padding:11px 2px 9px;border:2px solid transparent;border-radius:16px;background:none;color:var(--ink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.sth i{width:44px;height:44px;border-radius:50%}.sth button[aria-pressed=true]{border-color:var(--ink);background:rgba(127,127,127,.14)}
+.splist{display:flex;flex-wrap:wrap;gap:18px;padding:18px 16px}.splist span:not(.av){display:grid;justify-items:center;gap:7px;font-size:14px;max-width:84px}.splist b{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sets.wide .scols{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:clamp(22px,4vw,44px);align-items:start}.sets.wide .sleft{position:sticky;top:calc(96px + var(--sat))}.sets.wide .snav .sgo{display:none}.sets.wide .snav [aria-current]{background:rgba(127,127,127,.22)}.sets.wide .spage>h3{margin:0 0 4px;font-size:26px}
+:is(.srow,.squick button,.sch button,.sth button,.pfa button,.pfc button,.stop .icb,.lnk):focus-visible{outline:3px solid var(--ink);outline-offset:-3px}@media(hover:hover){button.srow:hover,.squick button:hover{background:rgba(127,127,127,.2)}}
+html[data-ui=minimal] :is(.sgrp,.squick button,.sch button){border-radius:6px}html.tv .sets .sleft{position:static}html.tv .sets.wide{max-width:1500px}
 </style>
 </head>
 <body>
@@ -878,10 +906,10 @@ html #auth.nfauth .nfcard h1{font-size:30px;margin-bottom:20px}
 .av.add{background:rgba(255,255,255,.06)!important;border:2px dashed rgba(255,255,255,.3);font-size:52px;font-weight:500}
 </style>
 <section id="who" class="screen" hidden>
- <div>
-  <h1>Who's watching?</h1>
+ <div class="whoin">
+  <h1 id="whoT">Who's watching?</h1><p class="mute" id="whoS" hidden>Tap a profile to change its picture, name or limits.</p>
   <div class="profs" id="profs"></div>
-  <p style="text-align:center;margin-top:30px"><button class="btn gl" id="manageBtn">Manage profiles</button></p>
+  <p class="whob"><button class="btn gl" id="manageBtn">Edit profiles</button></p>
   <div id="acctRow" class="acctrow"></div>
  </div>
 </section>
@@ -2356,7 +2384,7 @@ async function switchAcct(a) {
 }
 function drawAccts() {
   const box = $('#acctRow'); if (!box) return; if (S.user && S.token && !S.libMode) rememberAcct();
-  if (SERVERLESS && S.user && FB.has()) { box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.email || S.user.name)}</b></div><button class="btn gl small" id="otherAcct">Sign out</button>`; $('#otherAcct').onclick = () => logout(); return; }
+  if (SERVERLESS && S.user && FB.has()) { box.innerHTML = S.manage ? '<button class="lnk" id="otherAcct">Sign out of GlassReel</button>' : ''; const o = $('#otherAcct'); if (o) o.onclick = () => signOutAsk(); return; } // the email and the account are in Settings
   if (!S.user || S.libMode) { box.innerHTML = S.libMode ? (SERVERLESS ? '' : '<div class="who">Signing in needs the GlassReel server, which is down right now.</div>') : ''; return; }
   const others = ACCTS().filter(a => a.user && a.user.id !== S.user.id && (!a.base || a.base === S.base));
   box.innerHTML = `<div class="who">Signed in as <b>${esc(S.user.name || S.user.username || '')}</b></div>`
@@ -2399,37 +2427,69 @@ function saveState() {
 }
 function profDialog(p) {
   return new Promise(res => {
-    const ov = overlay(`<h3>${p ? 'Edit profile' : 'New profile'}</h3><div class="formcol" style="margin-top:12px"><input class="input" id="pfN" maxlength="20" placeholder="Name" value="${esc(p ? p.name : '')}">
-      <div style="display:flex;gap:10px;flex-wrap:wrap" role="group" aria-label="Colour">${COLORS.map(c => `<button type="button" class="swatch" data-c="${c}" aria-pressed="${(p ? p.color : COLORS[0]) === c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span id="pfPrev" style="width:64px;height:64px;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.08)">${p && p.pic ? `<img alt="" src="${p.pic}" style="width:100%;height:100%;object-fit:cover">` : '<span class="mute">No photo</span>'}</span><label class="btn gl sm" style="cursor:pointer">Choose photo<input type="file" accept="image/*" id="pfPic" hidden></label><button type="button" class="btn gl sm" id="pfPicX">Remove photo</button></div>
-      <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="pfK" ${p && p.kids ? 'checked' : ''} style="width:22px;height:22px;accent-color:#7ce38b"> Kids profile</label>
-      <label class="f">Kids can watch<select class="input" id="pfKM">${KIDS_MAX_N.map((n, i) => `<option value="${i}" ${(p && p.kidsMax !== undefined ? +p.kidsMax : 1) === i ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="f">Profile PIN (optional, 4 digits)<input class="input" id="pfP" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="No PIN" value="${esc(p && p.pin ? p.pin : '')}"></label><div class="err" id="pfE"></div></div>
-      <div class="acts">${p ? '<button class="btn gl" data-a="del">Delete</button>' : ''}<button class="btn gl" data-a="x">Cancel</button><button class="btn pri" data-a="ok">${p ? 'Save' : 'Add'}</button></div>`, 'dlg');
-    let done = false; const fin = v => { if (done) return; done = true; closeOv(ov); res(v); };
-    setTimeout(() => ov.querySelector('#pfN').focus(), 50);
-    let col = p ? p.color : COLORS[0]; let pic = p && p.pic ? p.pic : '';
-    const showPic = () => { ov.querySelector('#pfPrev').innerHTML = pic ? `<img alt="" src="${pic}" style="width:100%;height:100%;object-fit:cover">` : '<span class="mute">No photo</span>'; };
-    ov.querySelector('#pfPic').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return;
-      try { const im = new Image(); im.src = URL.createObjectURL(f); await im.decode(); const k = 256 / Math.max(im.width, im.height); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); pic = c.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(im.src); showPic(); }
-      catch { ov.querySelector('#pfE').textContent = 'Could not read that picture. Try another one.'; } };
-    ov.querySelector('#pfPicX').onclick = () => { pic = ''; ov.querySelector('#pfPic').value = ''; showPic(); };
-    ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { col = b.dataset.c; ov.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a;
-      if (a === 'ok') { const pin = ov.querySelector('#pfP').value.trim(); if (pin && !/^\d{4}$/.test(pin)) { ov.querySelector('#pfE').textContent = 'PIN must be exactly 4 numbers.'; return; }
-        return fin({ name: ov.querySelector('#pfN').value.trim().slice(0, 20), kids: ov.querySelector('#pfK').checked, kidsMax: +ov.querySelector('#pfKM').value, color: col, pin, pic }); }
-      fin(a === 'x' ? null : { del: true }); });
+    const cur = { col: p ? p.color : COLORS[S.st.profiles.length % COLORS.length], av: p ? avOf(p) : Math.floor(Math.random() * AV.length), pic: p && p.pic ? p.pic : '', kids: !!(p && p.kids), max: p && p.kidsMax !== undefined ? +p.kidsMax : 1 };
+    const cols = [...new Set([...COLORS, '#a855f7', '#22c55e', '#f97316', '#3d8bff', '#14b8a6', '#94a3b8'])];
+    const ov = overlay(`<button class="close" data-a="x" aria-label="Close">${ICON.x}</button><div class="pfe">
+      <h2>${p ? 'Edit profile' : 'New profile'}</h2>
+      <div class="pfh"><span id="pfPrev"></span><label class="f">Name<input class="input" id="pfN" maxlength="20" placeholder="Type a name" value="${esc(p ? p.name : '')}" autocomplete="off"></label></div>
+      <h4>Picture</h4><div class="pfa" role="group" aria-label="Picture">${AV.map((a, i) => `<button type="button" data-av="${i}" aria-label="${a[0]}">${avSvg(i)}</button>`).join('')}${TV ? '' : `<label class="pfu" tabindex="0" title="Use a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span>Photo</span><input type="file" accept="image/*" id="pfPic" hidden></label>`}</div>
+      <h4>Colour</h4><div class="pfc" role="group" aria-label="Colour">${cols.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+      <div class="sgrp"><button type="button" class="srow" role="switch" id="pfK"><span class="st"><b>Kids profile</b><small>Only shows what you allow</small></span><i class="tgl"></i></button>
+      <div class="srow col" id="pfKB"><span class="st"><b>They can watch</b></span><div class="sch">${KIDS_MAX_N.map((n, i) => `<button type="button" data-km="${i}">${n}</button>`).join('')}</div></div>
+      <label class="srow"><span class="st"><b>PIN lock</b><small>4 numbers, or leave it empty</small></span><input class="input pin" id="pfP" inputmode="numeric" maxlength="4" placeholder="None" value="${esc(p && p.pin ? p.pin : '')}" autocomplete="off"></label></div>
+      <div class="err" id="pfE"></div>
+      <div class="acts">${p ? '<button class="btn gl dang" data-a="del">Delete</button>' : ''}<button class="btn pri" data-a="ok">${p ? 'Save' : 'Add profile'}</button></div></div>`);
+    ov.firstElementChild.style.width = 'min(520px,100%)'; raiseTop();
+    const q = x => ov.querySelector(x); let done = false; const fin = v => { if (done) return; done = true; closeOv(ov); res(v); };
+    const draw = () => {
+      q('#pfPrev').innerHTML = avatar({ color: cur.col, av: cur.av, pic: cur.pic }, 92);
+      ov.querySelectorAll('[data-av]').forEach(b => { b.style.background = avBg(cur.col); b.setAttribute('aria-pressed', !cur.pic && +b.dataset.av === cur.av); });
+      ov.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cur.col)); ov.querySelectorAll('[data-km]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.km === cur.max));
+      q('#pfK').setAttribute('aria-checked', cur.kids); q('#pfKB').hidden = !cur.kids; const u = q('.pfu'); if (u) u.classList.toggle('on', !!cur.pic);
+    };
+    draw(); if (!p && !TV) setTimeout(() => q('#pfN').focus(), 50);
+    ov.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { cur.av = +b.dataset.av; cur.pic = ''; draw(); }); ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cur.col = b.dataset.c; draw(); });
+    ov.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { cur.max = +b.dataset.km; draw(); }); q('#pfK').onclick = () => { cur.kids = !cur.kids; draw(); };
+    const f = q('#pfPic'); if (f) f.onchange = async e => { const x = e.target.files && e.target.files[0]; if (!x) return;
+      try { const im = new Image(); im.src = URL.createObjectURL(x); await im.decode(); const k = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 3, k, k, 0, 0, 256, 256); cur.pic = c.toDataURL('image/jpeg', 0.82); URL.revokeObjectURL(im.src); draw(); }
+      catch { q('#pfE').textContent = 'Could not read that picture. Try another one.'; } };
+    ov.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'x') return fin(null); if (a === 'del') return fin({ del: true });
+      const name = q('#pfN').value.trim().slice(0, 20), pin = q('#pfP').value.trim(); if (!name) { q('#pfE').textContent = 'Type a name first.'; return; } if (pin && !/^\d{4}$/.test(pin)) { q('#pfE').textContent = 'The PIN must be exactly 4 numbers.'; return; }
+      fin({ name, kids: cur.kids, kidsMax: cur.max, color: cur.col, pin, pic: cur.pic, av: cur.av }); });
     ov.addEventListener('closed', () => fin(null));
   });
 }
 function paintMe(p) {
   const mb = $('#meBtn'); p = p || prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
   if (p.pic) { mb.style.background = 'none'; mb.innerHTML = `<img alt="" src="${p.pic}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`; }
-  else { mb.innerHTML = ''; mb.style.background = `linear-gradient(150deg,${p.color},#0b0b12)`; mb.textContent = (p.name || '?')[0].toUpperCase(); }
+  else { mb.style.background = avBg(p.color); mb.innerHTML = avSvg(avOf(p)); }
 }
+// profile characters, drawn here: white shapes on the profile's own colour
+const AV = (() => {
+  const e = (x, y, r = 6) => `<circle cx="${x}" cy="${y}" r="${r}"/>`, two = e(36, 50) + e(64, 50), smile = '<path d="M34 65q16 15 32 0" class="l"/>', w = (d, c = 'l') => `<path d="${d}" class="${c}"/>`;
+  return [
+    ['Smiley', two + smile],
+    ['Wink', e(36, 50) + w('M56 50q8 -7 16 0') + smile],
+    ['Cat', w('M20 40L24 14L44 28zM80 40L76 14L56 28z', 'f') + e(37, 50) + e(63, 50) + w('M46 61h8l-4 5z', 'f') + w('M50 66q-6 8 -12 3M50 66q6 8 12 3M12 56l14 3M12 68l14 -3M88 56l-14 3M88 68l-14 -3', 'l t')],
+    ['Bear', '<circle cx="24" cy="26" r="12"/><circle cx="76" cy="26" r="12"/>' + e(37, 49) + e(63, 49) + '<ellipse cx="50" cy="66" rx="17" ry="13" class="s"/><path d="M43 60h14l-7 8z" class="d"/>'],
+    ['Robot', w('M50 20V8', 'l') + e(50, 8, 5) + '<rect x="20" y="22" width="60" height="56" rx="14" class="s"/><rect x="29" y="38" width="42" height="17" rx="8.500" class="d"/>' + '<circle cx="41" cy="46.500" r="4.500"/><circle cx="59" cy="46.500" r="4.500"/>' + '<path d="M38 66h24" class="l dk"/>'],
+    ['Ninja', '<circle cx="50" cy="50" r="37" class="s"/><path d="M14 40h72a37 37 0 0 1 0 20H14a37 37 0 0 1 0 -20z" class="d"/><path d="M30 46l12 5l-11 3zM70 46l-12 5l11 3z"/><path d="M84 30l12 -10M86 34l12 -1" class="l"/>'],
+    ['Cool', '<path d="M16 40h68l-5 18q-2 6 -9 6h-6q-7 0 -9 -6l-2 -7h-6l-2 7q-2 6 -9 6h-6q-7 0 -9 -6z"/>' + w('M38 74q12 8 24 0')],
+    ['Ghost', '<path d="M22 84V46a28 28 0 0 1 56 0v38l-9 -8l-10 8l-9 -8l-9 8l-10 -8z" class="s"/><circle cx="40" cy="46" r="6" class="d"/><circle cx="60" cy="46" r="6" class="d"/><ellipse cx="50" cy="61" rx="5" ry="7" class="d"/>'],
+    ['Alien', '<path d="M50 12c26 0 34 20 30 38c-4 18 -18 36 -30 36s-26 -18 -30 -36c-4 -18 4 -38 30 -38z" class="s"/><ellipse cx="36" cy="48" rx="7" ry="11" transform="rotate(-28 36 48)" class="d"/><ellipse cx="64" cy="48" rx="7" ry="11" transform="rotate(28 64 48)" class="d"/><path d="M44 71q6 4 12 0" class="l dk"/>'],
+    ['Royal', '<path d="M24 34V12l14 11L50 8l12 15l14 -11v22z"/>' + e(36, 54) + e(64, 54) + w('M36 70q14 12 28 0')],
+    ['Astro', '<circle cx="50" cy="48" r="37" class="s"/><rect x="24" y="32" width="52" height="32" rx="16" class="d"/><path d="M34 42q4 -5 10 -5" class="l"/>'],
+    ['Music', '<path d="M18 56V48a32 32 0 0 1 64 0v8" class="l"/><rect x="10" y="48" width="14" height="26" rx="7"/><rect x="76" y="48" width="14" height="26" rx="7"/>' + e(38, 54) + e(62, 54) + w('M38 68q12 10 24 0')]
+  ];
+})();
+const avOf = p => p && p.av >= 0 && AV[p.av] ? p.av : [...String((p && p.id) || (p && p.name) || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % 2;
+const avSvg = i => `<svg class="avc" viewBox="0 0 100 100" aria-hidden="true">${AV[i][1]}</svg>`;
+const avBg = c => `linear-gradient(155deg,color-mix(in srgb,${esc(c || COLORS[0])} 78%,#fff),${esc(c || COLORS[0])} 45%,color-mix(in srgb,${esc(c || COLORS[0])} 45%,#000))`;
 function avatar(p, size) {
-  if (p && p.pic) return `<span class="av photo" style="${size ? `width:${size}px;height:${size}px;border-radius:16px;flex:none;display:block` : ''}"><img alt="" src="${p.pic}"></span>`;
-  if (S.user && S.user.avatarV && p && p.name === S.user.name && false) return `<span class="av photo" style="${size ? `width:${size}px;height:${size}px;border-radius:16px;flex:none;display:block` : ''}"><img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}"></span>`; return `<span class="av" style="background:linear-gradient(150deg,${esc(p.color)},#0b0b12);${size ? `width:${size}px;height:${size}px` : ''}">${esc((p.name || '?')[0].toUpperCase())}</span>`; }
+  const z = size ? `width:${size}px;height:${size}px;border-radius:${Math.round(size * .28)}px;flex:none;` : '';
+  if (p && p.pic) return `<span class="av photo" style="${z}${size ? 'display:block' : ''}"><img alt="" src="${p.pic}"></span>`;
+  return `<span class="av" style="background:${avBg(p && p.color)};${z}">${avSvg(avOf(p))}</span>`;
+}
 async function showWho(boot) {
   // opening the app on a locked Kids profile goes straight in: the PIN is only for leaving Kids
   if (boot === true && S.pid && S.st.profiles.some(p => p.id === S.pid) && isKids() && S.st.parentPin) { enterApp(); return; }
@@ -2439,16 +2499,21 @@ async function showWho(boot) {
   show('who'); drawWho();
 }
 function drawWho() {
-  $('#profs').innerHTML = S.st.profiles.map(p => `<button class="prof" data-p="${esc(p.id)}"><span style="position:relative">${avatar(p)}${p.kids ? '<span class="kid">KIDS</span>' : ''}${p.pin && !S.manage ? '<span class="kid" style="left:auto;right:-6px;background:#fff;color:#111">PIN</span>' : ''}${S.manage ? `<span class="x">${ICON.x}</span>` : ''}</span>${esc(p.name)}</button>`).join('')
-    + (S.st.profiles.length < 5 ? `<button class="prof" id="addProf"><span class="av add">+</span>Add profile</button>` : '');
-  $('#manageBtn').textContent = S.manage ? 'Done' : 'Manage profiles'; drawAccts();
+  const l = S.st.profiles, pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/></svg>', lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-label="Locked"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  $('#who').classList.toggle('editing', !!S.manage); $('#whoT').textContent = S.manage ? 'Edit profiles' : 'Who\u2019s watching?'; $('#whoS').hidden = !S.manage;
+  $('#profs').innerHTML = l.map(p => `<button class="prof" data-p="${esc(p.id)}"><span class="pfw">${avatar(p)}${S.manage ? `<span class="pen">${pen}</span>` : ''}</span><b>${esc(p.name)}</b><small>${p.kids ? '<i class="kd">Kids</i>' : ''}${p.pin && !S.manage ? lock : ''}</small></button>`).join('')
+    + (l.length < 5 ? `<button class="prof" id="addProf"><span class="pfw"><span class="av add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></span><b>Add</b><small></small></button>` : '');
+  $('#manageBtn').textContent = S.manage ? 'Done' : 'Edit profiles'; drawAccts();
+  const put = (p, r) => { if (r.name) p.name = r.name; p.kids = r.kids; p.kidsMax = r.kidsMax; p.color = r.color; p.pin = r.pin || ''; p.av = r.av; if (r.pic) p.pic = r.pic; else delete p.pic; };
   document.querySelectorAll('#profs [data-p]').forEach(b => b.onclick = async () => {
     const p = S.st.profiles.find(x => x.id === b.dataset.p); if (!p) return;
     if (S.manage) {
-      const r = await profDialog(p);
-      if (!r) return;
-      if (r.del) { if (S.st.profiles.length === 1) return toast('You need at least one profile.'); S.st.profiles = S.st.profiles.filter(x => x !== p); delete S.st.list[p.id]; delete S.st.prog[p.id]; }
-      else { if (r.name) p.name = r.name; p.kids = r.kids; p.kidsMax = r.kidsMax; p.color = r.color; p.pin = r.pin || ''; }
+      const r = await profDialog(p); if (!r) return;
+      if (r.del) {
+        if (S.st.profiles.length === 1) return toast('You need at least one profile.');
+        if (!await ask('Delete ' + p.name + '?', 'Its list, history and progress are deleted too.', 'Delete', 'Keep')) return;
+        S.st.profiles = S.st.profiles.filter(x => x !== p); delete S.st.list[p.id]; delete S.st.prog[p.id];
+      } else put(p, r);
       saveState(); drawWho(); return;
     }
     if (p.pin) { const v = await ask('Enter PIN', 'This profile is locked.', 'Open', 'Cancel', ''); if (v === null) return; if (v !== p.pin) return toast('Wrong PIN'); }
@@ -2456,10 +2521,10 @@ function drawWho() {
   });
   const add = $('#addProf'); if (add) add.onclick = async () => {
     const r = await profDialog(null); if (!r || !r.name) return;
-    S.st.profiles.push({ id: 'p' + Date.now().toString(36), name: r.name, kids: r.kids, kidsMax: r.kidsMax, color: r.color || COLORS[S.st.profiles.length % COLORS.length], pin: r.pin || '' }); saveState(); drawWho();
+    const p = { id: 'p' + Date.now().toString(36), color: COLORS[S.st.profiles.length % COLORS.length] }; put(p, r); S.st.profiles.push(p); saveState(); drawWho();
   };
 }
-$('#manageBtn').onclick = async () => { if (!S.manage && !await parentOk('Enter the parent PIN to manage profiles.')) return; S.manage = !S.manage; drawWho(); };
+$('#manageBtn').onclick = async () => { if (!S.manage && !await parentOk('Enter the parent PIN to manage profiles.')) return; S.manage = !S.manage; if (!S.manage && S.pid && S.st.profiles.some(p => p.id === S.pid)) { show('app'); setView('account'); return; } drawWho(); };
 
 // ---------- main app ----------
 ICON.browse = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
@@ -3034,117 +3099,71 @@ window.onNativeNet = () => { if (S.view === 'home') render(); checkPlayerNet(); 
 if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => window.onNativeNet());
 function goOffline() { S.offline = true; S.movies = Object.values(S.dlMeta); if (!S.pid && S.st.profiles[0]) S.pid = S.st.profiles[0].id; show('app'); setView('downloads'); }
 
-// ---------- account ----------
-function renderAccount() {
-  const main = $('#main'); const p = prof();
-  main.innerHTML = `<div class="view"><h1>${isCin() ? 'Settings' : 'Account'}</h1>${isCin() ? `<div class="chips" style="margin-bottom:14px">${SET.shortsTab ? '<button class="chip" data-go="shorts">Shorts</button>' : ''}${TV ? '' : '<button class="chip" data-go="downloads">Downloads</button>'}<button class="chip" data-go="search">Search</button></div>` : ''}<div class="acc">
-   <div class="glass"><div style="display:flex;gap:14px;align-items:center">${S.user && S.user.avatarV ? `<img alt="" src="${S.base}/media/avatar/${S.user.id}?v=${S.user.avatarV}" style="width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none">` : (p ? avatar(p, 56).replace('class="av"', 'class="av" style="border-radius:16px;font:800 24px Outfit;display:grid;place-items:center"') : '')}<div><h3>${esc(S.user ? S.user.name : '')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><div class="mute small">${isAdmin() ? 'Owner account' : isPlus() ? 'Plus member' : 'Free account'}${p ? ' · watching as ' + esc(p.name) : ''}</div></div></div>
-    <div class="rowx"><button class="btn gl sm" id="swProf">Switch profile</button>${(isAdmin() || (S.libMode && isOwner())) && !S.offline ? `<button class="btn pri sm" id="adm2">${ICON.up}${S.libMode && !isAdmin() ? 'Add movies and banners' : 'Add or edit movies'}</button>` : ''}${S.offline ? '' : `<button class="btn gl sm" id="chPhoto">Change photo</button><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden>`}</div></div>
-   ${S.offline ? '' : `<div class="glass"><h3>More</h3><div class="rowx"><button class="btn gl sm" id="acHist">Watch history</button>${isAdmin() ? '<button class="btn gl sm" id="acGemini">Gemini key</button>' : ''}<button class="btn gl sm" id="acSubs">Subscriptions</button><button class="btn gl sm" id="acParty">Join a watch party</button><button class="btn gl sm" id="acPin">${S.st.parentPin ? 'Change parent PIN' : 'Set a parent PIN'}</button>${isAdmin() ? '<button class="btn gl sm" id="acPays">Payments (test)</button><button class="btn pri sm" id="acTools">Owner tools</button>' : ''}</div></div>`}
-   <div class="glass"><h3>Theme</h3><p class="mute small" style="margin:0">Just for ${esc(p ? p.name : 'this profile')}.</p>
-    <div class="themes" role="group" aria-label="Theme">${Object.entries(THEMES).map(([k, t]) => `<button data-th="${k}" aria-pressed="${((p && p.theme) || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 70%)"></i>${t.n}</button>`).join('')}</div>
-    <h3 style="margin-top:16px">Glass</h3><div class="chips" style="padding:6px 0 0">${Object.entries(GLASS).map(([k, g]) => `<button class="chip" data-gl="${k}" aria-pressed="${((p && p.glass) || 'normal') === k}">${g.n}</button>`).join('')}</div></div>
-   ${S.offline || isAdmin() ? '' : `<div class="glass"><h3>Request a movie</h3><p class="mute small" style="margin:0">Ask for a movie you want to watch.</p><div class="formcol" style="margin-top:12px"><input class="input" id="rqT" maxlength="100" placeholder="Movie name"><input class="input" id="rqN" maxlength="200" placeholder="Note (optional)"><button class="btn pri sm" id="rqGo" style="justify-self:start">Send request</button></div><div id="rqList" style="margin-top:12px"></div></div>`}
-   ${['premium', 'pro'].includes(TIER()) || isAdmin() ? '<div class="glass"><h3>YouTube</h3><p class="mute small" style="margin:0">Open YouTube in your browser and sign in with your own account. YouTube shows its own ads.</p><div class="rowx"><a class="btn pri sm" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a></div></div>' : ''}<div class="glass"><h3>Your plan: ${esc(TIER_N[TIER()] || 'Free')} ${isPlus() ? '<span class="plus-tag">PLUS</span>' : ''}</h3><p class="mute small" style="margin:0">Download movies to watch anywhere with no internet, and no ads.</p>
-    <div class="rowx">${isAdmin() ? '<span class="mute small">You own this GlassReel. You can add movies.</span>' : '<button class="btn pri sm" data-plus>' + (TIER() === 'free' ? 'See plans' : 'Change plan') + '</button><span id="subInfo" class="mute small"></span>'}</div></div>
-   ${S.offline ? '' : `<div class="glass"><h3>Password</h3><div class="rowx"><button class="btn gl sm" id="chPw">Change password</button></div></div>`}
-   ${IS_FILE && !CLOUD ? `<div class="glass"><h3>This phone</h3><p class="mute small" style="margin:0">${S.mode === 'host' ? 'Hosting: sharing movies on your Wi-Fi. Keep GlassReel running so others can watch.' : 'Watching movies shared on your Wi-Fi.'}</p>${FIXED ? '' : '<div class="rowx"><button class="btn gl sm" id="chSrv">Change mode</button></div>'}</div>` : ''}
-   <div id="setInline"></div>
-   <div class="glass"><div class="rowx" style="margin:0"><button class="btn gl sm" id="lo">Log out</button>${SERVERLESS && FB.has() ? '<button class="btn gl sm" id="delAcct" style="margin-left:10px;color:#ff8a8a">Delete account</button>' : ''}</div></div></div></div>`;
-  $('#swProf').onclick = () => showWho();
-  const ah = $('#acHist'); if (ah) ah.onclick = () => openHistory();
-  const asb = $('#acSubs'); if (asb) asb.onclick = () => openSubscriptions();
-  const ap = $('#acParty'); if (ap) ap.onclick = async () => { const c = await ask('Join a watch party', 'Type the code the host gave you.', 'Join', 'Cancel', ''); if (c) joinParty(c); };
-  const an = $('#acPin'); if (an) an.onclick = async () => { if (S.st.parentPin && !await parentOk('Enter the current parent PIN.')) return; await setParentPin(); render(); };
-  const at = $('#acTools'); if (at) at.onclick = () => openOwnerTools();
-  const ag = $('#acGemini'); if (ag) ag.onclick = () => openGemini();
-  const apy = $('#acPays'); if (apy) apy.onclick = () => openPayments();
-  main.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { if (!p) return; p.theme = b.dataset.th; if (SET.theme || SET.accent) { SET.theme = ''; SET.accent = ''; saveSet(); } saveState(); applyTheme(); render(); });
-  main.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { if (!p) return; p.glass = b.dataset.gl; saveState(); applyTheme(); render(); });
-  const rq = $('#rqGo'); if (rq) { const loadRq = async () => { try { const l = await api('/api/requests'); $('#rqList').innerHTML = l.length ? l.map(r => `<div class="small" style="display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)"><span style="flex:1">${esc(r.title)}</span><span class="${r.status === 'added' ? '' : 'mute'}" style="${r.status === 'added' ? 'color:#7ce38b;font-weight:700' : ''}">${r.status === 'added' ? 'Added' : r.status === 'declined' ? 'Not available' : 'Waiting'}</span></div>`).join('') : ''; } catch {} };
-    loadRq(); rq.onclick = async () => { const t = $('#rqT').value.trim(); if (!t) return toast('Type a movie name'); try { await api('/api/requests', { method: 'POST', body: { title: t, note: $('#rqN').value.trim() } }); $('#rqT').value = ''; $('#rqN').value = ''; toast('Request sent'); loadRq(); } catch (e) { toast(e.message); } }; }
-  const a2 = $('#adm2'); if (a2) a2.onclick = () => (S.libMode && !isAdmin()) ? openAddInfo() : openAdmin();
-  const chPhotoBtn = $('#chPhoto'), photoInput = $('#photoIn');
-  if (chPhotoBtn && photoInput) {
-    chPhotoBtn.onclick = () => photoInput.click();
-    photoInput.onchange = async () => {
-      const f = photoInput.files[0]; if (!f) return;
-      if (f.size > 15 * 1024 * 1024) return toast('That photo is too big. Use one under 15 MB.');
-      toast('Uploading your photo…');
-      try {
-        const r = await fetch(S.base + '/api/me/avatar', { method: 'POST', headers: { Authorization: 'Bearer ' + S.token, 'Content-Type': f.type || 'image/jpeg' }, body: f });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || 'Could not save the photo.');
-        S.user = Object.assign({}, S.user, j); render(); toast('Photo updated');
-      } catch (e) { toast(e.message); }
-    };
+// ---------- settings: one page, a list of topics and a page for each ----------
+async function signOutAsk() { if (await ask('Sign out?', 'Your profiles, list and progress are saved for next time.', 'Sign out', 'Cancel')) logout(); }
+const SI = (() => { const i = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return {
+  look: i('<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s1-1.500 2-1.500h2.500A3.500 3.500 0 0 0 21 11.500C21 6.500 17 3 12 3z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10.500" cy="7" r="1"/><circle cx="15.500" cy="7.500" r="1"/>'), play: i('<rect x="3" y="4.500" width="18" height="15" rx="3.500"/><path d="M10 9v6l5-3z" fill="currentColor"/>'),
+  qual: i('<path d="M4 18.500a9.500 9.500 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.500"/>'), dl: i('<path d="M12 4v11M7.500 11L12 15.500 16.500 11M4.500 20h15"/>'), brow: i('<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>'),
+  prof: i('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'), acct: i('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/>'), about: i('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600h.01"/>'),
+  go: i('<path d="M9 5l7 7-7 7"/>'), back: i('<path d="M15 5l-7 7 7 7"/>'), sw: i('<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>'), hist: i('<path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.200"/><path d="M3.500 3.500v4.700h4.700M12 7.500V12l3 2"/>'), up: i('<path d="M12 20V8M7.500 12L12 7.500 16.500 12M4.500 4h15"/>') }; })();
+const sTog = (k, t, d) => `<button type="button" class="srow" role="switch" aria-checked="${!!SET[k]}" data-tog="${k}"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="tgl"></i></button>`;
+const sPick = (k, t, d, opts, cur = SET[k]) => `<div class="srow col"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><div class="sch" role="group" aria-label="${t}">${opts.map(([v, n]) => `<button type="button" data-pick="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${n}</button>`).join('')}</div></div>`;
+const sLink = (a, t, d, ic, cls = '') => `<button type="button" class="srow ${cls}" data-act="${a}">${ic ? `<span class="sic">${ic}</span>` : ''}<span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><span class="sgo">${SI.go}</span></button>`;
+const sGrp = (t, h) => `${t ? `<h4>${t}</h4>` : ''}<div class="sgrp">${h}</div>`;
+function setPages() {
+  const p = prof() || {}, accs = ['#ff2e4d', '#e50914', '#3d8bff', '#22c55e', '#a855f7', '#f59e0b', '#ff4d8d', '#22d3ee', '#14b8a6', '#f97316', '#6366f1', '#ffffff'], cur = String(SET.accent || (THEMES[p.theme] || THEMES.crimson).acc).toLowerCase(), mode = UI_MODES.some(x => x[0] === SET.mode) ? SET.mode : 'liquid', ver = NATIVE && NATIVE.uiVersion ? NATIVE.uiVersion() : UI_V, q = { auto: 'Auto', 1080: 'Best', 720: '720p', 480: '480p' };
+  return [
+    ['look', 'Look', UI_MODES.find(x => x[0] === mode)[1] + ', ' + (THEMES[p.theme] || THEMES.crimson).n, () => `
+      <h4>Style</h4><div class="modes">${UI_MODES.map(([k, n, d, bg, nav, card]) => `<button type="button" class="modecard" data-pick="mode" data-v="${k}" aria-pressed="${mode === k}"><div class="mp" style="${bg}"><i class="n" style="${nav}"></i><i class="c1" style="${card}"></i><i class="c2" style="${card}"></i><i class="c3" style="${card}"></i><i class="t" style="${nav}"></i></div><b>${n}</b></button>`).join('')}</div>
+      <h4>Colours for ${esc(p.name || 'this profile')}</h4><div class="sth">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${(p.theme || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 75%)"></i>${t.n}</button>`).join('')}</div>
+      <h4>Button colour</h4><div class="pfc">${accs.map(c => `<button type="button" data-accent="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${!!SET.accent && cur === c}"></button>`).join('')}${TV ? '' : `<label class="accpick" title="Any colour"><input type="color" id="accAny" value="${esc(cur.length === 7 ? cur : '#ff2e4d')}" aria-label="Pick any colour">+</label>`}${SET.accent ? '<button type="button" class="lnk" data-accent="">Match the colours above</button>' : ''}</div>
+      ${sGrp('Screen', sPick('layout', 'Home', '', [['cinema', 'Rows and banner'], ['grid', 'Poster grid']]) + sPick('text', 'Text size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]) + sPick('glass', 'Glass', '', Object.entries(GLASS).map(([k, g]) => [k, g.n]), p.glass || 'normal'))}`],
+    ['play', 'Playback', (SET.autonext ? 'Plays the next one' : 'Stops after each one') + (SET.autoSkip ? ', skips intros' : ''), () => sGrp('Between episodes', sTog('autonext', 'Play the next one', 'With a countdown first') + sTog('autoCred', 'Move on at the credits', 'You can still tap Cancel to watch them') + sTog('autoSkip', 'Skip intros by itself', 'Off: you get a Skip button'))
+      + sGrp('Player', sPick('speed', 'Speed', '', [[.75, '0.75×'], [1, 'Normal'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']]) + sPick('skip', 'Jump buttons', '', [[10, '10 s'], [15, '15 s'], [30, '30 s']]) + sPick('subsize', 'Subtitle size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]) + (TV ? '' : sTog('autoPip', 'Small window when I leave', 'The video keeps playing over other apps')))],
+    ['qual', 'Quality and data', (q[SET.quality || 'auto'] || 'Auto') + (SET.dataSaver !== false ? ', Data Saver on' : ''), () => sGrp('', sPick('quality', 'Video quality', 'Auto drops a step when your internet can\u2019t keep up', [['auto', 'Auto'], [1080, 'Best (1080p)'], [720, '720p'], [480, '480p']], SET.quality || 'auto') + sTog('dataSaver', 'Data Saver', 'At most 480p on mobile data')) + `<p class="snote">${Object.keys(VARS).length ? `${Object.keys(VARS).length} videos have smaller versions.` : 'Every video is 1080p for now. Lower quality works as soon as smaller versions are added.'}</p>`],
+    IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Get the next episode', 'On Wi-Fi, when you finish a downloaded one')) + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
+    ['brow', 'Browsing', SET.hideDone ? 'Finished ones hidden' : 'Showing everything', () => sGrp('', sPick('sort', 'Sort movies by', '', [['new', 'Newest'], ['az', 'A to Z'], ['stars', 'Top rated'], ['year', 'Year']]) + sTog('hideDone', 'Hide what I\u2019ve finished', 'Still in My List and history') + sTog('shortsTab', 'Show Shorts', ''))],
+    ['prof', 'Profiles and kids', S.st.profiles.length + (S.st.profiles.length === 1 ? ' profile' : ' profiles') + (S.st.parentPin ? ', PIN on' : ''), () => sGrp('', `<div class="splist">${S.st.profiles.map(x => `<span>${avatar(x, 52)}<b>${esc(x.name)}</b>${x.kids ? '<i class="kd">Kids</i>' : ''}</span>`).join('')}</div>` + sLink('profiles', 'Edit profiles', 'Pictures, names and kids limits', SI.prof) + sLink('pin', S.st.parentPin ? 'Change the parent PIN' : 'Set a parent PIN', 'Needed to leave a Kids profile', SI.acct))],
+    ['acct', 'Account', S.offline ? 'Offline' : 'Password and sign out', () => sGrp('', `<div class="srow"><span class="st"><small>Signed in with</small><b class="brk">${esc((FB.user() || {}).email || (S.user && (S.user.email || S.user.name)) || '')}</b></span></div>` + (S.offline ? '' : sLink('pw', 'Change password', 'We email you a link', SI.acct))) + sGrp('', sLink('out', 'Sign out', '', SI.sw) + (S.offline ? '' : sLink('del', 'Delete account', 'This can\u2019t be undone', '', 'dang')))],
+    ['about', 'Updates and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b><small>New versions install by themselves</small></span>${NATIVE && NATIVE.otaCheck ? '<button type="button" class="btn gl sm" id="otaBtn" data-act="ota">Check now</button>' : ''}</div>` + (NATIVE && NATIVE.installApk ? sLink('apk', 'Check for a new app', 'Only needed now and then', SI.up) : '')) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
+  ].filter(Boolean);
+}
+function renderAccount() { S.setPg = S.setPg === undefined ? '' : S.setPg; drawSettings(); }
+const setWide = () => TV || matchMedia('(min-width:700px)').matches;
+function drawSettings(keep) {
+  const main = $('#main'), p = prof(), L = setPages(), wide = setWide(), y = keep ? window.scrollY : 0, foc = keep && document.activeElement && main.contains(document.activeElement) ? document.activeElement : null, fk = foc ? ['tog', 'pick', 'v', 'theme', 'accent', 'act', 'pg'].filter(k => foc.dataset[k] !== undefined).map(k => `[data-${k}="${CSS.escape(foc.dataset[k])}"]`).join('') : '';
+  let id = S.setPg; if (id && !L.some(x => x[0] === id)) id = ''; if (wide && !id) id = 'look'; const pg = L.find(x => x[0] === id), add = isOwner() && !S.offline && !isKids();
+  const head = `<div class="shead"><span>${p ? avatar(p, 72) : ''}</span><div class="grow"><h2>${esc(p ? p.name : 'GlassReel')}</h2>${p && p.kids ? '<i class="kd">Kids</i>' : ''}</div><button type="button" class="btn gl sm" data-act="switch">${SI.sw}Switch</button></div>
+    <div class="squick">${S.offline ? '' : `<button type="button" data-act="history">${SI.hist}<span>History</span></button><button type="button" data-act="mylist">${ICON.list}<span>My List</span></button>`}${IN_APP && !TV ? `<button type="button" data-act="downloads">${SI.dl}<span>Downloads</span></button>` : ''}${add ? `<button type="button" data-act="add">${SI.up}<span>Add movies</span></button>` : ''}${!IN_APP && !S.offline ? `<button type="button" data-act="search">${ICON.search}<span>Search</span></button>` : ''}</div>`;
+  const nav = `<nav class="snav sgrp" aria-label="Settings">${L.map(([k, n, d]) => `<button type="button" class="srow" data-pg="${k}" ${wide && k === id ? 'aria-current="true"' : ''}><span class="sic">${SI[k]}</span><span class="st"><b>${n}</b>${d ? `<small>${esc(d)}</small>` : ''}</span><span class="sgo">${SI.go}</span></button>`).join('')}</nav>`;
+  main.innerHTML = `<div class="view sets ${wide ? 'wide' : ''}">${wide ? `<h1>Settings</h1><div class="scols"><div class="sleft">${head}${nav}</div><section class="spage" aria-label="${pg[1]}"><h3>${pg[1]}</h3>${pg[3]()}</section></div>`
+    : pg ? `<div class="stop"><button type="button" class="icb" data-pg="" aria-label="Back">${SI.back}</button><h1>${pg[1]}</h1></div><section class="spage">${pg[3]()}</section>` : `<h1>Settings</h1>${head}${nav}`}</div>`;
+  if (keep) window.scrollTo(0, y); if (fk) { const f = main.querySelector(fk); if (f) f.focus({ preventScroll: true }); }
+  const any = main.querySelector('#accAny'); if (any) any.onchange = () => { SET.accent = any.value; saveSet(); drawSettings(true); };
+}
+$('#main').addEventListener('click', async e => {
+  const b = e.target.closest('.sets [data-tog],.sets [data-pick],.sets [data-theme],.sets [data-accent],.sets [data-act],.sets [data-pg]'); if (!b) return; const d = b.dataset, p = prof();
+  if (d.pg !== undefined) { S.setPg = d.pg; drawSettings(setWide()); if (!setWide()) window.scrollTo(0, 0); else if (TV) { const f = $('#main .spage button'); if (f && KEYS) f.focus({ preventScroll: true }); } return; }
+  if (d.tog) {
+    SET[d.tog] = SET[d.tog] === false ? true : !SET[d.tog]; saveSet(); b.setAttribute('aria-checked', !!SET[d.tog]);
+    if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'shortsTab') setView('account'); return;
   }
-  if ($('#subInfo')) loadSubInfo();
-  const pw = $('#chPw'); if (pw) pw.onclick = changePw;
-  const cs = $('#chSrv'); if (cs) cs.onclick = async () => { if (S.mode === 'host' && !await ask('Stop hosting?', 'People on your Wi-Fi won\u2019t be able to watch until you host again.', 'Change mode', 'Cancel')) return; closeAllOv(); try { NATIVE.stopHost(); } catch {} S.base = ''; S.token = ''; ls.del('gr-token'); showSetup(); };
-  $('#lo').onclick = () => logout();
-  const da = $('#delAcct'); if (da) da.onclick = deleteAccount;
-  openSettings();
-}
-function openSettings() {
-  const inl = document.getElementById('setInline'); const closeSet = el => { if (el !== inl) closeOv(el); };
-  const row = (label, sub, ctrl) => `<div class="setrow"><div style="flex:1;min-width:180px"><b>${label}</b>${sub ? `<div class="mute small">${sub}</div>` : ''}</div>${ctrl}</div>`;
-  const seg = (key, opts) => `<div class="seg" role="group" aria-label="${key}">${opts.map(([v, n]) => `<button data-k="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === v}">${n}</button>`).join('')}</div>`;
-  const tog = (key, label, sub) => row(label, sub, `<label class="sw"><input type="checkbox" data-t="${key}" ${SET[key] ? 'checked' : ''} aria-label="${label}"><span></span></label>`);
-  const html = `<button class="close" data-x aria-label="Close">${ICON.x}</button><div class="setwrap"><h2 style="font-size:clamp(26px,5vw,36px);margin:4px 0 6px">Settings</h2>
-   <h3 class="sech">Look</h3>
-   ${row('Layout', 'Cinema has big rows and a banner. Grid is a simple library of posters.', seg('layout', [['cinema', 'Cinema'], ['grid', 'Grid']]))}
-   ${row('Colour theme', 'Changes the colours everywhere. “My profile’s theme” keeps each profile’s own colours.', `<select class="input" data-s2="theme" style="width:auto;min-height:42px">${[['', 'My profile’s theme'], ...Object.entries(THEMES).map(([k, t]) => [k, t.n])].map(([v, n]) => `<option value="${v}" ${(SET.theme || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   <h3 class="sech">Look</h3><p class="mute small" style="margin:0 0 4px">Each one restyles the whole app. Your colour theme works with all of them.</p>
-   <div class="modes">${UI_MODES.map(([k, n, d, bg, nav, card]) => `<button class="modecard" data-k="mode" data-v="${k}" aria-pressed="${(UI_MODES.some(x => x[0] === SET.mode) ? SET.mode : 'liquid') === k}"><div class="mp" style="${bg}"><i class="n" style="${nav}"></i><i class="c1" style="${card}"></i><i class="c2" style="${card}"></i><i class="c3" style="${card}"></i><i class="t" style="${nav}"></i></div><b>${n}</b><span>${d}</span></button>`).join('')}</div>
-   ${(() => { const cur = (SET.accent || (THEMES[SET.theme || (prof() || {}).theme] || THEMES.crimson).acc).toLowerCase(); const top = ['#e50914', '#3d8bff', '#22c55e', '#a855f7', '#f59e0b']; const more = ['#ff4d8d', '#22d3ee', '#14b8a6', '#facc15', '#f97316', '#6366f1', '#ec4899', '#84cc16', '#ffffff', '#94a3b8']; const sw = c => `<button class="accsw${cur === c ? ' on' : ''}" data-accc="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${cur === c}"></button>`; return `<div class="setrow accrow"><div style="flex:1;min-width:140px"><b>Accent colour</b><div class="mute small">Buttons and highlights</div></div><div class="accbox">${top.map(sw).join('')}<button class="accmore" data-accmore aria-label="More colours" aria-expanded="false">▾</button></div><div class="accfull" hidden>${more.map(sw).join('')}<label class="accpick" title="Any colour"><input type="color" data-acc value="${esc(cur)}" aria-label="Pick any colour">＋</label>${SET.accent ? '<button class="btn gl sm" data-accx>Reset</button>' : ''}</div></div>`; })()}
-   ${row('Text size', '', seg('text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
-   <h3 class="sech">Playback</h3>
-   ${row('Default speed', 'Every movie starts at this speed.', `<select class="input" data-p="speed" style="width:auto;min-height:42px">${[[0.75, '0.75×'], [1, '1×'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']].map(([v, n]) => `<option value="${v}" ${SET.speed == v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${row('Skip amount', 'How far the −10 and +10 buttons jump.', seg('skip', [[10, '10 s'], [15, '15 s'], [30, '30 s']]))}
-   ${row('Subtitle size', '', seg('subsize', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]))}
-   ${tog('autonext', 'Play the next title automatically', 'Shows a countdown when a movie ends')}
-   ${IN_APP && spPkg() && spPkg() !== 'inapp' ? tog('spSide', 'Open Super Pipe side by side', 'On tablets, Super Pipe opens next to GlassReel in split screen') : ''}
-   ${tog('autoSkip', 'Skip intros and recaps by themselves', 'Off: you get a Skip button instead')}
-   ${tog('autoCred', 'Next episode at the credits', 'Counts down when the credits start. You can still watch them')}
-   <h3 class="sech">Quality and data</h3>
-   ${row('Video quality', 'Auto picks the best one your connection can handle.', `<select class="input" data-s2="quality" style="width:auto;min-height:42px">${[['auto', 'Auto'], ['1080', 'Best (1080p)'], ['720', '720p'], ['480', '480p']].map(([v, n]) => `<option value="${v}" ${String(SET.quality || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${tog('dataSaver', 'Data Saver on mobile data', 'Never goes above 480p when you\u2019re not on Wi-Fi')}
-   ${IN_APP ? `<h3 class="sech">Downloads</h3>
-   ${row('Download quality', 'Downloads stay inside GlassReel. They never show up in your gallery.', `<select class="input" data-s2="dlQ" style="width:auto;min-height:42px">${[['ask', 'Ask every time'], ['1080', 'Best (1080p)'], ['720', '720p'], ['480', '480p']].map(([v, n]) => `<option value="${v}" ${String(SET.dlQ || 'ask') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${tog('delDone', 'Delete when finished', 'A download is removed after you watch it to the end')}
-   ${tog('smartDl', 'Get the next episode', 'When you finish a downloaded episode, the next one downloads on Wi-Fi')}` : ''}
-   ${tog('autoPip', 'Picture-in-picture when I leave the app', 'The movie keeps playing in a small window over other apps')}
-   <h3 class="sech">Shorts</h3>
-   ${tog('shortsTab', 'Show the Shorts tab', 'Turn off to hide Shorts everywhere')}
-   <h3 class="sech">Browsing</h3>
-   ${row('Default sort', 'Used when you open Browse.', `<select class="input" data-s="sort" style="width:auto;min-height:42px">${[['new', 'Newest'], ['az', 'A–Z'], ['views', 'Most watched'], ['stars', 'Top rated'], ['year', 'Release year']].map(([v, n]) => `<option value="${v}" ${SET.sort === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-   ${tog('hideDone', 'Hide movies I\u2019ve finished', 'They still show in My List and Watch history')}
-   ${NATIVE && NATIVE.getBootStart && isAdmin() && !CLOUD ? `<h3 class="sech">This phone</h3>${row('Start sharing when the phone turns on', 'GlassReel starts hosting after a restart, so movies are ready without opening the app.', `<label class="sw"><input type="checkbox" data-nb ${NATIVE.getBootStart() ? 'checked' : ''} aria-label="Start sharing when the phone turns on"><span></span></label>`)}
-    <p class="mute small" style="margin:0 0 10px">Tip: add the GlassReel tile to your Quick Settings to open it with one tap.</p>` : ''}
-   ${NATIVE && NATIVE.uiVersion ? `<h3 class="sech">Updates</h3>${row('App screens', 'Version ' + NATIVE.uiVersion() + '. New looks and fixes download by themselves when the app opens.', '<button class="btn gl sm" id="otaBtn">Check now</button>')}${NATIVE.installApk ? row('App', 'Version ' + NATIVE.appVersion() + '. Bigger updates, like a new home-screen icon, install with one tap.', '<button class="btn gl sm" id="apkBtn">Check for app update</button>') : ''}` : ''}
-   <div class="rowx" style="margin-top:18px"><button class="btn gl sm" id="setReset">Reset to defaults</button></div>
-   </div>`;
-  const ov = inl ? inl : overlay(html, 'sheet');
-  if (inl) { inl.className = 'setInl'; inl.innerHTML = html.replace(/<button class="close"[\s\S]*?<\/button>/, ''); }
-  else ov.firstElementChild.style.width = 'min(640px,100%)';
-  const xb = ov.querySelector('[data-x]'); if (xb) xb.onclick = () => closeSet(ov);
-  ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const raw = b.dataset.v; SET[b.dataset.k] = raw === 'true' ? true : raw === 'false' ? false : b.dataset.k === 'skip' ? Number(raw) : raw; saveSet(); closeSet(ov); openSettings(); render(); });
-  ov.querySelectorAll('[data-p]').forEach(sel => sel.onchange = () => { SET[sel.dataset.p] = Number(sel.value); saveSet(); });
-  const ac = ov.querySelector('[data-acc]'); if (ac) ac.onchange = () => { SET.accent = ac.value; saveSet(); applyTheme(); closeSet(ov); openSettings(); };
-  ov.querySelectorAll('[data-accc]').forEach(b => b.onclick = () => { SET.accent = b.dataset.accc; saveSet(); applyTheme(); closeSet(ov); openSettings(); });
-  const am = ov.querySelector('[data-accmore]'); if (am) am.onclick = () => { const f = ov.querySelector('.accfull'); const open = f.hidden; f.hidden = !open; am.setAttribute('aria-expanded', String(open)); am.textContent = open ? '▴' : '▾'; };
-  const acx = ov.querySelector('[data-accx]'); if (acx) acx.onclick = () => { SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); };
-  const nb = ov.querySelector('[data-nb]'); if (nb) nb.onchange = () => { try { NATIVE.setBootStart(nb.checked); } catch {} toast(nb.checked ? 'GlassReel will start sharing after a restart' : 'Off'); };
-  ov.querySelectorAll('[data-t]').forEach(i => i.onchange = () => { SET[i.dataset.t] = i.checked; saveSet(); if (i.dataset.t === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(i.checked); } catch {} } if (i.dataset.t === 'heroRotate' && !i.checked) clearInterval(S.heroT); if (i.dataset.t === 'shortsTab') setView(!SET.shortsTab && S.view === 'shorts' ? 'home' : S.view); render(); });
-  ov.querySelector('[data-s]').onchange = e => { SET.sort = e.target.value; S.bs = undefined; saveSet(); render(); };
-  ov.querySelectorAll('[data-anim]').forEach(b => b.onclick = () => { const a = ANIM_THEMES.find(x => x[0] === b.dataset.anim); if (!a) return; if (!paidFx()) { closeSet(ov); return openPlus('Animated themes are part of the paid plans.'); } SET.theme = a[2]; SET.fx = a[3]; SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); toast(a[1] + ' is on'); });
-  ov.querySelectorAll('[data-s2]').forEach(sel => sel.onchange = () => { if (sel.dataset.s2 === 'fx' && fxLocked(sel.value)) { sel.value = SET.fx || 'off'; closeSet(ov); return openPlus('This moving background is part of the paid plans.'); } SET[sel.dataset.s2] = sel.value; if (sel.dataset.s2 === 'theme') SET.accent = ''; saveSet(); applyTheme(); closeSet(ov); openSettings(); render(); });
-  ov.querySelectorAll('[data-glset]').forEach(b => b.onclick = () => { const pp = prof(); if (!pp) return; pp.glass = b.dataset.glset; saveState(); applyTheme(); ov.querySelectorAll('[data-glset]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  const ob = ov.querySelector('#otaBtn'); if (ob) ob.onclick = () => { ob.disabled = true; ob.textContent = 'Checking…'; NATIVE.otaCheck(); };
-  const ab = ov.querySelector('#apkBtn'); if (ab) ab.onclick = () => apkCheck(true);
-  ov.querySelector('#setReset').onclick = () => { SET = Object.assign({}, SET_DEF); S.bs = undefined; saveSet(); closeSet(ov); openSettings(); render(); toast('Settings reset'); };
-}
+  if (d.pick) {
+    if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
+    if (d.pick === 'mode' || d.pick === 'layout') { const y = window.scrollY; setView('account'); window.scrollTo(0, y); } else drawSettings(true); return;
+  }
+  if (d.theme) { if (p) { p.theme = d.theme; saveState(); } SET.theme = ''; SET.accent = ''; saveSet(); applyTheme(); return drawSettings(true); }
+  if (d.accent !== undefined) { SET.accent = d.accent; saveSet(); return drawSettings(true); }
+  const a = {
+    switch: () => { S.manage = false; showWho(); }, history: () => openHistory(), mylist: () => setView('list'), downloads: () => setView('downloads'), search: () => setView('search'), add: () => openAddInfo(), out: () => signOutAsk(), del: () => deleteAccount(), apk: () => apkCheck(true),
+    profiles: async () => { if (!await parentOk('Enter the parent PIN to edit profiles.')) return; S.manage = true; S.setPg = 'prof'; show('who'); drawWho(); },
+    pin: async () => { if (S.st.parentPin && !await parentOk('Enter the current parent PIN.')) return; await setParentPin(); drawSettings(true); },
+    pw: async () => { const m = (FB.user() || {}).email; if (!m || !await ask('Change password', 'We\u2019ll email a link to ' + m + '.', 'Send link', 'Cancel')) return; try { await FB.reset(m); toast('Check your email for the link'); } catch (x) { toast(x.message || 'Could not send it. Try again.'); } },
+    ota: () => { b.disabled = true; b.textContent = 'Checking\u2026'; NATIVE.otaCheck(); },
+    reset: async () => { if (!await ask('Reset settings?', 'Everything here goes back to how it started.', 'Reset', 'Cancel')) return; SET = Object.assign({}, SET_DEF); S.bs = undefined; saveSet(); setView('account'); toast('Settings reset'); }
+  }[d.act]; if (a) a();
+});
+matchMedia('(min-width:700px)').addEventListener('change', () => { if (S.view === 'account' && !$('#app').hidden) drawSettings(); });
 
 async function changePw() {
   const ov = overlay(`<h3>Change password</h3><div class="formcol" style="margin-top:12px"><input class="input" id="pw1" type="password" placeholder="Current password" autocomplete="current-password"><input class="input" id="pw2" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><div class="err" id="pwErr"></div></div><div class="acts"><button class="btn gl" data-x>Cancel</button><button class="btn pri" id="pwGo">Save</button></div>`, 'dlg');
@@ -5441,7 +5460,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 132; // filled in when published
+const UI_V = 133; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
