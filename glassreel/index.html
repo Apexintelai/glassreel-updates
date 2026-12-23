@@ -783,6 +783,26 @@ html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 .sets.wide .scols{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:clamp(22px,4vw,44px);align-items:start}.sets.wide .sleft{position:sticky;top:calc(96px + var(--sat))}.sets.wide .snav .sgo{display:none}.sets.wide .snav [aria-current]{background:rgba(127,127,127,.22)}.sets.wide .spage>h3{margin:0 0 4px;font-size:26px}
 :is(.srow,.squick button,.sch button,.sth button,.pfa button,.pfc button,.stop .icb,.lnk):focus-visible{outline:3px solid var(--ink);outline-offset:-3px}@media(hover:hover){button.srow:hover,.squick button:hover{background:rgba(127,127,127,.2)}}
 html[data-ui=minimal] :is(.sgrp,.squick button,.sch button){border-radius:6px}html.tv .sets .sleft{position:static}html.tv .sets.wide{max-width:1500px}
+
+/* ===== the big banner, and cards without any glow ===== */
+.mc .po{background:#1a1a22}.mc .po::before{display:none!important}.mc .po img{object-fit:cover!important;position:absolute!important;inset:0;z-index:2}.mc .po .ft{z-index:1}.mc .po>:is(.newtag,.bar,.num){z-index:3}
+.nb{position:relative;height:clamp(420px,68vh,700px);overflow:hidden;isolation:isolate}.nb-s{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}.nb-s.on{opacity:1;pointer-events:auto}
+.nb-s picture{position:absolute;inset:0 0 0 22%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(0deg,transparent 2%,#000 42%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(0deg,transparent 2%,#000 42%);mask-composite:intersect}.nb-s img{width:100%;height:100%;object-fit:cover;object-position:70% 22%;display:block}
+.nb-s.tall picture{left:auto;right:max(5vw,18px);top:calc(96px + var(--sat));bottom:40px;width:auto;aspect-ratio:2/3;border-radius:20px;overflow:hidden;-webkit-mask:none;mask:none}
+.nb::before{content:"";position:absolute;inset:0 0 auto;height:calc(190px + var(--sat));z-index:1;pointer-events:none;background:linear-gradient(180deg,var(--bg,#07070b) 0,color-mix(in srgb,var(--bg,#07070b) 80%,transparent) 42%,transparent)}
+.nb-in{position:absolute;z-index:1;left:max(5vw,18px);bottom:44px;width:min(560px,48%);color:var(--ink)}.nb-in h1{margin:0;font:800 clamp(36px,5vw,68px)/1.02 Outfit,sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.nb-m{display:flex;flex-wrap:wrap;gap:4px 16px;margin:14px 0 0;font:600 16px/1.5 Inter,system-ui,sans-serif}.nb-d{margin:8px 0 0;font:400 16px/1.55 Inter,system-ui,sans-serif;color:color-mix(in srgb,var(--ink) 78%,transparent);max-width:46ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nb-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.nb-a button{min-height:52px;border:0;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 22px;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}.nb-a svg{width:21px;height:21px;flex:none}.nb-play{background:var(--ink);color:var(--bg,#07070b);padding:0 30px!important}.nb-b{background:color-mix(in srgb,var(--ink) 15%,var(--bg,#07070b));color:var(--ink)}
+.nb-t{position:absolute;right:max(5vw,18px);bottom:46px;display:flex;gap:10px;z-index:2}.nb-t button{width:clamp(74px,7.4vw,112px);aspect-ratio:16/9;padding:0;border:0;border-radius:11px;overflow:hidden;background:#24242e;cursor:pointer;opacity:.62;transition:opacity .2s}.nb-t img{width:100%;height:100%;object-fit:cover;display:block}.nb-t [aria-current=true]{opacity:1;box-shadow:0 0 0 3px var(--ink)}.nb-t button:hover{opacity:1}
+.nb :focus-visible{outline:3px solid var(--ink);outline-offset:3px}html.tv .nb :focus{box-shadow:0 0 0 3px var(--bg,#07070b),0 0 0 7px var(--ink)!important;outline:0}
+@media(max-width:1099px) and (min-width:600px){.nb{height:clamp(430px,64vh,620px)}.nb-s picture{left:0;-webkit-mask-image:linear-gradient(0deg,transparent 30%,#000 74%);mask-image:linear-gradient(0deg,transparent 30%,#000 74%)}.nb-s img{object-position:70% 12%}.nb{height:clamp(520px,66vh,760px)}.nb-in{width:min(600px,86%);bottom:104px}.nb-t{left:max(5vw,18px);right:auto;bottom:28px}.nb-d{-webkit-line-clamp:2}.nb-t button{width:84px}}
+@media(max-width:599px){.nb{height:min(82vh,172vw)}.nb-s picture,.nb-s.tall picture{inset:calc(58px + var(--sat)) 0 0;width:auto;aspect-ratio:auto;border-radius:0;-webkit-mask-image:linear-gradient(0deg,transparent 14%,#000 52%,#000 88%,transparent);mask-image:linear-gradient(0deg,transparent 14%,#000 52%,#000 88%,transparent)}.nb::before{display:none}.nb-s img{object-position:50% 0}
+ .nb-in{left:18px;right:18px;width:auto;bottom:52px;text-align:center}.nb-in h1{font-size:clamp(34px,10.5vw,46px)}.nb-m{justify-content:center;margin-top:10px;font-size:15px}.nb-d{margin:6px auto 0;font-size:15px;-webkit-line-clamp:2}.nb-a{flex-wrap:nowrap;justify-content:center;margin-top:16px}.nb-a button{min-height:50px;font-size:16px;padding:0 16px}.nb-play{flex:1;max-width:190px}
+ .nb-t{left:0;right:0;bottom:22px;justify-content:center;gap:0}.nb-t button{width:34px;height:24px;aspect-ratio:auto;background:none;border-radius:0;opacity:1;box-shadow:none!important;display:grid;place-items:center}.nb-t img{display:none}.nb-t button::after{content:"";width:22px;height:4px;border-radius:9px;background:color-mix(in srgb,var(--ink) 32%,transparent)}.nb-t [aria-current=true]::after{background:var(--ink)}}
+html[data-ui=cinema]:not(.tv) .cinrows{margin-top:6px}
+html body .chip.ps[data-ps]{background:#e01f3f!important;color:#fff!important}
+@media(max-width:1099px) and (min-width:600px){html[data-ui=light] .nb-s picture{-webkit-mask-image:linear-gradient(0deg,transparent 42%,#000 78%);mask-image:linear-gradient(0deg,transparent 42%,#000 78%)}}
+@media(max-width:599px){html[data-ui=light] .nb-s picture{-webkit-mask-image:linear-gradient(0deg,transparent 36%,#000 64%,#000 88%,transparent)!important;mask-image:linear-gradient(0deg,transparent 36%,#000 64%,#000 88%,transparent)!important}}
 </style>
 </head>
 <body>
@@ -1722,7 +1742,8 @@ function netType() {
 if (window.GlassReelNative) { document.documentElement.style.setProperty('--sat', '0px'); document.documentElement.style.setProperty('--sab', '0px'); }
 // Android draws a gray play picture behind a video with no frame yet: every video gets a see-through one instead
 { const ce = document.createElement.bind(document); document.createElement = (t, o) => { const e = ce(t, o); if (/^video$/i.test(t)) e.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; return e; }; }
-// lists saved by older versions keep working
+// lists saved by older versions keep working, and picture links that only lived until the app was closed are dropped
+try { const v = localStorage.getItem('gr-cache'); if (v && v.includes('"blob:')) localStorage.setItem('gr-cache', v.replace(/"blob:[^"]*"/g, '""')); } catch {}
 for (const k of ['gr-cache', 'gr-dl']) { try { const v = localStorage.getItem(k); if (v && /"d\w{4}File"/.test(v)) localStorage.setItem(k, v.replace(/"d\w{4}File"/g, '"srcId"').replace(/"d\w{4}Stream"/g, '"onlineSrv"')); } catch {} }
 const S = {
   base: IS_FILE ? '' : location.origin, mode: IS_FILE ? nget('getMode', '') : 'web',
@@ -1944,6 +1965,35 @@ const bannerKey = t => cleanTitle(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').t
 // Show artwork shipped with the app screens (used for series on home and the Series page)
 const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago.jpg', true],
   [/ninjago.*spinjitzu/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago-spinjitzu.jpg']]; // true: the show's full name is already written on the picture
+// artwork for the library: poster with the title (small cards), tall and wide pictures without writing (big banner), and a few facts
+const ART = [
+  [/^dog man/i, '89wNiexZdvLQ41OQWIsQy4O6jAQ.jpg', '6CxpcRaya3LUsMPmcH41I2VTsnT.jpg', '7oRKHylfVCujE2bjGmOU4DKw7uC.jpg', 2025, 'PG', 'Family', 'Half dog, half police officer, and on the trail of the world\u2019s most wicked cat.'],
+  [/^despicable me 4/i, 'wWba3TaojhK7NdycRhoQpsG0FaH.jpg', '9GWoOjFu1Wm4qsjTaUB5UXehBSn.jpg', 'lgkPzcOSnTvjeMnuFzozRO5HHw1.jpg', 2024, 'PG', 'Family', 'Gru, the girls and a grumpy new baby go into hiding when an old enemy breaks out.'],
+  [/^the bad guys 2/i, '26oSPnq0ct59l07QOXZKyzsiRtN.jpg', 'hgzI5a32ReZJ4tRJHI8tw7eN3H.jpg', 'lB96EMr5A7Og81UhyldJvvy35r.jpg', 2025, 'PG', 'Family', 'The crew wants to go straight, but one last job drags them back in.'],
+  [/^the bourne ultimatum/i, 'xqf7mzA77LmMJByvwxRLNdw5pz4.jpg', 'qUoIj70Pa6noRSzFAqYuEFahA6E.jpg', 'dQwbk4WgOjXTj8WT4CYe4E2IkId.jpg', 2007, 'PG-13', 'Action', 'Jason Bourne is hunted across the world as he gets close to finding out who he is.'],
+  [/^curious george/i, 'kj6MvHlFQcoKgSrVUOC8aI3XfLi.jpg', 'vyXo3N2vJJh4GOgWxZ9J0mA7ggA.jpg', '3YqFugvX6pQA3FU17maO0DgAo7.jpg', 2006, 'G', 'Family', 'A curious little monkey follows the man in the yellow hat to the big city.'],
+  [/^paddington in peru/i, 'aKFDfk3pLUDAsy7PZjP3z9dFLbV.jpg', 'jOvC8hfcfXS8iL3r28uIkhQGT99.jpg', 'AvIfrjJL9WRk3TziSvOZCTUHKEn.jpg', 2024, 'PG', 'Family', 'Paddington goes back to Peru, and a visit turns into a jungle adventure.'],
+  [/dragons rising/i, '4hv5XY1pvaoCdZwatkPgeYDSPBP.jpg', 'uQQLhzsxpc4bCl9mTMhpn6zQTJW.jpg', 'b0NBZCS3HWP0cZp3AbzXxT03Nqc.jpg', 2023, 'TV-Y7', 'Series', 'The realms have crashed together. New ninja rise, and so do the dragons.'],
+  [/ninjago.*spinjitzu/i, 'beKgqwruOGmVAvRwRvfuOcXwl2Z.jpg', '9UNYDesnwOSGjNov6neQBF163w.jpg', 'flychdbFnPuxl4SjMeODR8RmuKr.jpg', 2011, 'TV-Y7', 'Series', 'Young ninja learn Spinjitzu and defend Ninjago from one enemy after another.']
+];
+const TM = (f, w) => 'https://image.tmdb.org/t/p/' + w + '/' + f, ARTC = {}, ARTL = ls.get('gr-art', {});
+function artOf(m) {
+  const n = String((m && (m.show || m.title)) || ''); if (n in ARTC) return ARTC[n];
+  const a = ART.find(x => x[0].test(n)); if (a) return ARTC[n] = { p: TM(a[1], 'w500'), t: TM(a[2], 'w780'), w: TM(a[3], 'w1280'), s: TM(a[3], 'w300'), y: a[4], r: a[5], g: a[6], d: a[7] };
+  const l = ARTL[n]; return l && l.p ? (ARTC[n] = { p: l.p }) : null;
+}
+// a movie that isn't in the list above: look its poster up by name, once
+let artBusy = false;
+async function artLook() {
+  if (artBusy || S.offline) return; artBusy = true; let hit = false;
+  try { for (const m of S.movies.filter(x => !isEp(x) && !x.short && x.ready && !artOf(x) && !webPic(x.poster)).slice(0, 12)) {
+    const l = ARTL[m.title]; if (l && Date.now() - l.at < 7 * 864e5) continue; let u = '';
+    try { const r = (await itunesJsonp(m.title)) || []; const x = r.find(y => normT(y.title) === normT(m.title) && /^https:/.test(y.poster || '')); if (x) u = x.poster; } catch { continue; }
+    ARTL[m.title] = { p: u, at: Date.now() }; ls.set('gr-art', ARTL); if (u) { hit = true; delete ARTC[m.title]; }
+  } } finally { artBusy = false; }
+  if (hit && S.view === 'home' && !$('#app').hidden && !topOv() && $('#player').hidden) { const y = scrollY; render(); scrollTo(0, y); }
+}
+const wideOf = m => (artOf(m) || {}).w || (m.backdrop ? mediaUrl(m.backdrop) : '') || poster(m);
 function bannerFor(title) {
   for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
   return '';
@@ -2095,13 +2145,14 @@ function libList(files) {
   const saved = (ls.get('gr-cache', null) || {}).movies || S.movies || [];
   return files.map(f => {
     const ep = parseEp(f.name);
-    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.frame = epArt(ep); o.art = !!mArt(ep); o.bytes = +f.size || 0; o.backdrop = bannerFor(ep.show); return o; }
+    if (ep) { const o = Object.assign({ id: 'd' + f.id, genre: '', year: '', ready: true, srcId: f.id, soon: false }, ep); o.added = Date.parse(f.createdTime) || 0; o.frame = epArt(ep); o.art = !!mArt(ep); { const a = artOf(o); if (a) { o.rating = o.rating || a.r || ''; o.year = o.year || a.y || ''; } } o.bytes = +f.size || 0; o.backdrop = bannerFor(ep.show); return o; }
     const n = norm(f.name), m = saved.find(o => norm(o.title) && n.includes(norm(o.title)));
     const o = Object.assign({}, m || { id: 'd' + f.id, title: cleanTitle(f.name), genre: '', year: '' }, { ready: true, srcId: f.id, soon: false, bytes: +f.size || 0 });
     // pictures from old versions can't load: use the show banner, or the movie's own picture
     const web = u => /^https?:/i.test(u || '') && !oldPic(u);
     if (!web(o.poster)) delete o.poster;
-    o.backdrop = bannerFor(o.title) || (web(o.backdrop) ? o.backdrop : '') || (PIC[picKey(o)] || {}).url || '';
+    const ar = artOf(o); if (ar) { o.rating = o.rating || ar.r || ''; o.year = o.year || ar.y || ''; o.desc = o.desc || ar.d || ''; }
+    o.backdrop = bannerFor(o.title) || (ar && ar.w) || (web(o.backdrop) ? o.backdrop : '') || (PIC[picKey(o)] || {}).url || '';
     return o;
   });
 }
@@ -2181,7 +2232,7 @@ function ask(title, msg, ok = 'OK', cancel = 'Cancel', input = null) {
 // ---------- screens ----------
 function show(id) { for (const s of ['setup', 'auth', 'who', 'app']) $('#' + s).hidden = s !== id; window.scrollTo(0, 0); }
 
-function saveCache() { try { ls.set('gr-cache', { base: S.base, user: S.user && { id: S.user.id }, movies: S.movies, st: S.st, ann: S.ann, onlineSrv: S.onlineSrv, at: Date.now() }); } catch {} }
+function saveCache() { try { ls.set('gr-cache', { base: S.base, user: S.user && { id: S.user.id }, movies: S.movies.map(m => /^blob:/.test(m.backdrop || '') ? Object.assign({}, m, { backdrop: '' }) : m), st: S.st, ann: S.ann, onlineSrv: S.onlineSrv, at: Date.now() }); } catch {} }
 async function freshLoad(tries) {
   try {
     const me = await api('/api/me'); S.user = Object.assign({}, S.user, me.user); ls.set('gr-user', S.user);
@@ -2568,22 +2619,18 @@ let seenBefore = 0;
 function markSeen() { const k = 'gr-seen-' + S.pid; seenBefore = ls.get(k, 0) || Date.now(); ls.set(k, Date.now()); }
 const isNew = m => seenBefore && m.created > seenBefore;
 function starsHtml(v) { let h = '<span class="stars" aria-label="' + v + ' stars">'; for (let i = 1; i <= 5; i++) h += `<svg viewBox="0 0 24 24" fill="${v >= i - .25 ? 'var(--gold)' : v >= i - .75 ? 'url(#half)' : 'rgba(255,255,255,.22)'}"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`; return h + '</span>'; }
-function artBg(m) {
-  let h = 0; const t = String((m && m.title) || '?'); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
-  return `radial-gradient(120% 80% at 20% 10%,hsl(${h} 85% 62% / .9),transparent 60%),radial-gradient(90% 70% at 90% 90%,hsl(${(h + 60) % 360} 80% 45% / .85),transparent 65%),linear-gradient(160deg,hsl(${h} 60% 28%),hsl(${(h + 40) % 360} 55% 12%))`;
-}
+function artBg() { return 'linear-gradient(180deg,#2b2b37,#1a1a22)'; }
 const webPic = u => /^(https?|blob):/i.test(u || '') ? u : '';
-function poster(m) { return webPic(m.poster) || webPic(m.backdrop) || (m.show ? showPoster(m) : '') || ''; }
+function poster(m) { const a = !S.offline && artOf(m); if (a && a.p) return a.p; return webPic(m.poster) || webPic(m.backdrop) || (m.show ? showPoster(m) : '') || ''; }
 document.head.insertAdjacentHTML('beforeend', '<style>.mc.ls .po{aspect-ratio:16/9}.po video.frm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}</style>');
 document.addEventListener('loadedmetadata', e => { const v = e.target; if (v && v.classList && v.classList.contains('frm') && v.duration) { try { v.currentTime = v.duration * (0.15 + Math.random() * 0.6); } catch {} } }, true);
 function card(m, extra = '') {
-  const src = S.offline ? (S.dlMeta[m.id] && localPoster(m.id)) : poster(m);
+  const src = S.offline ? (S.dlMeta[m.id] && localPoster(m.id)) : S.view === 'series' && m.show && webPic(m.backdrop) ? webPic(m.backdrop) : poster(m);
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const pct = pr && pr.d ? Math.min(100, pr.t / pr.d * 100) : 0;
   const isSer = S.view === 'series' && m.show; const lsc = isSer ? ' ls' : '';
   const serSub = isSer ? `Season ${m.season || 1} · ${showEps(m.show).length} episode${showEps(m.show).length === 1 ? '' : 's'}` : '';
-  const frm = ''; // no video frame on cards: the phone showed a grey placeholder for it
-  return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"${src ? ` style="--bg:url('${esc(src)}')"` : ''}>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}">` : `<span class="art" style="background:${artBg(m)}"></span>${frm}<span class="ft">${esc(m.show || m.title)}</span>`}
+  return `<button class="mc${lsc}" data-m="${esc(m.id)}"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(m.show || m.title)}</span>${src ? `<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">` : ''}
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${isSer ? esc(serSub) : [m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 function topRow(list) {
@@ -2815,18 +2862,27 @@ function shortsShelf() {
   const l = shortsOf().slice(0, 12); if (!l.length || !SET.shortsTab) return '';
   return `<section class="yshelf"><div class="rowh"><h2>Shorts</h2></div><div class="row">${l.map(m => `<button class="ysh" data-short="${esc(m.id)}" style="${poster(m) ? `background-image:url('${esc(poster(m))}')` : ''}">${poster(m) ? '' : `<video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted playsinline preload="metadata" src="${esc(videoUrl(m))}#t=1"></video>`}<span>${esc(m.title)}</span></button>`).join('')}</div></section>`;
 }
-function slideHtml(m, i, top, prog) {
-  const { bd, src, useBd } = heroBg(m); const r = top.findIndex(x => x.id === m.id); const inList = (S.st.list[S.pid] || []).includes(m.id);
-  const mosaic = [m, ...S.movies.filter(x => x.id !== m.id)].filter(x => x.ready && !x.short && poster(x)).slice(0, 8);
-  const own = poster(m);
-  const bgHtml = own || bd ? `<div class="hbg blur" style="background-image:url('${esc(own || bd)}')"></div>` : `<div class="hbg blur" style="background:${artBg(m)}"></div>`;
-  const pair = own ? `<div class="hpair"><i style="background-image:url('${esc(own)}')"></i></div>` : `<div class="hpair"><i class="art" style="background:${artBg(m)}"><b>${esc(m.title)}</b></i></div>`;
-  return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}">${bgHtml}${pair}
-    <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="htr" muted playsinline loop preload="none"></video>
-    <div class="hin">${r >= 0 ? `<div class="badge10"><b>TOP 10</b><span>#${r + 1} today</span></div>` : ''}${logoOf(m) ? `<h1 class="clogoh"><img class="clogo" alt="${esc(m.title)}" src="${esc(logoOf(m))}"></h1>` : `<h1>${esc(m.title)}</h1>`}
-      <div class="meta">${[m.year ? `<span>${esc(m.year)}</span>` : '', m.rating ? `<span class="pill">${esc(m.rating)}</span>` : '', m.duration ? `<span>${fmtDur(m.duration)}</span>` : '', m.genre ? `<span>${esc(m.genre)}</span>` : ''].filter(Boolean).join('<i class="dot"></i>')}</div>
-      <p class="d">${esc(m.desc || '')}</p>
-      <div class="acts"><button class="btn light" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="btn gl" data-m="${esc(m.id)}">${ICON.info}More info</button><button class="btn gl" data-hlist="${esc(m.id)}">${inList ? 'In My List' : '+ My List'}</button><button class="btn gl" data-surprise="${esc(m.id)}">Surprise me</button></div></div></div>`;
+// ---------- the big banner on Home: one picture, one title, the others as small pictures to pick from ----------
+const NB = { i: 0, id: '' };
+function nbHtml(list, prog) {
+  { const pics = list.filter(m => wideOf(m)); if (pics.length) list = pics; } if (!list.length) return ''; const at = Math.max(0, list.findIndex(m => m.id === NB.id)); NB.i = at; NB.id = list[at].id; const mine = S.st.list[S.pid] || [];
+  return `<section class="nb" aria-label="Featured">${list.map((m, i) => { const a = artOf(m) || {}, w = wideOf(m), t = a.t || a.p || w, ep = isEp(m), n = ep ? m.show : m.title, on = mine.includes(m.id);
+    return `<div class="nb-s${i === at ? ' on' : ''}${a.w || !w || w !== poster(m) ? '' : ' tall'}" data-id="${esc(m.id)}" ${i === at ? '' : 'inert'}>${w ? `<picture><source media="(max-width:599px)" srcset="${esc(t)}"><img alt="" src="${esc(w)}" ${i === at ? '' : 'loading="lazy"'} decoding="async" onerror="this.parentNode.remove()"></picture>` : ''}
+      <div class="nb-in"><h1>${esc(n)}</h1><p class="nb-m">${[m.year || a.y, m.rating || a.r, m.duration ? fmtDur(m.duration) : '', a.g || m.genre, ep ? `Season ${m.season || 1}, episode ${m.episode || 1}` : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>${m.desc || a.d ? `<p class="nb-d">${esc(m.desc || a.d)}</p>` : ''}
+        <div class="nb-a"><button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button></div></div></div>`; }).join('')}
+    ${list.length > 1 ? `<div class="nb-t" role="group" aria-label="More to watch">${list.map((m, i) => { const a = artOf(m) || {}; return `<button data-nb="${i}" aria-label="${esc(isEp(m) ? m.show : m.title)}" aria-current="${i === at}"><img alt="" loading="lazy" decoding="async" src="${esc(a.s || wideOf(m))}" onerror="this.remove()"></button>`; }).join('')}</div>` : ''}</section>`;
+}
+function nbGo(i) {
+  const sl = [...document.querySelectorAll('.nb-s')]; if (!sl.length) return; i = (i + sl.length) % sl.length; if (i === NB.i) return; NB.i = i; NB.id = sl[i].dataset.id;
+  sl.forEach((x, k) => { x.classList.toggle('on', k === i); x.toggleAttribute('inert', k !== i); }); document.querySelectorAll('.nb-t [data-nb]').forEach((b, k) => b.setAttribute('aria-current', k === i));
+}
+function nbWire() {
+  const b = $('.nb'); if (!b) return; let x0 = null, y0 = 0;
+  b.querySelectorAll('[data-nb]').forEach(t => { t.onclick = () => nbGo(+t.dataset.nb); if (TV) t.onfocus = () => nbGo(+t.dataset.nb); });
+  b.querySelectorAll('[data-nbl]').forEach(t => t.onclick = e => { e.stopPropagation(); const id = t.dataset.nbl, l = S.st.list[S.pid] = S.st.list[S.pid] || [], k = l.indexOf(id); k >= 0 ? l.splice(k, 1) : l.unshift(id); saveState(); t.setAttribute('aria-pressed', k < 0); t.firstElementChild.outerHTML = k < 0 ? CIC.check : CIC.plus; toast(k < 0 ? 'Added to My List' : 'Removed from My List'); });
+  b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  b.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) nbGo(NB.i + (dx < 0 ? 1 : -1)); }, { passive: true });
+  setTimeout(artLook, 1500);
 }
 const HC = { i: 0, t: 0, auto: 0, muted: true, touch: false, tick: 0 };
 // Hover a movie card with a mouse: a silent preview plays inside it
@@ -2895,45 +2951,6 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 window.addEventListener('scroll', e => { if (HP.card && !(e.target && e.target.id === 'hcs')) stopHoverPreview(); }, { passive: true, capture: true });
 // Stop every web-page video so nothing keeps streaming while the native player runs
 function stopAllVideo() { stopHoverPreview(); clearTimeout(HC.t); document.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} }); }
-function heroTrailer(on) {
-  const sl = document.querySelectorAll('#hcs .hsl'); clearTimeout(HC.t);
-  sl.forEach((s, k) => { const v = s.querySelector('video.htr'); if (k !== HC.i && v.getAttribute('src')) { v.pause(); v.classList.remove('on'); v.removeAttribute('src'); v.load(); } });
-  if (!on || TV || !SET.heroTrailer || S.offline || !playerEl.hidden || document.hidden || SET.motion === 'reduced') return;
-  HC.t = setTimeout(() => {
-    const s = sl[HC.i]; if (!s || !s.isConnected) return; const m = movieById(s.dataset.id); if (!m || !m.ready) return;
-    const v = s.querySelector('video.htr'); v.muted = HC.muted; v.src = videoUrl(m);
-    v.onloadedmetadata = () => { try { v.currentTime = Math.min((v.duration || 0) * 0.12, 120); } catch {} v.play().then(() => v.classList.add('on')).catch(() => {}); };
-    v.ontimeupdate = () => { if (v.duration && v.currentTime > Math.min(v.duration * 0.12, 120) + 35) { v.currentTime = Math.min(v.duration * 0.12, 120); } };
-    v.onerror = () => v.classList.remove('on');
-  }, 1400);
-}
-function goSlide(i, smooth = true) { const box = $('#hcs'); if (!box) return; const sl = box.children; i = (i + sl.length) % sl.length; const el = sl[i]; box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior: smooth ? 'smooth' : 'auto' }); }
-function wireCarousel(n) {
-  const box = $('#hcs'); if (!box) return; clearInterval(HC.auto); HC.i = 0;
-  let st = 0; box.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => {
-    const c = box.scrollLeft + box.clientWidth / 2; let best = 0, bd = 1e9; [...box.children].forEach((el, k) => { const d = Math.abs(el.offsetLeft + el.clientWidth / 2 - c); if (d < bd) { bd = d; best = k; } });
-    if (best !== HC.i) { HC.i = best; document.querySelectorAll('.hc .hdots i').forEach((d, k) => d.classList.toggle('on', k === best)); heroTrailer(true); }
-  }, 120); }, { passive: true });
-  box.addEventListener('touchstart', () => { HC.touch = true; }, { passive: true }); box.addEventListener('touchend', () => { setTimeout(() => { HC.touch = false; }, 4000); }, { passive: true });
-  const mb = $('#hMute'); if (mb) mb.onclick = () => { HC.muted = !HC.muted; mb.innerHTML = HC.muted ? '🔇' : '🔊'; document.querySelectorAll('#hcs video.htr').forEach(v => { v.muted = HC.muted; }); };
-  box.querySelectorAll('[data-surprise]').forEach(b => b.onclick = e => { e.stopPropagation(); const pool = S.movies.filter(m => m.ready && !m.short && m.id !== b.dataset.surprise); const pick = pool[Math.floor(Math.random() * pool.length)]; if (pick) openDetail(pick.id); });
-  box.querySelectorAll('[data-hlist]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.hlist; const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const k = l.indexOf(id); k >= 0 ? l.splice(k, 1) : l.unshift(id); saveState(); b.textContent = k >= 0 ? '+ My List' : 'In My List'; toast(k >= 0 ? 'Removed from My List' : 'Added to My List'); });
-  if (n > 1 && !TV && SET.heroRotate && SET.motion !== 'reduced') HC.auto = setInterval(() => {
-    if (!box.isConnected) { clearInterval(HC.auto); return; } if (HC.touch || document.hidden || !playerEl.hidden || topOv() || !box.matches(':hover')) { if (!box.isConnected) return; }
-    if (HC.touch || document.hidden || !playerEl.hidden || topOv()) return;
-    goSlide(HC.i + 1);
-  }, 8000);
-  heroTrailer(true);
-}
-document.addEventListener('visibilitychange', () => { if (document.querySelector('#hcs')) heroTrailer(!document.hidden); });
-// Swipe across the dot bar to move through the banners
-(() => {
-  let sx = null, base = 0;
-  document.addEventListener('pointerdown', e => { const d = e.target.closest && e.target.closest('.hdots'); if (!d) return; sx = e.clientX; base = e.clientX; });
-  document.addEventListener('pointermove', e => { if (sx == null) return; const dx = e.clientX - base; if (Math.abs(dx) >= 36) { goSlide(HC.i + (dx < 0 ? 1 : -1)); base = e.clientX; } });
-  const end = () => { sx = null; };
-  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-})();
 // Bounce at the bottom: pulling past the end stretches the page, then it springs back
 (() => {
   let y0 = null, pull = 0;
@@ -2968,8 +2985,7 @@ function renderHome(main, readyAll) {
   const soon = visible(S.movies.filter(m => m.soon && !m.ready && !m.short && (!S.hcat || m.genre === S.hcat)));
   const style = SET.home || 'netflix';
   const R = style === 'appletv' ? wideRow : row;
-  const carousel = heroList.length ? `<section class="hc"><div class="hcs" id="hcs">${heroList.map((m, i) => slideHtml(m, i, top, prog)).join('')}</div>
-     ${heroList.length > 1 ? `<div class="hdots">${heroList.map((x, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>` : ''}</section>` : '';
+  const carousel = nbHtml(heroList, prog);
   const chips = readyAll.length && !S.offline ? `<div class="hcat"><div class="chips" role="group" aria-label="Categories"><button class="chip ps" data-ps><i class="gi" aria-hidden="true">🔀</i>Play Something</button>${cats.length > 1 ? [['', 'All'], ...cats.map(c => [c, c])].map(([k, n]) => `<button class="chip" data-hcat="${esc(k)}" aria-pressed="${(S.hcat || '') === k}" style="--gh:${genreHue(k)}"><i class="gi" aria-hidden="true">${genreIcon(k)}</i>${esc(n)}</button>`).join('') : ''}</div></div>` : '';
   const contRow = SET.cont && cont.length ? ((style === 'netflix' || style === 'grid') && SET.mode !== 'cinema' ? row('Continue watching', cont, 'r-cont') : wideRow('Continue watching', cont, 'r-cont')) : '';
   let body;
@@ -2979,7 +2995,7 @@ function renderHome(main, readyAll) {
   } else {
     body = `${R('From your subscriptions', subsRowList(ready), 'r-subs')}${style === 'appletv' ? wideTop(top) : topRow(top)}${R('Recently added', ready.slice(0, 20), 'r-new')}${R('Coming soon', soon, 'r-soon')}${adBanner()}${R('My List', my, 'r-my')}${last ? R('Because you watched ' + last.title, because, 'r-bec') : ''}${R('Most liked', liked, 'r-like')}${R('Top rated', ready.filter(m => m.stars >= 3.5).sort((a, b) => b.stars - a.stars).slice(0, 15), 'r-rate')}${[...new Set(ready.map(m => m.collection).filter(Boolean))].sort().map((c, i) => R(c, ready.filter(m => m.collection === c), 'r-c' + i)).join('')}${S.hcat ? '' : genres.map((g, i) => R(g, ready.filter(m => m.genre === g), 'r-g' + i)).join('')}`;
   }
-  main.innerHTML = `${carousel}${heroList.length && !S.offline ? `<div style="position:relative;height:0"><button class="hmute" id="hMute" aria-label="Trailer sound" ${SET.heroTrailer ? '' : 'hidden'}>🔇</button></div>` : ''}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${body}</div>`;
+  main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${body}</div>`;
   if (!heroList.length) main.querySelector('.rows').insertAdjacentHTML('afterbegin', `<div class="empty glass" style="margin-top:calc(90px + var(--sat))"><h3>Nothing in ${esc(S.hcat)} yet</h3></div>`);
   main.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playSomething());
   main.querySelectorAll('[data-hcat]').forEach(b => b.onclick = () => { S.hcat = b.dataset.hcat; render(); const c = $('.hcat'); if (c) c.scrollIntoView({ block: 'start' }); });
@@ -2988,7 +3004,7 @@ function renderHome(main, readyAll) {
   main.querySelectorAll('.rwrap').forEach(w => { const r = w.querySelector('.row'); w.querySelector('.l').onclick = () => r.scrollBy({ left: -r.clientWidth * .85, behavior: 'smooth' }); w.querySelector('.r').onclick = () => r.scrollBy({ left: r.clientWidth * .85, behavior: 'smooth' }); });
   const icl = main.querySelector('#inboxClear'); if (icl) icl.onclick = async () => { try { await api('/api/inbox/seen', { method: 'POST', body: {} }); } catch {} S.inbox = []; render(); };
   refreshInbox(() => { if (S.view === 'home') render(); });
-  HC.muted = true; wireCarousel(heroList.length);
+  nbWire();
 }
 
 function render() {
@@ -3716,6 +3732,7 @@ function tvFocus(el, fast) {
   if (!el) return; el.focus({ preventScroll: true }); if (el.closest('#player')) return; // the picture must never move
   const instant = SET.motion === 'reduced';
   if (el.closest('.nav')) { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return; }
+  if (el.closest('.nb')) { glide(null, 'y', -scrollY, instant); return; } // the banner always shows whole
   const row = tvScroller(el, 'x');
   if (row) {
     // keep a whole card visible on each side of the highlighted one
@@ -3734,7 +3751,7 @@ function tvFocus(el, fast) {
   if (Math.abs(dy) > 8) glide(sc, 'y', dy, instant);
 }
 function tvMove(dir, fast) {
-  const root = tvRoot(); const list = tvList(root); const cur = document.activeElement;
+  const root = tvRoot(); const list = tvList(root).filter(x => !x.closest('[inert]')); const cur = document.activeElement;
   if (!cur || cur === document.body || !root.contains(cur)) return tvFocus(list[0]);
   const a = cur.getBoundingClientRect(); const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   let best = null, bd = Infinity;
@@ -3836,7 +3853,7 @@ if (TV) {
     e.preventDefault(); const now = performance.now(); if (e.repeat && now - (window.__tvLast || 0) < 110) return; window.__tvLast = now; tvMove(dir, e.repeat);
   }, true);
   // after each screen change, put the highlight somewhere sensible
-  new MutationObserver(() => { const a = document.activeElement; if ((!a || a === document.body || !document.body.contains(a) || a.closest('[hidden]') || !tvRoot().contains(a)) && $('#player').hidden) { const root = tvRoot(); const pref = root.querySelector('.hero .btn.light, #profs [data-p], #uIn, .btn.pri, .mc'); tvFocus(pref || tvList(root)[0]); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { const a = document.activeElement; if ((!a || a === document.body || !document.body.contains(a) || a.closest('[hidden]') || !tvRoot().contains(a)) && $('#player').hidden) { const root = tvRoot(); const pref = root.querySelector('.nb-s.on .nb-play, .hero .btn.light, #profs [data-p], #uIn, .btn.pri, .mc'); tvFocus(pref || tvList(root)[0]); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 }
 
 // back button (Android)
@@ -4962,7 +4979,7 @@ function cinRow(title, list, id, see) {
 function cinCont(list) {
   if (!list.length) return '';
   const pr = S.st.prog[S.pid] || {};
-  const one = m => { const p = pr[m.id] || {}; const pct = p.d ? Math.min(100, p.t / p.d * 100) : 0; const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m);
+  const one = m => { const p = pr[m.id] || {}; const pct = p.d ? Math.min(100, p.t / p.d * 100) : 0; const img = wideOf(m);
     return `<div class="ccw" data-m="${esc(m.id)}" role="button" tabindex="0"><span class="ci" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"></span><span class="cshade"></span>
       <span class="cplay" data-play="${esc(m.id)}" role="button" aria-label="Play ${esc(m.title)}">${CIC.play}</span><span class="ctx"><b>${esc(isEp(m) ? m.show + ' · ' + epLabel(m) : m.title)}</b><small>${esc(leftTxt(p))}</small></span><span class="cmore" data-cwm="${esc(m.id)}" role="button" aria-label="More options">•••</span><span class="cbar"><i style="width:${pct.toFixed(1)}%"></i></span></div>`; };
   return `<section class="csec">${cinHead('Continue Watching', list.length > 3 ? 'data-go="list"' : '')}<div class="ccgrid${list.length === 1 ? ' solo' : ''}">${list.slice(0, 8).map(one).join('')}</div></section>`;
@@ -4973,34 +4990,6 @@ function cinGenres(ready) {
   const tile = g => { const pick = ready.filter(m => m.genre === g && (m.backdrop || m.poster)).sort((a, b) => (b.views || 0) - (a.views || 0))[0]; const img = pick ? mediaUrl(pick.backdrop || pick.poster) : '';
     return `<button class="cgt" data-genre="${esc(g)}" style="--gh:${genreHue(g)}">${img ? `<span class="cgi" style="background-image:url('${esc(img)}')"></span>` : ''}<span class="cgo"></span><span class="cgic">${gIcon(g)}</span><b>${esc(g)}</b></button>`; };
   return `<section class="csec">${cinHead('Genres', 'data-go="browse"')}<div class="cgrid">${gs.map(tile).join('')}</div></section>`;
-}
-function cinSlide(m, i, top, prog) {
-  const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m); const r = top.findIndex(x => x.id === m.id); const inList = (S.st.list[S.pid] || []).includes(m.id);
-  const badge = m.featured ? `${CIC.star} Featured` : r >= 0 ? `🔥 Trending Now` : isNew(m) ? '✨ New' : `${CIC.star} Featured`;
-  return `<div class="hsl" data-i="${i}" data-id="${esc(m.id)}"><div class="cbg${img && !m.backdrop ? ' po' : ''}" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}"></div><div class="cfade"></div>
-    <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="htr" muted playsinline loop preload="none"></video>
-    <div class="cin-in"><span class="cbadge">${badge}</span>${logoOf(m) ? `<h1 class="clogoh"><img class="clogo" alt="${esc(isEp(m) ? m.show : m.title)}" src="${esc(logoOf(m))}"></h1>` : `<h1 class="${(isEp(m) ? m.show : m.title).length > 16 ? 'long' : ''}">${esc(isEp(m) ? m.show : m.title)}</h1>`}<p class="d">${esc(m.desc || [m.year, m.genre].filter(Boolean).join(' · '))}</p>
-      <div class="cacts"><button class="cwatch" data-play="${esc(m.id)}">${CIC.play}<span>${prog[m.id] ? 'Resume' : 'Watch Now'}</span></button><button class="cplus" data-cl="${esc(m.id)}" aria-label="${inList ? 'Remove from My List' : 'Add to My List'}" aria-pressed="${inList}">${inList ? CIC.check : CIC.plus}</button></div></div></div>`;
-}
-
-// Banner movie colours tint the whole Cinema screen (like the design ideas)
-const TINT = { cache: {}, t: 0 };
-function cinTint(i) {
-  clearTimeout(TINT.t); TINT.t = setTimeout(() => {
-    const sl = document.querySelectorAll('#hcs .hsl')[i]; if (!sl) return; const m = movieById(sl.dataset.id); if (!m) return;
-    const url = m.backdrop ? mediaUrl(m.backdrop) : poster(m); const root = document.documentElement.style;
-    const set = c => { if (!c) { root.removeProperty('--m1'); root.removeProperty('--m2'); return; } root.setProperty('--m1', c[0]); root.setProperty('--m2', c[1]); };
-    if (!url) return set(null); if (TINT.cache[url] !== undefined) return set(TINT.cache[url]);
-    const img = new Image(); img.crossOrigin = 'anonymous';
-    img.onload = () => { try {
-      const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, 24, 24); const d = cx.getImageData(0, 0, 24, 24).data;
-      const pick = (x0, x1) => { let r = 0, g = 0, b = 0, w = 0; for (let y = 0; y < 24; y++) for (let x = x0; x < x1; x++) { const k = (y * 24 + x) * 4; const R = d[k], G = d[k + 1], B = d[k + 2]; const mx = Math.max(R, G, B), mn = Math.min(R, G, B); const sat = mx ? (mx - mn) / mx : 0; const wt = sat * sat * (mx / 255) + .02; r += R * wt; g += G * wt; b += B * wt; w += wt; }
-        r /= w; g /= w; b /= w; const mx = Math.max(r, g, b, 1), f = 235 / mx; return `rgb(${Math.round(r * f)},${Math.round(g * f)},${Math.round(b * f)})`; };
-      const c = [pick(0, 12), pick(12, 24)]; TINT.cache[url] = c; if (isCin()) set(c);
-    } catch { TINT.cache[url] = null; set(null); } };
-    img.onerror = () => { TINT.cache[url] = null; set(null); };
-    img.src = url;
-  }, 150);
 }
 window.addEventListener('scroll', () => { document.body.classList.toggle('scrolled', scrollY > 60); }, { passive: true });
 
@@ -5018,7 +5007,7 @@ function cinHome(main, ready) {
   const lastId = Object.keys(prog).sort((a, b) => (prog[b].at || 0) - (prog[a].at || 0))[0]; const last = ready.find(m => m.id === lastId);
   const because = last ? ready.filter(m => m.id !== last.id && m.genre && m.genre === last.genre).slice(0, 15) : [];
   const shows = ready.filter(isEp);
-  const hero = heroList.length ? `<section class="hc cinhc"><div class="hcs" id="hcs">${heroList.map((m, i) => cinSlide(m, i, top, prog)).join('')}</div>${heroList.length > 1 ? `<div class="hdots">${heroList.map((x, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>` : ''}</section>` : '';
+  const hero = nbHtml(heroList, prog);
   main.innerHTML = `${hero}<div class="rows cinrows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}
     ${cinCont(cont)}${cinGenres(ready)}
     ${cinRow('Trending Now', trending, 'r-trend', 'data-go="browse"')}
@@ -5037,10 +5026,7 @@ function cinHome(main, ready) {
   const icl = main.querySelector('#inboxClear'); if (icl) icl.onclick = async () => { try { await api('/api/inbox/seen', { method: 'POST', body: {} }); } catch {} S.inbox = []; render(); };
   main.querySelectorAll('.ccw').forEach(c => c.onkeydown = e => { if (e.key === 'Enter') openDetail(c.dataset.m); });
   main.querySelectorAll('[data-cwm]').forEach(b => b.onclick = e => { e.stopPropagation(); const m = movieById(b.dataset.cwm); if (m) cwMenu(b, m); });
-  HC.muted = true; wireCarousel(heroList.length);
-  cinTint(0); const hb = $('#hcs'); let settleT = 0; if (hb) hb.addEventListener('scroll', () => { clearTimeout(settleT); settleT = setTimeout(() => { if (HC.touch && hb.matches(':active')) return; const w = hb.clientWidth || 1; const k = Math.round(hb.scrollLeft / w); const want = k * w; if (Math.abs(hb.scrollLeft - want) > 2) hb.scrollTo({ left: want, behavior: 'smooth' }); }, 220); }, { passive: true });
-  if (hb) hb.addEventListener('scroll', () => { const c = hb.scrollLeft + hb.clientWidth / 2; let best = 0, bd = 1e9; [...hb.children].forEach((el, k) => { const dd = Math.abs(el.offsetLeft + el.clientWidth / 2 - c); if (dd < bd) { bd = dd; best = k; } }); cinTint(best); }, { passive: true });
-  main.querySelectorAll('[data-cl]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.cl; const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const k = l.indexOf(id); k >= 0 ? l.splice(k, 1) : l.unshift(id); saveState(); b.innerHTML = k >= 0 ? CIC.plus : CIC.check; b.setAttribute('aria-pressed', k < 0); toast(k >= 0 ? 'Removed from My List' : 'Added to My List'); });
+  nbWire();
   const bell = $('#bellBtn'); if (bell) bell.classList.toggle('has', !!((S.inbox && S.inbox.length) || (S.ann && S.ann.text && ls.get('gr-ann', '') !== S.ann.id)));
   refreshInbox(() => { if (S.view === 'home') render(); });
 }
@@ -5460,7 +5446,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 133; // filled in when published
+const UI_V = 134; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
