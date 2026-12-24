@@ -765,6 +765,31 @@ html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 #who .prof b{font:700 18px/1.25 Outfit,sans-serif;margin-top:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who .prof small{min-height:24px;margin-top:6px;display:flex;gap:6px;justify-content:center;align-items:center;color:var(--mute,#a5a5b3)}#who .prof small svg{width:16px;height:16px}
 #who .av.add{background:rgba(255,255,255,.07)!important;border:0!important;box-shadow:none!important;color:var(--mute,#a5a5b3)}#who .av.add svg{width:36%;height:36%}#who .prof:is(:hover,:focus-visible) .av{transform:scale(1.04);box-shadow:0 0 0 4px var(--ink),0 14px 34px rgba(0,0,0,.5)}
 #who .pen{position:absolute;inset:0;display:grid;place-items:center;border-radius:28%;background:rgba(0,0,0,.5);color:#fff}#who .pen svg{width:30%;height:30%}.whob{margin:clamp(24px,calc(5*var(--vh)),44px) 0 0;text-align:center}#who .acctrow{margin-top:14px}
+/* who's watching: a movie picture fills the screen, the profiles sit under it */
+#who.screen{position:relative;overflow:hidden;place-items:end center;padding:calc(20px + var(--sat)) 22px calc(clamp(34px,calc(9*var(--vh)),120px) + var(--sab));background:var(--bg)}
+#who .wart{position:absolute;inset:0 0 auto;height:calc(68*var(--vh));background:radial-gradient(90% 70% at 50% 20%,color-mix(in srgb,var(--acc) 34%,var(--bg)),var(--bg));-webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.45) 78%,transparent);mask-image:linear-gradient(#000 52%,rgba(0,0,0,.45) 78%,transparent);pointer-events:none}
+#who .wart img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;transition:opacity .5s}#who .wart img.on{opacity:1}
+#who .wart::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(5,5,9,.72),transparent)}
+#who>.logo{position:absolute;z-index:2;top:calc(20px + var(--sat));left:22px;color:#fff;font-size:24px;gap:0}#who>.logo svg{margin-right:9px}
+#who .whoin{position:relative;z-index:1;width:min(1040px,100%);margin-top:calc(34*var(--vh))}
+#who .whoin::before{content:"";position:absolute;z-index:-1;inset:-110px -60px -240px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 78%,transparent) 130px,var(--bg) 330px);pointer-events:none}
+#who .whoin h1{margin:0;text-align:inherit;font:700 clamp(33px,calc(6.4*var(--vw)),56px)/1.08 Outfit,sans-serif;letter-spacing:-.025em}
+#who .profs{gap:26px clamp(18px,calc(3.6*var(--vw)),34px);margin-top:clamp(22px,calc(3.4*var(--vh)),40px)}
+#who .profs{align-items:flex-start}#who .prof{align-content:start;width:clamp(104px,calc(25*var(--vw)),172px)}#who .prof .av{border-radius:26%;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.45)}
+#who .prof b{font-size:20px;margin-top:15px}#who .prof small:empty{display:none}
+#who .av.add{background:color-mix(in srgb,var(--ink) 11%,var(--bg))!important}
+#who #manageBtn{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border:0;border-radius:15px;box-shadow:none;background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);font:600 16px/1 Inter,sans-serif;-webkit-backdrop-filter:none;backdrop-filter:none}#who #manageBtn::before,#who #manageBtn::after{display:none}#who #manageBtn svg{width:18px;height:18px}
+#who .whob{margin-top:clamp(22px,calc(3.6*var(--vh)),40px)}
+#who.editing .wart{opacity:.45}
+@media (orientation:landscape){
+ #who.screen{place-items:end start;padding-left:clamp(28px,calc(6*var(--vw)),110px);padding-right:28px;padding-bottom:calc(clamp(20px,calc(9*var(--vh)),90px) + var(--sab))}
+ #who .wart{inset:0 0 0 auto;width:80%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 34%,#000 62%),linear-gradient(#000 58%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 34%,#000 62%),linear-gradient(#000 58%,transparent);mask-composite:intersect}
+ #who .wart img{object-position:50% 25%}
+ #who>.logo{left:clamp(28px,calc(6*var(--vw)),110px)}#who .whoin{text-align:left;margin-top:76px}#who .whoin::before{display:none}#who .whoin h1{font-size:clamp(30px,min(calc(4.6*var(--vw)),calc(9*var(--vh))),64px)}
+ #who .profs{justify-content:flex-start;margin-left:0}#who .prof{width:clamp(84px,min(calc(12*var(--vw)),calc(21*var(--vh))),156px)}#who .whob{text-align:left}
+}
+html[data-ui="light"] #who .prof .av{box-shadow:0 10px 26px rgba(0,0,0,.18)}
+html.tv #who #manageBtn:focus{background:var(--ink)!important;color:var(--bg)!important}
 .lnk{border:0;background:none;color:var(--mute,#a5a5b3);font:600 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px;cursor:pointer}
 .pfe{padding:26px 22px 24px}.pfe h2{margin:0 50px 18px 0;font-size:26px}.pfe h4,.sets h4{margin:24px 2px 10px;font:600 14px Inter,system-ui,sans-serif;color:var(--mute,#a5a5b3)}.pfh{display:flex;gap:16px;align-items:center}.pfh .f{flex:1;min-width:0}.pfh .input{width:100%}
 .pfa{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.pfa button,.pfu{aspect-ratio:1;border:0;border-radius:28%;display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}.pfu{background:rgba(127,127,127,.16);color:var(--ink);align-content:center;gap:2px;font:600 12px Inter,system-ui,sans-serif}.pfu svg{width:24px;height:24px}
@@ -977,6 +1002,7 @@ html #auth.nfauth .nfcard h1{font-size:30px;margin-bottom:20px}
 .av.add{background:rgba(255,255,255,.06)!important;border:2px dashed rgba(255,255,255,.3);font-size:52px;font-weight:500}
 </style>
 <section id="who" class="screen" hidden>
+ <div class="wart" aria-hidden="true"></div><div class="logo"><svg class="grlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg>Glass<b>Reel</b></div>
  <div class="whoin">
   <h1 id="whoT">Who's watching?</h1><p class="mute" id="whoS" hidden>Tap a profile to change its picture, name or limits.</p>
   <div class="profs" id="profs"></div>
@@ -2613,14 +2639,23 @@ async function showWho(boot) {
   if (S.pid && isKids() && S.st.parentPin && !await parentOk('Enter the parent PIN to leave the Kids profile.')) return;
   S.pid = ''; applyTheme();
   if (!S.st.profiles.length) { S.st.profiles.push({ id: 'p' + Date.now().toString(36), name: S.user.name.slice(0, 20), color: COLORS[0] }); saveState(); }
-  show('who'); drawWho();
+  whoArt(true); show('who'); drawWho();
 }
+// the picture behind the profiles: family movies only, a different one each time the screen opens
+const WART = ['Ninjago Dragons Rising', 'The Bad Guys 2', 'Dog Man', 'Despicable Me 4'];
+function whoArt(fresh) {
+  const box = $('#who .wart'); if (!box) return; const up = innerHeight > innerWidth;
+  if (fresh || !S.wart) { const last = ls.get('gr-wart', ''), l = WART.filter(x => x !== last); S.wart = l[Math.floor(Math.random() * l.length)]; ls.set('gr-wart', S.wart); }
+  const a = artOf({ title: S.wart }) || {}, u = (up ? a.t : a.w) || '', o = box.querySelector('img'); if (!u || (o && o.dataset.u === u)) return;
+  const i = new Image(); i.alt = ''; i.dataset.u = u; i.decoding = 'async'; i.onload = () => i.classList.add('on'); i.onerror = () => i.remove(); box.replaceChildren(i); i.src = u;
+}
+addEventListener('resize', () => { if (!$('#who').hidden) whoArt(); });
 function drawWho() {
   const l = S.st.profiles, pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/></svg>', lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-label="Locked"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   $('#who').classList.toggle('editing', !!S.manage); $('#whoT').textContent = S.manage ? 'Edit profiles' : 'Who\u2019s watching?'; $('#whoS').hidden = !S.manage;
   $('#profs').innerHTML = l.map(p => `<button class="prof" data-p="${esc(p.id)}"><span class="pfw">${avatar(p)}${S.manage ? `<span class="pen">${pen}</span>` : ''}</span><b>${esc(p.name)}</b><small>${p.kids ? '<i class="kd">Kids</i>' : ''}${p.pin && !S.manage ? lock : ''}</small></button>`).join('')
     + (l.length < 5 ? `<button class="prof" id="addProf"><span class="pfw"><span class="av add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></span><b>Add</b><small></small></button>` : '');
-  $('#manageBtn').textContent = S.manage ? 'Done' : 'Edit profiles'; drawAccts();
+  $('#manageBtn').innerHTML = S.manage ? 'Done' : pen + 'Edit profiles'; drawAccts(); whoArt();
   const put = (p, r) => { if (r.name) p.name = r.name; p.kids = r.kids; p.kidsMax = r.kidsMax; p.color = r.color; p.pin = r.pin || ''; p.av = r.av; if (r.pic) p.pic = r.pic; else delete p.pic; };
   document.querySelectorAll('#profs [data-p]').forEach(b => b.onclick = async () => {
     const p = S.st.profiles.find(x => x.id === b.dataset.p); if (!p) return;
@@ -5731,7 +5766,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 142; // filled in when published
+const UI_V = 143; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
