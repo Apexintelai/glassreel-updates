@@ -769,23 +769,23 @@ html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 #who.screen{position:relative;overflow:hidden;place-items:end center;padding:calc(20px + var(--sat)) 22px calc(clamp(34px,calc(9*var(--vh)),120px) + var(--sab));background:var(--bg)}
 #who .wart{position:absolute;inset:0 0 auto;height:calc(68*var(--vh));background:radial-gradient(90% 70% at 50% 20%,color-mix(in srgb,var(--acc) 34%,var(--bg)),var(--bg));-webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.45) 78%,transparent);mask-image:linear-gradient(#000 52%,rgba(0,0,0,.45) 78%,transparent);pointer-events:none}
 #who .wart img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;transition:opacity .5s}#who .wart img.on{opacity:1}
-#who .wart::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(5,5,9,.72),transparent)}
-#who>.logo{position:absolute;z-index:2;top:calc(20px + var(--sat));left:22px;color:#fff;font-size:24px;gap:0}#who>.logo svg{margin-right:9px}
-#who .whoin{position:relative;z-index:1;width:min(1040px,100%);margin-top:calc(34*var(--vh))}
+#who.screen::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(210px + var(--sat));background:linear-gradient(color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 52%,transparent);pointer-events:none}
+#who .whot{position:absolute;z-index:2;top:calc(68px + var(--sat));left:20px;right:20px;text-align:center}#who .whot h1{margin:0;text-align:center;font:700 clamp(33px,calc(6.4*var(--vw)),56px)/1.08 Outfit,sans-serif;letter-spacing:-.025em}#who .whot #whoS{margin:9px 0 0;color:var(--ink)}
+#who>.logo{position:absolute;z-index:2;top:calc(20px + var(--sat));left:22px;color:var(--ink);font-size:24px;gap:0}#who>.logo svg{margin-right:9px}
+#who .whoin{position:relative;z-index:1;width:min(1040px,100%);margin-top:calc(34*var(--vh));text-align:left}
 #who .whoin::before{content:"";position:absolute;z-index:-1;inset:-110px -60px -240px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 78%,transparent) 130px,var(--bg) 330px);pointer-events:none}
-#who .whoin h1{margin:0;text-align:inherit;font:700 clamp(33px,calc(6.4*var(--vw)),56px)/1.08 Outfit,sans-serif;letter-spacing:-.025em}
 #who .profs{gap:26px clamp(18px,calc(3.6*var(--vw)),34px);margin-top:clamp(22px,calc(3.4*var(--vh)),40px)}
-#who .profs{align-items:flex-start}#who .prof{align-content:start;width:clamp(104px,calc(25*var(--vw)),172px)}#who .prof .av{border-radius:26%;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.45)}
+#who .profs{align-items:flex-start;justify-content:flex-start;margin-left:0}#who .whob{text-align:left}#who .acctrow{align-items:flex-start;margin-left:0;padding:0}#who .prof{align-content:start;width:clamp(104px,calc(25*var(--vw)),172px)}#who .prof .av{border-radius:26%;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.45)}
 #who .prof b{font-size:20px;margin-top:15px}#who .prof small:empty{display:none}
 #who .av.add{background:color-mix(in srgb,var(--ink) 11%,var(--bg))!important}
 #who #manageBtn{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border:0;border-radius:15px;box-shadow:none;background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);font:600 16px/1 Inter,sans-serif;-webkit-backdrop-filter:none;backdrop-filter:none}#who #manageBtn::before,#who #manageBtn::after{display:none}#who #manageBtn svg{width:18px;height:18px}
 #who .whob{margin-top:clamp(22px,calc(3.6*var(--vh)),40px)}
 #who.editing .wart{opacity:.45}
 @media (orientation:landscape){
- #who.screen{place-items:end start;padding-left:clamp(28px,calc(6*var(--vw)),110px);padding-right:28px;padding-bottom:calc(clamp(20px,calc(9*var(--vh)),90px) + var(--sab))}
+ #who.screen{place-items:end start;padding-left:clamp(28px,calc(6*var(--vw)),110px);padding-right:28px;padding-bottom:calc(clamp(18px,calc(9*var(--vh)),90px) + var(--sab))}
  #who .wart{inset:0 0 0 auto;width:80%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 34%,#000 62%),linear-gradient(#000 58%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 34%,#000 62%),linear-gradient(#000 58%,transparent);mask-composite:intersect}
  #who .wart img{object-position:50% 25%}
- #who>.logo{left:clamp(28px,calc(6*var(--vw)),110px)}#who .whoin{text-align:left;margin-top:76px}#who .whoin::before{display:none}#who .whoin h1{font-size:clamp(30px,min(calc(4.6*var(--vw)),calc(9*var(--vh))),64px)}
+ #who>.logo{left:clamp(28px,calc(6*var(--vw)),110px)}#who .whoin{text-align:left;margin-top:130px}#who .whoin::before{display:none}#who .whot{top:calc(clamp(16px,calc(5*var(--vh)),46px) + var(--sat))}#who .whot h1{font-size:clamp(28px,min(calc(4.4*var(--vw)),calc(9*var(--vh))),60px)}
  #who .profs{justify-content:flex-start;margin-left:0}#who .prof{width:clamp(84px,min(calc(12*var(--vw)),calc(21*var(--vh))),156px)}#who .whob{text-align:left}
 }
 html[data-ui="light"] #who .prof .av{box-shadow:0 10px 26px rgba(0,0,0,.18)}
@@ -1003,8 +1003,8 @@ html #auth.nfauth .nfcard h1{font-size:30px;margin-bottom:20px}
 </style>
 <section id="who" class="screen" hidden>
  <div class="wart" aria-hidden="true"></div><div class="logo"><svg class="grlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg>Glass<b>Reel</b></div>
+ <div class="whot"><h1 id="whoT">Who's watching?</h1><p class="mute" id="whoS" hidden>Tap a profile to change its picture, name or limits.</p></div>
  <div class="whoin">
-  <h1 id="whoT">Who's watching?</h1><p class="mute" id="whoS" hidden>Tap a profile to change its picture, name or limits.</p>
   <div class="profs" id="profs"></div>
   <p class="whob"><button class="btn gl" id="manageBtn">Edit profiles</button></p>
   <div id="acctRow" class="acctrow"></div>
@@ -2650,13 +2650,18 @@ function whoArt(fresh) {
   const i = new Image(); i.alt = ''; i.dataset.u = u; i.decoding = 'async'; i.onload = () => i.classList.add('on'); i.onerror = () => i.remove(); box.replaceChildren(i); i.src = u;
 }
 addEventListener('resize', () => { if (!$('#who').hidden) whoArt(); });
+function putProf(p, r) { if (r.name) p.name = r.name; p.kids = r.kids; p.kidsMax = r.kidsMax; p.color = r.color; p.pin = r.pin || ''; p.av = r.av; if (r.pic) p.pic = r.pic; else delete p.pic; }
+async function addProfile() {
+  if (S.st.profiles.length >= 5) return toast('You can have up to 5 profiles.');
+  if (!await parentOk('Enter the parent PIN to add a profile.')) return; const r = await profDialog(null); if (!r || !r.name) return;
+  const p = { id: 'p' + Date.now().toString(36), color: COLORS[S.st.profiles.length % COLORS.length] }; putProf(p, r); S.st.profiles.push(p); saveState(); toast(p.name + ' added'); if (S.view === 'account' && !$('#app').hidden) drawSettings(true);
+}
 function drawWho() {
   const l = S.st.profiles, pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/></svg>', lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-label="Locked"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   $('#who').classList.toggle('editing', !!S.manage); $('#whoT').textContent = S.manage ? 'Edit profiles' : 'Who\u2019s watching?'; $('#whoS').hidden = !S.manage;
-  $('#profs').innerHTML = l.map(p => `<button class="prof" data-p="${esc(p.id)}"><span class="pfw">${avatar(p)}${S.manage ? `<span class="pen">${pen}</span>` : ''}</span><b>${esc(p.name)}</b><small>${p.kids ? '<i class="kd">Kids</i>' : ''}${p.pin && !S.manage ? lock : ''}</small></button>`).join('')
-    + (l.length < 5 ? `<button class="prof" id="addProf"><span class="pfw"><span class="av add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></span><b>Add</b><small></small></button>` : '');
+  $('#profs').innerHTML = l.map(p => `<button class="prof" data-p="${esc(p.id)}"><span class="pfw">${avatar(p)}${S.manage ? `<span class="pen">${pen}</span>` : ''}</span><b>${esc(p.name)}</b><small>${p.kids ? '<i class="kd">Kids</i>' : ''}${p.pin && !S.manage ? lock : ''}</small></button>`).join('');
   $('#manageBtn').innerHTML = S.manage ? 'Done' : pen + 'Edit profiles'; drawAccts(); whoArt();
-  const put = (p, r) => { if (r.name) p.name = r.name; p.kids = r.kids; p.kidsMax = r.kidsMax; p.color = r.color; p.pin = r.pin || ''; p.av = r.av; if (r.pic) p.pic = r.pic; else delete p.pic; };
+  const put = putProf;
   document.querySelectorAll('#profs [data-p]').forEach(b => b.onclick = async () => {
     const p = S.st.profiles.find(x => x.id === b.dataset.p); if (!p) return;
     if (S.manage) {
@@ -2671,10 +2676,6 @@ function drawWho() {
     if (p.pin) { const v = await ask('Enter PIN', 'This profile is locked.', 'Open', 'Cancel', ''); if (v === null) return; if (v !== p.pin) return toast('Wrong PIN'); }
     S.pid = p.id; ls.set('gr-pid', p.id); enterApp();
   });
-  const add = $('#addProf'); if (add) add.onclick = async () => {
-    const r = await profDialog(null); if (!r || !r.name) return;
-    const p = { id: 'p' + Date.now().toString(36), color: COLORS[S.st.profiles.length % COLORS.length] }; put(p, r); S.st.profiles.push(p); saveState(); drawWho();
-  };
 }
 $('#manageBtn').onclick = async () => { if (!S.manage && !await parentOk('Enter the parent PIN to manage profiles.')) return; S.manage = !S.manage; if (!S.manage && S.pid && S.st.profiles.some(p => p.id === S.pid)) { show('app'); setView('account'); return; } drawWho(); };
 
@@ -3251,7 +3252,7 @@ const SI = (() => { const i = d => `<svg viewBox="0 0 24 24" fill="none" stroke=
   look: i('<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s1-1.500 2-1.500h2.500A3.500 3.500 0 0 0 21 11.500C21 6.500 17 3 12 3z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10.500" cy="7" r="1"/><circle cx="15.500" cy="7.500" r="1"/>'), play: i('<rect x="3" y="4.500" width="18" height="15" rx="3.500"/><path d="M10 9v6l5-3z" fill="currentColor"/>'),
   qual: i('<path d="M4 18.500a9.500 9.500 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.500"/>'), dl: i('<path d="M12 4v11M7.500 11L12 15.500 16.500 11M4.500 20h15"/>'), brow: i('<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>'),
   prof: i('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'), acct: i('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/>'), about: i('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600h.01"/>'),
-  fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
+  plus: i('<path d="M12 5v14M5 12h14"/>'), fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
   go: i('<path d="M9 5l7 7-7 7"/>'), back: i('<path d="M15 5l-7 7 7 7"/>'), sw: i('<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>'), hist: i('<path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.200"/><path d="M3.500 3.500v4.700h4.700M12 7.500V12l3 2"/>'), up: i('<path d="M12 20V8M7.500 12L12 7.500 16.500 12M4.500 4h15"/>') }; })();
 const sTog = (k, t, d) => `<button type="button" class="srow" role="switch" aria-checked="${!!SET[k]}" data-tog="${k}"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="tgl"></i></button>`;
 const sPick = (k, t, d, opts, cur = SET[k]) => `<div class="srow col"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><div class="sch" role="group" aria-label="${t}">${opts.map(([v, n]) => `<button type="button" data-pick="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${n}</button>`).join('')}</div></div>`;
@@ -3272,7 +3273,7 @@ function setPages() {
     ['qual', 'Quality and data', (q[SET.quality || 'auto'] || 'Auto') + (SET.dataSaver !== false ? ', Data Saver on' : ''), () => sGrp('', sPick('quality', 'Video quality', 'Auto drops a step when your internet can\u2019t keep up', [['auto', 'Auto'], [1080, 'Best (1080p)'], [720, '720p'], [480, '480p']], SET.quality || 'auto') + sTog('dataSaver', 'Data Saver', 'At most 480p on mobile data')) + `<p class="snote">${Object.keys(VARS).length ? `${Object.keys(VARS).length} videos have smaller versions.` : 'Every video is 1080p for now. Lower quality works as soon as smaller versions are added.'}</p>`],
     IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Get the next episode', 'On Wi-Fi, when you finish a downloaded one')) + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
     ['brow', 'Browsing', SET.hideDone ? 'Finished ones hidden' : 'Showing everything', () => sGrp('', sPick('sort', 'Sort movies by', '', [['new', 'Newest'], ['az', 'A to Z'], ['stars', 'Top rated'], ['year', 'Year']]) + sTog('hideDone', 'Hide what I\u2019ve finished', 'Still in My List and history') + sTog('shortsTab', 'Show Shorts', ''))],
-    ['prof', 'Profiles and kids', S.st.profiles.length + (S.st.profiles.length === 1 ? ' profile' : ' profiles') + (S.st.parentPin ? ', PIN on' : ''), () => sGrp('', `<div class="splist">${S.st.profiles.map(x => `<span>${avatar(x, 52)}<b>${esc(x.name)}</b>${x.kids ? '<i class="kd">Kids</i>' : ''}</span>`).join('')}</div>` + sLink('profiles', 'Edit profiles', 'Pictures, names and kids limits', SI.prof) + sLink('pin', S.st.parentPin ? 'Change the parent PIN' : 'Set a parent PIN', 'Needed to leave a Kids profile', SI.acct)) + (S.st.profiles.some(x => x.kids) ? sGrp('Time limits', S.st.profiles.filter(x => x.kids).map(x => sLink('lim:' + esc(x.id), esc(x.name), limTxt(x), SI.hist)).join('')) : '')],
+    ['prof', 'Profiles and kids', S.st.profiles.length + (S.st.profiles.length === 1 ? ' profile' : ' profiles') + (S.st.parentPin ? ', PIN on' : ''), () => sGrp('', `<div class="splist">${S.st.profiles.map(x => `<span>${avatar(x, 52)}<b>${esc(x.name)}</b>${x.kids ? '<i class="kd">Kids</i>' : ''}</span>`).join('')}</div>` + (S.st.profiles.length < 5 ? sLink('addprof', 'Add a profile', 'Up to 5 people', SI.plus) : '') + sLink('profiles', 'Edit profiles', 'Pictures, names and kids limits', SI.prof) + sLink('pin', S.st.parentPin ? 'Change the parent PIN' : 'Set a parent PIN', 'Needed to leave a Kids profile', SI.acct)) + (S.st.profiles.some(x => x.kids) ? sGrp('Time limits', S.st.profiles.filter(x => x.kids).map(x => sLink('lim:' + esc(x.id), esc(x.name), limTxt(x), SI.hist)).join('')) : '')],
     ['acct', 'Account', S.offline ? 'Offline' : 'Password and sign out', () => sGrp('', `<div class="srow"><span class="st"><small>Signed in with</small><b class="brk">${esc((FB.user() || {}).email || (S.user && (S.user.email || S.user.name)) || '')}</b></span></div>` + (S.offline ? '' : sLink('pw', 'Change password', 'We email you a link', SI.acct))) + sGrp('', sLink('out', 'Sign out', '', SI.sw) + (S.offline ? '' : sLink('del', 'Delete account', 'This can\u2019t be undone', '', 'dang')))],
     ['about', 'Updates and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b><small>New versions install by themselves</small></span>${NATIVE && NATIVE.otaCheck ? '<button type="button" class="btn gl sm" id="otaBtn" data-act="ota">Check now</button>' : ''}</div>` + (NATIVE && NATIVE.installApk ? sLink('apk', 'Check for a new app', 'Only needed now and then', SI.up) : '')) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
   ].filter(Boolean);
@@ -3305,6 +3306,7 @@ $('#main').addEventListener('click', async e => {
   if (d.accent !== undefined) { SET.accent = d.accent; saveSet(); return drawSettings(true); }
   const a = {
     switch: () => { S.manage = false; showWho(); }, history: () => openHistory(), mylist: () => setView('list'), downloads: () => setView('downloads'), search: () => setView('search'), add: () => openAddInfo(), out: () => signOutAsk(), del: () => deleteAccount(), apk: () => apkCheck(true),
+    addprof: () => addProfile(),
     profiles: async () => { if (!await parentOk('Enter the parent PIN to edit profiles.')) return; S.manage = true; S.setPg = 'prof'; show('who'); drawWho(); },
     pin: async () => { if (S.st.parentPin && !await parentOk('Enter the current parent PIN.')) return; await setParentPin(); drawSettings(true); },
     pw: async () => { const m = (FB.user() || {}).email; if (!m || !await ask('Change password', 'We\u2019ll email a link to ' + m + '.', 'Send link', 'Cancel')) return; try { await FB.reset(m); toast('Check your email for the link'); } catch (x) { toast(x.message || 'Could not send it. Try again.'); } },
@@ -5766,7 +5768,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 143; // filled in when published
+const UI_V = 144; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
