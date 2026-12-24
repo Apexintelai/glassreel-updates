@@ -800,6 +800,45 @@ html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 }
 html[data-ui="light"] #who .prof .av{box-shadow:0 10px 26px rgba(0,0,0,.18)}
 html.tv #who #manageBtn:focus{background:var(--ink)!important;color:var(--bg)!important}
+/* ===== top bar: no box, the words and buttons float over the page ===== */
+html body #app>.nav.glass{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;overflow:visible;left:max(calc(2.6*var(--vw)),14px);right:max(calc(2.6*var(--vw)),14px);padding:0;gap:4px}
+html:not(.tv) body #app>.nav.glass{height:60px;top:calc(6px + var(--sat))}
+html body #app>.nav.glass::after{display:none!important}
+html body #app>.nav.glass::before{content:""!important;display:block!important;position:absolute;z-index:-1;inset:calc(-46px - var(--sat)) calc(-14*var(--vw)) auto;width:auto;height:calc(158px + var(--sat));border:0;border-radius:0;box-shadow:none;opacity:1;filter:none;-webkit-mask:none;mask:none;background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent) 28%,color-mix(in srgb,var(--bg) 46%,transparent) 66%,transparent)!important;pointer-events:none}
+html body.scrolled #app>.nav.glass::before{background:linear-gradient(var(--bg) 60%,color-mix(in srgb,var(--bg) 80%,transparent) 76%,transparent)!important}
+#app>.nav button{color:var(--ink)}#app>.nav :is(.icb,.links button,.spill,#adminBtn){filter:drop-shadow(0 1px 5px color-mix(in srgb,var(--bg) 85%,transparent))}
+html:not(.tv) #app>.nav :is(.icb,#adminBtn,.spill,.links button){background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.tv) #app>.nav :is(.icb,#adminBtn,.spill,.links button)::before,html:not(.tv) #app>.nav :is(.icb,#adminBtn,.spill)::after{display:none!important}
+html:not(.tv) #app>.nav .icb{width:46px;height:46px}html:not(.tv) #app>.nav .icb svg{width:25px;height:25px}
+html:not(.tv) #app>.nav #adminBtn{min-height:46px;padding:0 10px;gap:8px;font-size:15.5px}html:not(.tv) #app>.nav #adminBtn svg{width:23px;height:23px}
+html:not(.tv) #app>.nav .me{width:42px;height:42px;min-width:42px;margin-left:6px;padding:0;border:0;border-radius:13px!important;box-shadow:0 3px 14px rgba(0,0,0,.35)!important}
+#app>.nav .logo{flex:none}html:not(.tv) #app>.nav .links{flex:1 1 0;gap:clamp(0px,calc(.5*var(--vw)),8px);-webkit-mask-image:none;mask-image:none;overflow:hidden;margin-left:clamp(4px,calc(1.4*var(--vw)),22px)}
+html:not(.tv) #app>.nav .links button{position:relative;min-height:48px;padding:0 13px;border-radius:12px!important;font-size:16px;font-weight:600;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+html:not(.tv) #app>.nav .links button[aria-current=true]{color:var(--ink);font-weight:700}
+html:not(.tv) #app>.nav .links button[aria-current=true]::after{content:"";position:absolute;left:13px;right:13px;bottom:6px;height:3px;border-radius:3px;background:var(--acc)}
+html.tv:not(#a):not(#b) body #app>.nav.glass{background:none!important;contain:none!important;overflow:visible!important;clip-path:none!important}
+html.tv #app>.nav .links button:not(:focus){background:none!important;border-color:transparent!important;box-shadow:none!important}html.tv #app>.nav .links button[aria-current=true]:not(:focus){box-shadow:inset 0 -3px 0 var(--acc)!important;border-radius:0!important}
+html.tv #app>.nav #adminBtn:not(:focus){background:none!important;border-color:transparent!important;box-shadow:none!important}html.tv #app>.nav #adminBtn:not(:focus)::before,html.tv #app>.nav #adminBtn:not(:focus)::after{display:none!important}
+@media(min-width:761px){html:not(.tv) #app>.nav .sp{display:none}}
+#topMore svg{width:20px;height:20px;margin-right:8px;vertical-align:-4px}
+@media(hover:hover){html:not(.tv) #app>.nav :is(.icb,#adminBtn,.links button,.spill):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)!important}}
+#app>.nav button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+@media(max-width:1000px){html:not(.tv) #app>.nav #adminBtn .ul{display:none}}
+/* the More list hangs under its button on big screens */
+.ov.bmtop{display:block!important;padding:0!important;background:rgba(0,0,0,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.bmtop .bmsheet{position:absolute;width:min(300px,86%)!important;max-height:calc(calc(100*var(--vh)) - 90px);border-radius:22px!important;padding:0!important;box-shadow:0 24px 70px rgba(0,0,0,.55)!important}.bmtop .bmore{padding:10px}.bmtop .bmore h2,.bmtop .bmore .bmx{display:none}.bmtop .bmore button{min-height:52px;font-size:16px}
+/* Cinema's side bar always fits on the screen */
+@media(min-width:761px){
+ html[data-ui="cinema"]:not(.tv) #tabbar{top:calc(84px + var(--sat))!important;max-height:calc(calc(100*var(--vh)) - 98px - var(--sat) - var(--sab));gap:clamp(2px,calc(1*var(--vh)),10px)!important;padding:clamp(7px,calc(1.4*var(--vh)),14px) 8px!important;overflow-y:auto;scrollbar-width:none;box-sizing:border-box}
+ html[data-ui="cinema"]:not(.tv) #tabbar::-webkit-scrollbar{display:none}
+ html[data-ui="cinema"]:not(.tv) #tabbar>button{flex:0 1 auto;min-height:44px;align-content:center;padding:clamp(3px,calc(1.3*var(--vh)),12px) 4px!important}
+ html[data-ui="cinema"]:not(.tv) #tabbar>button svg{flex:none}
+}
+@media(min-width:761px) and (max-height:600px){html[data-ui="cinema"]:not(.tv) #tabbar{gap:0!important;padding:5px 8px!important}html[data-ui="cinema"]:not(.tv) #tabbar>button{min-height:0;padding:0!important;flex:1 1 40px;min-height:30px;border-radius:14px!important}html[data-ui="cinema"]:not(.tv) #tabbar>button svg{width:21px!important;height:21px!important}html[data-ui="cinema"]:not(.tv) #tabbar>button span{display:none!important}}
+/* side bar and bottom bar without words (Settings, Look, Extras) */
+html:not([data-barw]) body #tabbar>button span{display:none!important}
+@media(max-width:760px){html:not([data-barw]):not(.tv) body #tabbar{height:calc(60px + var(--sab))!important}html:not([data-barw]) body #tabbar>button{height:46px;padding:0!important;align-content:center}html:not([data-barw]) body #tabbar>button svg{width:58px!important;height:38px!important;padding:6px 16px;border-radius:19px}}
+@media(min-width:761px){html[data-ui="cinema"]:not([data-barw]):not(.tv) body #tabbar{width:76px;left:20px}html[data-ui="cinema"]:not([data-barw]):not(.tv) body #tabbar>button{min-height:min(54px,calc(9*var(--vh)));padding:0!important}html[data-ui="cinema"]:not([data-barw]):not(.tv) body #tabbar>button svg{width:27px;height:27px}}
 .lnk{border:0;background:none;color:var(--mute,#a5a5b3);font:600 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px;cursor:pointer}
 .pfe{padding:26px 22px 24px}.pfe h2{margin:0 50px 18px 0;font-size:26px}.pfe h4,.sets h4{margin:24px 2px 10px;font:600 14px Inter,system-ui,sans-serif;color:var(--mute,#a5a5b3)}.pfh{display:flex;gap:16px;align-items:center}.pfh .f{flex:1;min-width:0}.pfh .input{width:100%}
 .pfa{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.pfa button,.pfu{aspect-ratio:1;border:0;border-radius:28%;display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}.pfu{background:rgba(127,127,127,.16);color:var(--ink);align-content:center;gap:2px;font:600 12px Inter,system-ui,sans-serif}.pfu svg{width:24px;height:24px}
@@ -1935,7 +1974,7 @@ function fxDraw(cv, kind, t) {
   }
   c.globalAlpha = 1;
 }
-const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, saver: 0, warm: 'off' };
+const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, saver: 0, warm: 'off' };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (SET.fx && SET.fx !== 'off') { SET.fx = 'off'; try { ls.set('gr-settings', SET); } catch {} } // animated themes were removed (v87)
 if (SET.mode === 'retro') { SET.mode = 'cinema'; try { ls.set('gr-settings', SET); } catch {} }
@@ -2712,30 +2751,49 @@ function barItems(avail) {
   const has = k => avail.some(x => x[0] === k), cin = isCin();
   const l = [['home', 'Home', ICON.home, 'p t r'], ['browse', cin ? 'Movies' : 'Browse', cin ? CIC.film : ICON.browse, 'p t r'], ['series', 'Series', CIC.tv, 'p t r'], ['hot', 'New & Hot', ICON.hot, 't r'], ['list', 'My List', ICON.list, 'p t r'],
     ['downloads', 'Downloads', ICON.dl, 't'], ['shorts', 'Shorts', ICON.shortsTab, ''], ['search', 'Search', ICON.search, ''], ['account', 'Settings', CIC.gear, 'r']].filter(x => has(x[0]));
-  if (spPkg() && isOwner() && !isKids()) l.push(['superpipe', spName(), SP_ICON, 'r']);
+  if (SET.tube && spPkg() && isOwner() && !isKids()) l.push(['superpipe', spName(), SP_ICON, '']);
   return l;
 }
 function paintBar(v, avail) {
+  document.documentElement.toggleAttribute('data-barw', !!SET.barWords);
   const l = barItems(avail), tb = $('#tabbar');
-  tb.innerHTML = l.map(([k, n, ic, w]) => `<button data-go="${k}" class="${w.split(' ').filter(Boolean).map(x => 'b-' + x).join(' ')}" aria-current="${k === v}">${ic}<span>${esc(n)}</span></button>`).join('') + (S.offline ? '' : `<button id="barMore" class="b-p b-t" aria-haspopup="dialog" aria-current="false">${BAR_MORE}<span>More</span></button>`);
+  tb.innerHTML = l.map(([k, n, ic, w]) => `<button data-go="${k}" class="${w.split(' ').filter(Boolean).map(x => 'b-' + x).join(' ')}" aria-current="${k === v}" aria-label="${esc(n)}" title="${esc(n)}">${ic}<span>${esc(n)}</span></button>`).join('') + (S.offline ? '' : `<button id="barMore" aria-label="More" title="More" class="b-p b-t b-r" aria-haspopup="dialog" aria-current="false">${BAR_MORE}<span>More</span></button>`);
   const more = $('#barMore'); if (more) more.onclick = () => openBarMore(l);
   placeBar();
 }
 const barHidden = k => { const b = $(`#tabbar [data-go="${k}"]`); return !b || getComputedStyle(b).display === 'none'; };
 function placeBar() { const m = $('#barMore'); if (m) m.setAttribute('aria-current', S.view !== 'search' && !!$(`#tabbar [data-go="${S.view}"]`) && barHidden(S.view)); }
 window.addEventListener('resize', placeBar);
-function openBarMore(l) {
-  const ov = overlay(`<div class="bmore"><h2>More</h2>${l.filter(x => barHidden(x[0])).map(([k, n, ic]) => `<button data-bm="${k}" aria-current="${k === S.view}">${ic}<span>${esc(n)}</span></button>`).join('')}${S.offline ? '' : `<button data-bfun>${SI.fun}<span>Stats and games</span></button>`}<button class="bmx" data-x>Close</button></div>`, 'sheet bmsheet'); { const f = ov.querySelector('[data-bfun]'); if (f) f.onclick = () => { closeOv(ov); S.setPg = 'fun'; setView('account'); }; }
-  ov.classList.add('bmov'); ov.firstElementChild.classList.remove('glass'); ov.querySelector('[data-x]').onclick = () => closeOv(ov);
+function openBarMore(l, at) {
+  const shown = k => at ? !!$(`#links [data-go="${k}"]:not([hidden])`) || k === 'search' : !barHidden(k);
+  const ov = overlay(`<div class="bmore"><h2>More</h2>${l.filter(x => !shown(x[0])).map(([k, n, ic]) => `<button data-bm="${k}" aria-current="${k === S.view}">${ic}<span>${esc(n)}</span></button>`).join('')}${S.offline ? '' : `<button data-bfun>${SI.fun}<span>Stats and games</span></button>`}<button class="bmx" data-x>Close</button></div>`, 'sheet bmsheet'); { const f = ov.querySelector('[data-bfun]'); if (f) f.onclick = () => { closeOv(ov); S.setPg = 'fun'; setView('account'); }; }
+  if (at) { const q = at.getBoundingClientRect(), z = ov.getBoundingClientRect().width / (ov.offsetWidth || 1) || 1, sh = ov.firstElementChild; ov.classList.add('bmtop'); sh.style.top = Math.round((q.bottom + 4) / z) + 'px'; sh.style.left = Math.round(Math.max(10, Math.min(q.left / z, ov.offsetWidth - sh.offsetWidth - 10))) + 'px'; }
+  else ov.classList.add('bmov');
+  ov.firstElementChild.classList.remove('glass'); ov.querySelector('[data-x]').onclick = () => closeOv(ov);
   ov.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { closeOv(ov); setView(b.dataset.bm); });
 }
+// big screens: the main pages in the top bar, everything else behind More (whatever doesn't fit goes there too)
+const TOPS = ['home', 'browse', 'series', 'hot', 'list'];
+function paintTop(v, avail) {
+  const L = $('#links');
+  if (TV || S.offline) { L.innerHTML = avail.filter(x => TV ? true : x[0] !== 'account').map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join(''); return; }
+  L.innerHTML = avail.filter(x => TOPS.includes(x[0])).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('') + `<button id="topMore" aria-haspopup="dialog">${BAR_MORE}More</button>`;
+  $('#topMore').onclick = e => openBarMore(barItems(avail), e.currentTarget); fitTop();
+}
+function fitTop() {
+  const L = $('#links'), m = $('#topMore'); if (!L || !m) return; const b = [...L.querySelectorAll('[data-go]')]; b.forEach(x => { x.hidden = false; }); if (!L.clientWidth) return;
+  for (let i = b.length - 1; i > 0 && L.scrollWidth > L.clientWidth + 1; i--) b[i].hidden = true;
+  m.setAttribute('aria-current', S.view !== 'search' && !b.some(x => !x.hidden && x.dataset.go === S.view));
+}
+window.addEventListener('resize', () => fitTop());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTop());
 function setView(v) {
   if (v === 'series' || v === 'home') setTimeout(refreshLib, 300);
   if (v === 'superpipe') { openSuperPipe(); return; }
   S.view = v;
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
-  $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('') + (spPkg() && isOwner() && !S.offline && !isKids() ? `<button data-go="superpipe">${spName()}</button>` : '');
+  paintTop(v, avail);
   paintBar(v, avail);
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
@@ -3275,13 +3333,13 @@ function setPages() {
       <h4>Colours for ${esc(p.name || 'this profile')}</h4><div class="sth">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-pressed="${(p.theme || 'crimson') === k}"><i style="background:linear-gradient(140deg,${t.acc},${t.b[0]} 75%)"></i>${t.n}</button>`).join('')}</div>
       <h4>Button colour</h4><div class="pfc">${accs.map(c => `<button type="button" data-accent="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${!!SET.accent && cur === c}"></button>`).join('')}${TV ? '' : `<label class="accpick" title="Any colour"><input type="color" id="accAny" value="${esc(cur.length === 7 ? cur : '#ff2e4d')}" aria-label="Pick any colour">+</label>`}${SET.accent ? '<button type="button" class="lnk" data-accent="">Match the colours above</button>' : ''}</div>
       ${sGrp('Screen', sPick('layout', 'Home', '', [['cinema', 'Rows and banner'], ['grid', 'Poster grid']]) + sPick('text', 'Size', 'Everything is laid out again to fit', [['small', 'Small'], ['normal', 'Medium'], ['large', 'Large']]) + sPick('glass', 'Glass', '', Object.entries(GLASS).map(([k, g]) => [k, g.n]), p.glass || 'normal'))}
-      ${sGrp('Extras', sTog('autoBan', 'Banners move by themselves', 'A new one every 8 seconds on Home') + (TV ? '' : sPick('warm', 'Warm colours', 'Easier on your eyes in the dark', [['off', 'Off'], ['night', 'After 9 pm'], ['on', 'Always']], SET.warm || 'off')) + sPick('saver', 'Screensaver', 'Movie pictures and a clock when nobody touches the screen', [[0, 'Off'], [2, '2 min'], [5, '5 min'], [10, '10 min']], SET.saver || 0) + sLink('svrnow', 'See the screensaver now', 'Touch the screen or press a button to close it', SI.look))}`],
+      ${sGrp('Extras', (TV ? '' : sTog('barWords', 'Words under the icons', 'In the side bar and the bottom bar')) + sTog('autoBan', 'Banners move by themselves', 'A new one every 8 seconds on Home') + (TV ? '' : sPick('warm', 'Warm colours', 'Easier on your eyes in the dark', [['off', 'Off'], ['night', 'After 9 pm'], ['on', 'Always']], SET.warm || 'off')) + sPick('saver', 'Screensaver', 'Movie pictures and a clock when nobody touches the screen', [[0, 'Off'], [2, '2 min'], [5, '5 min'], [10, '10 min']], SET.saver || 0) + sLink('svrnow', 'See the screensaver now', 'Touch the screen or press a button to close it', SI.look))}`],
     !S.offline && ['fun', 'Stats and games', fDur(fStat().t) + ' watched, ' + Object.keys(fStat().b).length + ' badges', () => sGrp('You', sLink('fstats', 'My stats', 'Watch time, this week and your streak', SI.stat) + sLink('fbadges', 'Badges', Object.keys(fStat().b).length + ' of ' + BDG.length + ' unlocked', SI.badge) + sLink('fqueue', 'Watch next', qReady().length ? qReady().length + ' waiting' : 'Your own list of what plays next', SI.queue)) + sGrp('Movie night', sLink('fpick', 'Pick together', 'Find a movie you all want', SI.prof) + sLink('fwheel', 'Spin the wheel', 'It picks for you', SI.wheel) + sLink('fguess', 'Guess the poster', fStat().best ? 'Your best: ' + fStat().best + ' points' : 'Name the movie before the blur clears', SI.guess))],
     ['play', 'Playback', (SET.autonext ? 'Plays the next one' : 'Stops after each one') + (SET.autoSkip ? ', skips intros' : ''), () => sGrp('Between episodes', sTog('autonext', 'Play the next one', 'With a countdown first') + sTog('autoCred', 'Move on at the credits', 'You can still tap Cancel to watch them') + sTog('autoSkip', 'Skip intros by itself', 'Off: you get a Skip button'))
       + sGrp('Player', sPick('speed', 'Speed', '', [[.75, '0.75×'], [1, 'Normal'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']]) + sPick('skip', 'Jump buttons', '', [[10, '10 s'], [15, '15 s'], [30, '30 s']]) + sPick('subsize', 'Subtitle size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]) + (TV ? '' : sTog('autoPip', 'Small window when I leave', 'The video keeps playing over other apps')))],
     ['qual', 'Quality and data', (q[SET.quality || 'auto'] || 'Auto') + (SET.dataSaver !== false ? ', Data Saver on' : ''), () => sGrp('', sPick('quality', 'Video quality', 'Auto drops a step when your internet can\u2019t keep up', [['auto', 'Auto'], [1080, 'Best (1080p)'], [720, '720p'], [480, '480p']], SET.quality || 'auto') + sTog('dataSaver', 'Data Saver', 'At most 480p on mobile data')) + `<p class="snote">${Object.keys(VARS).length ? `${Object.keys(VARS).length} videos have smaller versions.` : 'Every video is 1080p for now. Lower quality works as soon as smaller versions are added.'}</p>`],
     IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Get the next episode', 'On Wi-Fi, when you finish a downloaded one')) + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
-    ['brow', 'Browsing', SET.hideDone ? 'Finished ones hidden' : 'Showing everything', () => sGrp('', sPick('sort', 'Sort movies by', '', [['new', 'Newest'], ['az', 'A to Z'], ['stars', 'Top rated'], ['year', 'Year']]) + sTog('hideDone', 'Hide what I\u2019ve finished', 'Still in My List and history') + sTog('shortsTab', 'Show Shorts', ''))],
+    ['brow', 'Browsing', SET.hideDone ? 'Finished ones hidden' : 'Showing everything', () => sGrp('', sPick('sort', 'Sort movies by', '', [['new', 'Newest'], ['az', 'A to Z'], ['stars', 'Top rated'], ['year', 'Year']]) + sTog('hideDone', 'Hide what I\u2019ve finished', 'Still in My List and history') + sTog('shortsTab', 'Show Shorts', 'In the More menu') + (spPkg() && isOwner() && !isKids() ? sTog('tube', 'Show ' + spName(), 'In the More menu') : ''))],
     ['prof', 'Profiles and kids', S.st.profiles.length + (S.st.profiles.length === 1 ? ' profile' : ' profiles') + (S.st.parentPin ? ', PIN on' : ''), () => sGrp('', `<div class="splist">${S.st.profiles.map(x => `<span>${avatar(x, 52)}<b>${esc(x.name)}</b>${x.kids ? '<i class="kd">Kids</i>' : ''}</span>`).join('')}</div>` + (S.st.profiles.length < 5 ? sLink('addprof', 'Add a profile', 'Up to 5 people', SI.plus) : '') + sLink('profiles', 'Edit profiles', 'Pictures, names and kids limits', SI.prof) + sLink('pin', S.st.parentPin ? 'Change the parent PIN' : 'Set a parent PIN', 'Needed to leave a Kids profile', SI.acct)) + (S.st.profiles.some(x => x.kids) ? sGrp('Time limits', S.st.profiles.filter(x => x.kids).map(x => sLink('lim:' + esc(x.id), esc(x.name), limTxt(x), SI.hist)).join('')) : '')],
     ['acct', 'Account', S.offline ? 'Offline' : 'Password and sign out', () => sGrp('', `<div class="srow"><span class="st"><small>Signed in with</small><b class="brk">${esc((FB.user() || {}).email || (S.user && (S.user.email || S.user.name)) || '')}</b></span></div>` + (S.offline ? '' : sLink('pw', 'Change password', 'We email you a link', SI.acct))) + sGrp('', sLink('out', 'Sign out', '', SI.sw) + (S.offline ? '' : sLink('del', 'Delete account', 'This can\u2019t be undone', '', 'dang')))],
     ['about', 'Updates and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b><small>New versions install by themselves</small></span>${NATIVE && NATIVE.otaCheck ? '<button type="button" class="btn gl sm" id="otaBtn" data-act="ota">Check now</button>' : ''}</div>` + (NATIVE && NATIVE.installApk ? sLink('apk', 'Check for a new app', 'Only needed now and then', SI.up) : '')) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
@@ -3305,7 +3363,7 @@ $('#main').addEventListener('click', async e => {
   if (d.pg !== undefined) { S.setPg = d.pg; drawSettings(setWide()); if (!setWide()) window.scrollTo(0, 0); else if (TV) { const f = $('#main .spage button'); if (f && KEYS) f.focus({ preventScroll: true }); } return; }
   if (d.tog) {
     SET[d.tog] = SET[d.tog] === false ? true : !SET[d.tog]; saveSet(); b.setAttribute('aria-checked', !!SET[d.tog]);
-    if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'shortsTab') setView('account'); return;
+    if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'barWords') document.documentElement.toggleAttribute('data-barw', SET.barWords); if (d.tog === 'shortsTab' || d.tog === 'tube') setView('account'); return;
   }
   if (d.pick) {
     if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' || d.pick === 'saver' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
@@ -5786,7 +5844,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 146; // filled in when published
+const UI_V = 147; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
