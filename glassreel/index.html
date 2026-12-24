@@ -2709,6 +2709,8 @@ function soonList() {
   return visible(SOON.map(([title, year]) => ({ id: 'soon:' + title, cs: true, title, year, rating: 'PG-13', genre: 'Action', ready: true }))).filter(x => { const a = ART.find(r => r[0].test(x.title)); return !S.movies.some(m => m.ready && !m.show && a[0].test(m.title)); });
 }
 // one of yours, one on the way, one of yours...
+const TOP_BANNER = 'Iron Man 2'; // always the first banner on Home
+function topFirst(l) { const m = l.find(x => x.title === TOP_BANNER); return m ? [m].concat(l.filter(x => x !== m)) : l; }
 function soonMix(list) { const t = SOON_TOP.map(n => soonList().find(x => x.title === n)).filter(Boolean), out = []; list.forEach(m => { out.push(m); if (t.length) out.push(t.shift()); }); return out.concat(t); }
 const csCard = x => `<button class="mc cs" data-cs="${esc(x.title)}" aria-label="${esc(x.title)}, coming soon"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(x.title)}</span><img loading="lazy" decoding="async" alt="" src="${esc(artOf(x).p)}" onerror="this.remove()"><span class="cst">Coming soon</span></div><div class="t">${esc(x.title)}</div><div class="sub">${x.year}</div></button>`;
 function soonRow(mk) { const list = soonList(); return list.length ? mk(list.map(csCard).join('')) : ''; }
@@ -3059,7 +3061,7 @@ function renderHome(main, readyAll) {
   const soon = visible(S.movies.filter(m => m.soon && !m.ready && !m.short && (!S.hcat || m.genre === S.hcat)));
   const style = SET.home || 'netflix';
   const R = style === 'appletv' ? wideRow : row;
-  const carousel = nbHtml(soonMix(heroList), prog);
+  const carousel = nbHtml(topFirst(soonMix(heroList)), prog);
   const chips = readyAll.length && !S.offline && cats.length > 1 ? `<div class="hcat"><div class="chips" role="group" aria-label="Categories">${[['', 'All'], ...cats.map(c => [c, c])].map(([k, n]) => `<button class="chip" data-hcat="${esc(k)}" aria-pressed="${(S.hcat || '') === k}" style="--gh:${genreHue(k)}"><i class="gi" aria-hidden="true">${genreIcon(k)}</i>${esc(n)}</button>`).join('')}</div></div>` : '';
   const contRow = SET.cont && cont.length ? ((style === 'netflix' || style === 'grid') && SET.mode !== 'cinema' ? row('Continue watching', cont, 'r-cont') : wideRow('Continue watching', cont, 'r-cont')) : '';
   let body;
@@ -5081,7 +5083,7 @@ function cinHome(main, ready) {
   const lastId = Object.keys(prog).sort((a, b) => (prog[b].at || 0) - (prog[a].at || 0))[0]; const last = ready.find(m => m.id === lastId);
   const because = last ? ready.filter(m => m.id !== last.id && m.genre && m.genre === last.genre).slice(0, 15) : [];
   const shows = ready.filter(isEp);
-  const hero = nbHtml(soonMix(heroList), prog);
+  const hero = nbHtml(topFirst(soonMix(heroList)), prog);
   main.innerHTML = `${hero}<div class="rows cinrows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}
     ${cinCont(cont)}${cinGenres(ready)}
     ${cinRow('Trending Now', trending, 'r-trend', 'data-go="browse"')}
@@ -5502,7 +5504,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 140; // filled in when published
+const UI_V = 141; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
