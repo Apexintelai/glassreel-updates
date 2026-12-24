@@ -781,6 +781,7 @@ html:not(.tv) #player #pSkip{bottom:calc(112px + var(--sab));z-index:5}
 #who #manageBtn{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border:0;border-radius:15px;box-shadow:none;background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);font:600 16px/1 Inter,sans-serif;-webkit-backdrop-filter:none;backdrop-filter:none}#who #manageBtn::before,#who #manageBtn::after{display:none}#who #manageBtn svg{width:18px;height:18px}
 #who .whob{margin-top:clamp(22px,calc(3.6*var(--vh)),40px)}
 #who.editing .wart{opacity:.45}
+@media (orientation:portrait){#who .wart{top:calc(84px + var(--sat));height:calc(62*var(--vh));-webkit-mask-image:linear-gradient(transparent,#000 90px,#000 56%,rgba(0,0,0,.45) 80%,transparent);mask-image:linear-gradient(transparent,#000 90px,#000 56%,rgba(0,0,0,.45) 80%,transparent)}#who .wart img{object-position:50% 0}#who.screen::before{height:calc(130px + var(--sat))}}
 @media (orientation:landscape){
  #who.screen{place-items:end start;padding-left:clamp(28px,calc(6*var(--vw)),110px);padding-right:28px;padding-bottom:calc(clamp(18px,calc(9*var(--vh)),90px) + var(--sab))}
  #who .wart{inset:0 0 0 auto;width:80%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 34%,#000 62%),linear-gradient(#000 58%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.4) 34%,#000 62%),linear-gradient(#000 58%,transparent);mask-composite:intersect}
@@ -2639,14 +2640,13 @@ async function showWho(boot) {
   if (S.pid && isKids() && S.st.parentPin && !await parentOk('Enter the parent PIN to leave the Kids profile.')) return;
   S.pid = ''; applyTheme();
   if (!S.st.profiles.length) { S.st.profiles.push({ id: 'p' + Date.now().toString(36), name: S.user.name.slice(0, 20), color: COLORS[0] }); saveState(); }
-  whoArt(true); show('who'); drawWho();
+  show('who'); drawWho();
 }
-// the picture behind the profiles: family movies only, a different one each time the screen opens
-const WART = ['Ninjago Dragons Rising', 'The Bad Guys 2', 'Dog Man', 'Despicable Me 4'];
-function whoArt(fresh) {
+// the picture behind the profiles: always this one
+const WART = 'Iron Man 2';
+function whoArt() {
   const box = $('#who .wart'); if (!box) return; const up = innerHeight > innerWidth;
-  if (fresh || !S.wart) { const last = ls.get('gr-wart', ''), l = WART.filter(x => x !== last); S.wart = l[Math.floor(Math.random() * l.length)]; ls.set('gr-wart', S.wart); }
-  const a = artOf({ title: S.wart }) || {}, u = (up ? a.t : a.w) || '', o = box.querySelector('img'); if (!u || (o && o.dataset.u === u)) return;
+  const a = artOf({ title: WART }) || {}, u = (up ? a.t : a.w) || '', o = box.querySelector('img'); if (!u || (o && o.dataset.u === u)) return;
   const i = new Image(); i.alt = ''; i.dataset.u = u; i.decoding = 'async'; i.onload = () => i.classList.add('on'); i.onerror = () => i.remove(); box.replaceChildren(i); i.src = u;
 }
 addEventListener('resize', () => { if (!$('#who').hidden) whoArt(); });
@@ -5768,7 +5768,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 144; // filled in when published
+const UI_V = 145; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
