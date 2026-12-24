@@ -733,11 +733,20 @@ html:not(.tv) #pPause{z-index:3;pointer-events:none}
 #np input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(#fff,#fff) 0/var(--v,0%) 100% no-repeat rgba(255,255,255,.35)}
 #np input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-5px}
 .np-vol input{width:84px}
-#np #pScrub{position:relative;display:block!important;width:100%;height:28px;margin:0;padding:0;cursor:pointer;touch-action:none;inset:auto}
-#np #pScrub .psT{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:4px;background:rgba(255,255,255,.32);margin:0;transition:height .15s,top .15s}
-#np #pScrub:hover .psT{height:6px;top:11px}
-#np #psFill{position:absolute;left:0;top:0;height:100%;border-radius:4px;background:var(--acc)}
-#np #psKnob{position:absolute;top:50%;width:16px;height:16px;margin:0;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);opacity:1;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+#np #pScrub{position:relative;display:block!important;width:calc(100% - 16px);height:38px;margin:0 8px;padding:0;cursor:pointer;touch-action:none;inset:auto}
+/* a glass tube with liquid in it, and a glass drop you can drag */
+#np #pScrub .psT{position:absolute;left:-8px;right:-8px;width:auto;top:50%;height:16px;border-radius:99px;transform:translateY(-50%);margin:0;padding:0 8px;box-sizing:border-box;background:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.24) 45%,rgba(255,255,255,.34));-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 2px 4px rgba(0,0,0,.34),inset 0 -1px 1px rgba(255,255,255,.4),0 3px 14px rgba(0,0,0,.38);transition:height .22s cubic-bezier(.3,1.5,.5,1)}
+#player.idle #np #pScrub .psT{-webkit-backdrop-filter:none;backdrop-filter:none}
+#np #pScrub .psL{position:absolute;inset:3px 8px 3px 8px}
+#np #pScrub:hover .psT{height:18px}#np #pScrub.dg .psT{height:24px}
+#np #psFill{position:absolute;left:-5px;top:0;bottom:0;height:auto;box-sizing:content-box;padding-right:5px;border-radius:99px;background:linear-gradient(color-mix(in srgb,var(--acc) 55%,#fff),var(--acc) 42%,color-mix(in srgb,var(--acc) 76%,#000));box-shadow:0 0 12px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 -2px 3px rgba(255,255,255,.25)}
+#np #psFill::after{content:"";position:absolute;left:5px;right:12px;top:1.5px;height:30%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.12))}
+#np #psKnob{position:absolute;top:50%;width:36px;height:26px;margin:0;border-radius:99px;transform:translate(-50%,-50%);opacity:1;background:radial-gradient(120% 90% at 50% 112%,rgba(255,255,255,.72),transparent 58%),linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.16) 46%,rgba(255,255,255,.3)),color-mix(in srgb,var(--acc) 34%,transparent);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8),inset 0 3px 5px rgba(255,255,255,.45),0 4px 14px rgba(0,0,0,.45);transition:width .22s cubic-bezier(.3,1.5,.5,1),height .22s cubic-bezier(.3,1.5,.5,1)}
+#np #pScrub.dg #psKnob{width:50px;height:36px}
+/* the picture itself has round corners, not just the black area around it */
+html:not(.tv):not(.npip) #player:not(.mini):not(.bpip) #vid{width:var(--fw,100%);height:var(--fh,100%);place-self:center;border-radius:clamp(20px,calc(2.6*var(--vw)),38px);background:transparent}
+html.tv #tvbar .tr{position:relative;height:16px!important;padding:3px;box-sizing:border-box;border-radius:99px;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.34));box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 2px 4px rgba(0,0,0,.34)}
+html.tv #tvbar .tr i{min-width:10px;border-radius:99px;background:linear-gradient(color-mix(in srgb,var(--acc) 50%,#fff),var(--acc) 45%,color-mix(in srgb,var(--acc) 76%,#000))}
 .np-set{position:absolute;right:16px;bottom:calc(84px + var(--sab));width:min(350px,calc(100% - 32px));max-height:calc(100% - 100px);overflow-y:auto;padding:14px 18px 18px;border-radius:20px;background:#17171f;border:1px solid #34343f;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:6}
 .np-sh{display:flex;align-items:center;justify-content:space-between;margin-right:-10px}.np-sh b{font-size:18px}
 .np-set h4{margin:12px 0 8px;font-size:13px;font-weight:600;color:#b4b4c2}
@@ -1689,7 +1698,7 @@ html[data-ui="cinema"] .ccw .cmore{position:absolute;right:14px;bottom:30px;widt
 #pScrub:hover .psT{height:8px}
 #psFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:var(--acc)}
 #psKnob{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5);opacity:0;transition:opacity .15s}#pScrub:hover #psKnob{opacity:1}
-#psTip{position:absolute;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#psTip{position:absolute;bottom:40px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 #psTip canvas{width:192px;height:108px;border-radius:10px;background:#000;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #psTip span{font-weight:700;font-size:14px;text-shadow:0 1px 6px #000}
 #pctl{flex-wrap:wrap}
@@ -1757,7 +1766,7 @@ html:not(.tv) body .hpair i{width:min(420px,calc(92*var(--vw)),calc(52*var(--vh)
  <div id="ldv" hidden><div class="spin" role="status" aria-label="Loading"></div></div>
  <div id="tvbar"><div class="tr"><i id="tvFill"></i></div><div class="tt"><span id="tvCur">0:00</span><span id="tvDur">0:00</span></div></div>
  </div>
- <div id="pPause" hidden><div class="ppin"><span>You’re watching</span><b id="ppT"></b><i id="ppM"></i><p id="ppD"></p><small>Paused</small></div></div><div class="pctl glass" id="pctl"><div id="pScrub" aria-hidden="true"><div class="psT"><i id="psFill"></i><b id="psKnob"></b></div><div id="psTip" hidden><canvas id="psCv" width="192" height="108"></canvas><span id="psTime">0:00</span></div></div><button id="pSnd" aria-label="Sound settings">Sound</button><button id="pEps" hidden aria-label="Episodes">Episodes</button><button id="pNext" hidden aria-label="Next episode">Next ⏭</button><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
+ <div id="pPause" hidden><div class="ppin"><span>You’re watching</span><b id="ppT"></b><i id="ppM"></i><p id="ppD"></p><small>Paused</small></div></div><div class="pctl glass" id="pctl"><div id="pScrub" aria-hidden="true"><div class="psT"><div class="psL"><i id="psFill"></i><b id="psKnob"></b></div></div><div id="psTip" hidden><canvas id="psCv" width="192" height="108"></canvas><span id="psTime">0:00</span></div></div><button id="pSnd" aria-label="Sound settings">Sound</button><button id="pEps" hidden aria-label="Episodes">Episodes</button><button id="pNext" hidden aria-label="Next episode">Next ⏭</button><button id="pBk" aria-label="Back 10 seconds">−10</button><button id="pSpd" aria-label="Playback speed">1×</button><button id="pFw" aria-label="Forward 10 seconds">+10</button><button id="pFit" aria-label="Fit or fill the screen">Fit</button><input id="pZoom" type="range" min="100" max="300" step="5" value="100" aria-label="Zoom amount" style="width:96px;accent-color:var(--acc)"><button id="pSlp" aria-label="Sleep timer">Sleep</button><button id="pPip" aria-label="Picture-in-picture">PiP</button><button id="pMark" aria-label="Bookmark this moment">Mark</button><button id="pCC" aria-label="Subtitles on or off">CC</button><button id="pAud" aria-label="Audio track" hidden>Audio</button></div>
  <div id="pInfo"></div>
  <div id="nextUp" class="glass" hidden><div class="np" id="nuPo"></div><div style="flex:1"><div class="mute small">Next up in <span id="nuSec">8</span></div><b id="nuT"></b><div class="acts" style="margin-top:8px;gap:8px"><button class="btn light sm" id="nuGo">Play now</button><button class="btn gl sm" id="nuNo">Cancel</button></div></div></div>
  <div id="adv" hidden>
@@ -3724,6 +3733,7 @@ function applyZoom() {
   const plain = !ZM.fill && ZM.z === 1;
   vid.style.objectFit = plain ? 'contain' : 'cover';
   vid.style.transform = ZM.z === 1 ? '' : `scale(${ZM.z})`;
+  fitVid();
   $('#pFit').textContent = plain ? 'Fit' : ZM.z > 1 ? `${Math.round(ZM.z * 100)}%` : 'Fill';
   $('#pZoom').value = Math.round(ZM.z * 100);
 }
@@ -3811,6 +3821,13 @@ function qStall() {
   clearTimeout(Q.t); Q.t = setTimeout(() => { if (P.m === m && !vid.paused && !vid.seeking && vid.readyState < 3 && Math.abs(vid.currentTime - at) < .3) down(); }, 5000);
 }
 // the box around the video takes the shape of the video, so there are no black bars
+// make the video box exactly as big as the picture, so its own corners can be round
+function fitVid() {
+  const st = $('#pStage'), w = st.clientWidth, h = st.clientHeight, r = vid.videoWidth / vid.videoHeight; if (TV) return;
+  if (!w || !h) return; let a = w, b = h; if (r > 0 && !ZM.fill && !(ZM.z > 1)) { a = Math.min(w, h * r); b = a / r; if (Math.abs(a - w) < 2) a = w; if (Math.abs(b - h) < 2) b = h; }
+  st.style.setProperty('--fw', a.toFixed(1) + 'px'); st.style.setProperty('--fh', b.toFixed(1) + 'px');
+}
+vid.addEventListener('loadedmetadata', fitVid); vid.addEventListener('resize', fitVid); if (window.ResizeObserver) new ResizeObserver(fitVid).observe($('#pStage')); else addEventListener('resize', fitVid);
 vid.addEventListener('loadedmetadata', () => { const r = vid.videoWidth / vid.videoHeight; $('#pStage').style.setProperty('--vr', r > 0 ? Math.min(2.4, Math.max(1.25, r)).toFixed(4) : 1.7778); });
 vid.onerror = () => { if (!P.m || !vid.getAttribute('src')) return;
   vidLog('error');
@@ -5291,11 +5308,12 @@ function scrubVid() {
   return v;
 }
 function seekThumb(t) { const v = scrubVid(); if (!v) return; t = Math.max(t, headOf(P.m)); if (SCRUB.busy) { SCRUB.want = t; return; } SCRUB.busy = true; try { v.currentTime = t; } catch { SCRUB.busy = false; } setTimeout(() => { SCRUB.busy = false; }, 1500); }
-function scrubAt(ev) { const bar = $('#pScrub .psT'); const b = bar.getBoundingClientRect(), rot = playerEl.classList.contains('rot'), q = ev.touches ? ev.touches[0] : ev; const r = rot ? { width: b.height } : b; const x = Math.max(0, Math.min(1, rot ? (q.clientY - b.top) / b.height : (q.clientX - b.left) / b.width)); return { x, t: x * (vid.duration || 0), r }; }
+function scrubAt(ev) { const bar = $('#pScrub .psL'); const b = bar.getBoundingClientRect(), rot = playerEl.classList.contains('rot'), q = ev.touches ? ev.touches[0] : ev; const r = rot ? { width: b.height } : b; const x = Math.max(0, Math.min(1, rot ? (q.clientY - b.top) / b.height : (q.clientX - b.left) / b.width)); return { x, t: x * (vid.duration || 0), r }; }
 function showTip(ev) { if (!vid.duration) return; const { x, t, r } = scrubAt(ev); const tip = $('#psTip'); tip.hidden = false; tip.style.left = Math.max(100, Math.min(r.width - 100, x * r.width)) + 'px'; $('#psTime').textContent = fmtT(t); seekThumb(t); return t; }
 (function wireScrub() {
   const sc = $('#pScrub'); if (!sc) return;
   sc.addEventListener('pointermove', e => { showTip(e); if (SCRUB.drag) { const { t } = scrubAt(e); $('#psFill').style.width = $('#psKnob').style.left = (t / vid.duration * 100) + '%'; } });
+  const dg = on => sc.classList.toggle('dg', on); sc.addEventListener('pointerdown', () => dg(true)); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => sc.addEventListener(n, () => dg(false)));
   sc.addEventListener('pointerleave', () => { if (!SCRUB.drag) $('#psTip').hidden = true; });
   sc.addEventListener('pointerdown', e => { if (!vid.duration) return; SCRUB.drag = true; sc.setPointerCapture(e.pointerId); showTip(e); });
   sc.addEventListener('pointerup', e => { if (!SCRUB.drag) return; SCRUB.drag = false; const { t } = scrubAt(e); vid.currentTime = t; $('#psTip').hidden = true; });
@@ -5768,7 +5786,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 145; // filled in when published
+const UI_V = 146; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
