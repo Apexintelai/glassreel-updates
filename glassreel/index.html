@@ -788,7 +788,6 @@ html[data-ui=minimal] :is(.sgrp,.squick button,.sch button){border-radius:6px}ht
 .mc .po{background:#1a1a22}.mc .po::before{display:none!important}.mc .po img{object-fit:cover!important;position:absolute!important;inset:0;z-index:2}.mc .po .ft{z-index:1}.mc .po>:is(.newtag,.bar,.num){z-index:3}
 .nb{position:relative;height:clamp(420px,68vh,700px);overflow:hidden;isolation:isolate}.nb-s{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}.nb-s.on{opacity:1;pointer-events:auto}
 .nb-s picture{position:absolute;inset:0 0 0 22%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(0deg,transparent 2%,#000 42%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(0deg,transparent 2%,#000 42%);mask-composite:intersect}.nb-s img{width:100%;height:100%;object-fit:cover;object-position:70% 22%;display:block}
-.nb-s.tall picture{left:auto;right:max(5vw,18px);top:calc(96px + var(--sat));bottom:40px;width:auto;aspect-ratio:2/3;border-radius:20px;overflow:hidden;-webkit-mask:none;mask:none}
 .nb::before{content:"";position:absolute;inset:0 0 auto;height:calc(190px + var(--sat));z-index:1;pointer-events:none;background:linear-gradient(180deg,var(--bg,#07070b) 0,color-mix(in srgb,var(--bg,#07070b) 80%,transparent) 42%,transparent)}
 .nb-in{position:absolute;z-index:1;left:max(5vw,18px);bottom:44px;width:min(560px,48%);color:var(--ink)}.nb-in h1{margin:0;font:800 clamp(36px,5vw,68px)/1.02 Outfit,sans-serif;letter-spacing:-.025em;text-wrap:balance}
 .nb-m{display:flex;flex-wrap:wrap;gap:4px 16px;margin:14px 0 0;font:600 16px/1.5 Inter,system-ui,sans-serif}.nb-d{margin:8px 0 0;font:400 16px/1.55 Inter,system-ui,sans-serif;color:color-mix(in srgb,var(--ink) 78%,transparent);max-width:46ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -807,6 +806,29 @@ html body .chip.ps[data-ps]{background:#e01f3f!important;color:#fff!important}
 @media(min-width:1100px){.nb-t.many{gap:8px}.nb-t.many button{width:clamp(54px,5vw,84px)}}
 @media(max-width:1099px) and (min-width:600px){.nb-t.many{right:max(5vw,18px);gap:8px}.nb-t.many button{flex:0 1 84px;width:auto;min-width:0}}
 .p8{align-items:start!important}.p8 .cst{left:6px;bottom:6px}@media(max-width:599px){.p8 .cst{font-size:9.5px;padding:3px 4px;left:3px;bottom:4px;border-radius:6px}}
+
+/* a tall poster in the banner: show its top part, and fade out the writing at its bottom */
+.nb-s.tall img{object-position:50% 3%!important}
+@media(max-width:599px){.nb-s.tall picture{-webkit-mask-image:linear-gradient(0deg,transparent 30%,#000 62%,#000 88%,transparent)!important;mask-image:linear-gradient(0deg,transparent 30%,#000 62%,#000 88%,transparent)!important}}
+/* ===== bottom bar: one solid strip on the edge of the screen, so posters never show through the words ===== */
+#tabbar>button:not(.b-r){display:none}
+@media(max-width:760px){
+ html:not(.tv) #tabbar{display:flex;justify-content:center;gap:0;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto;height:calc(70px + var(--sab))!important;padding:7px max(6px,calc(50vw - 340px)) var(--sab)!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--ink) 12%,var(--bg))!important;border-radius:0!important;background:color-mix(in srgb,var(--ink) 5%,var(--bg))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;overflow:visible;transform:none!important}
+ html #tabbar::before,html #tabbar::after,html #tabbar button::before,html #tabbar button::after{content:none!important}
+ html #tabbar>button{display:none;flex:1 1 0;min-width:0;height:58px;padding:2px 0 0!important;gap:3px!important;place-items:center;align-content:start;border:0;border-radius:14px!important;background:none!important;box-shadow:none!important;opacity:1!important;color:color-mix(in srgb,var(--ink) 74%,var(--bg))!important;font:600 12px/1.25 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+ html #tabbar>button.b-p{display:grid}
+ html #tabbar>button svg{box-sizing:border-box;width:54px!important;height:32px!important;padding:4px 15px;border-radius:16px;background:transparent;filter:none!important;transform:none!important;transition:background .18s,color .18s}
+ html #tabbar>button span{display:block!important;max-width:100%;font-size:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html #tabbar>button[aria-current=true]{color:var(--ink)!important;font-weight:700!important}
+ html #tabbar>button[aria-current=true] svg{background:var(--acc);color:var(--on-acc,#fff)}
+ html #tabbar>button:active svg{background:color-mix(in srgb,var(--ink) 14%,transparent)}html #tabbar>button[aria-current=true]:active svg{background:var(--acc)}
+ html #tabbar>button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+ html[data-ui=neon] #tabbar>button svg,html[data-ui=theater] #tabbar>button svg{border-radius:6px}
+}
+@media(max-width:760px) and (min-width:560px){html #tabbar>button.b-t{display:grid}}
+.ov.bmov{display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important}.bmsheet{width:min(560px,100%)!important;max-height:92%;overflow-y:auto!important;margin:0!important;padding-bottom:var(--sab);border-radius:22px 22px 0 0!important;background:color-mix(in srgb,var(--ink) 6%,var(--bg))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}
+.bmore{padding:20px 14px 14px;display:grid;gap:2px;color:var(--ink)}.bmore h2{margin:0 12px 8px;font:700 22px/1.2 Outfit,sans-serif}.bmore button{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--ink);font:600 17px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.bmore button svg{width:25px;height:25px;flex:none}
+.bmore button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ink) 9%,transparent)}.bmore button[aria-current=true]{background:color-mix(in srgb,var(--ink) 13%,transparent)}.bmore .bmx{justify-content:center;margin-top:8px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
 </style>
 </head>
 <body>
@@ -1747,7 +1769,7 @@ if (window.GlassReelNative) { document.documentElement.style.setProperty('--sat'
 // Android draws a gray play picture behind a video with no frame yet: every video gets a see-through one instead
 { const ce = document.createElement.bind(document); document.createElement = (t, o) => { const e = ce(t, o); if (/^video$/i.test(t)) e.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; return e; }; }
 // lists saved by older versions keep working, and picture links that only lived until the app was closed are dropped
-try { const v = localStorage.getItem('gr-cache'); if (v && v.includes('"blob:')) localStorage.setItem('gr-cache', v.replace(/"blob:[^"]*"/g, '""')); } catch {}
+try { const v = localStorage.getItem('gr-cache'); if (v && /"blob:|dQwbk4WgOjXTj8WT4CYe4E2IkId/.test(v)) localStorage.setItem('gr-cache', v.replace(/"blob:[^"]*"|"https:[^"]*dQwbk4WgOjXTj8WT4CYe4E2IkId\.jpg"/g, '""')); } catch {}
 for (const k of ['gr-cache', 'gr-dl']) { try { const v = localStorage.getItem(k); if (v && /"d\w{4}File"/.test(v)) localStorage.setItem(k, v.replace(/"d\w{4}File"/g, '"srcId"').replace(/"d\w{4}Stream"/g, '"onlineSrv"')); } catch {} }
 const S = {
   base: IS_FILE ? '' : location.origin, mode: IS_FILE ? nget('getMode', '') : 'web',
@@ -1974,7 +1996,7 @@ const ART = [
   [/^dog man/i, '89wNiexZdvLQ41OQWIsQy4O6jAQ.jpg', '6CxpcRaya3LUsMPmcH41I2VTsnT.jpg', '7oRKHylfVCujE2bjGmOU4DKw7uC.jpg', 2025, 'PG', 'Family', 'Half dog, half police officer, and on the trail of the world\u2019s most wicked cat.'],
   [/^despicable me 4/i, 'wWba3TaojhK7NdycRhoQpsG0FaH.jpg', '9GWoOjFu1Wm4qsjTaUB5UXehBSn.jpg', 'lgkPzcOSnTvjeMnuFzozRO5HHw1.jpg', 2024, 'PG', 'Family', 'Gru, the girls and a grumpy new baby go into hiding when an old enemy breaks out.'],
   [/^the bad guys 2/i, '26oSPnq0ct59l07QOXZKyzsiRtN.jpg', 'hgzI5a32ReZJ4tRJHI8tw7eN3H.jpg', 'lB96EMr5A7Og81UhyldJvvy35r.jpg', 2025, 'PG', 'Family', 'The crew wants to go straight, but one last job drags them back in.'],
-  [/^the bourne ultimatum/i, 'xqf7mzA77LmMJByvwxRLNdw5pz4.jpg', 'qUoIj70Pa6noRSzFAqYuEFahA6E.jpg', 'dQwbk4WgOjXTj8WT4CYe4E2IkId.jpg', 2007, 'PG-13', 'Action', 'Jason Bourne is hunted across the world as he gets close to finding out who he is.'],
+  [/^the bourne ultimatum/i, '', '', '', /* the owner's own picture */ 2007, 'PG-13', 'Action', 'Jason Bourne is hunted across the world as he gets close to finding out who he is.'],
   [/^curious george/i, 'kj6MvHlFQcoKgSrVUOC8aI3XfLi.jpg', 'vyXo3N2vJJh4GOgWxZ9J0mA7ggA.jpg', '3YqFugvX6pQA3FU17maO0DgAo7.jpg', 2006, 'G', 'Family', 'A curious little monkey follows the man in the yellow hat to the big city.'],
   [/^paddington in peru/i, 'aKFDfk3pLUDAsy7PZjP3z9dFLbV.jpg', 'jOvC8hfcfXS8iL3r28uIkhQGT99.jpg', 'AvIfrjJL9WRk3TziSvOZCTUHKEn.jpg', 2024, 'PG', 'Family', 'Paddington goes back to Peru, and a visit turns into a jungle adventure.'],
   [/dragons rising/i, '4hv5XY1pvaoCdZwatkPgeYDSPBP.jpg', 'uQQLhzsxpc4bCl9mTMhpn6zQTJW.jpg', 'b0NBZCS3HWP0cZp3AbzXxT03Nqc.jpg', 2023, 'TV-Y7', 'Series', 'The realms have crashed together. New ninja rise, and so do the dragons.'],
@@ -2003,7 +2025,7 @@ async function artLook() {
   } } finally { artBusy = false; }
   if (hit && S.view === 'home' && !$('#app').hidden && !topOv() && $('#player').hidden) { const y = scrollY; render(); scrollTo(0, y); }
 }
-const wideOf = m => (artOf(m) || {}).w || (m.backdrop ? mediaUrl(m.backdrop) : '') || poster(m);
+const wideOf = m => (artOf(m) || {}).w || webPic(m.backdrop) || (m.backdrop ? mediaUrl(m.backdrop) : '') || poster(m);
 function bannerFor(title) {
   for (const [re, u] of SHOW_ART) if (re.test(String(title || ''))) return u;
   return '';
@@ -2603,6 +2625,31 @@ async function refreshData(force) {
 }
 setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 45000);
 function enterApp() { applyTheme(); markSeen(); refreshData(true); show('app'); setView(S.offline ? 'downloads' : 'home'); if (!S.offline) { startCastLink(); setTimeout(checkReminders, 1200); } }
+// ---------- the bar at the bottom (and the side bar in Cinema on wide screens) ----------
+// p = always in the phone bar, t = also in the bar when there is room for it, r = in the Cinema side bar. What isn't showing is behind More.
+const BAR_MORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
+function barItems(avail) {
+  if (S.offline) return avail.map(([k, n, ic]) => [k, k === 'account' ? 'Settings' : n, k === 'account' ? CIC.gear : ic, 'p t r']);
+  const has = k => avail.some(x => x[0] === k), cin = isCin();
+  const l = [['home', 'Home', ICON.home, 'p t r'], ['browse', cin ? 'Movies' : 'Browse', cin ? CIC.film : ICON.browse, 'p t r'], ['series', 'Series', CIC.tv, 'p t r'], ['hot', 'New & Hot', ICON.hot, 't r'], ['list', 'My List', ICON.list, 'p t r'],
+    ['downloads', 'Downloads', ICON.dl, 't'], ['shorts', 'Shorts', ICON.shortsTab, ''], ['search', 'Search', ICON.search, ''], ['account', 'Settings', CIC.gear, 'r']].filter(x => has(x[0]));
+  if (spPkg() && isOwner() && !isKids()) l.push(['superpipe', spName(), SP_ICON, 'r']);
+  return l;
+}
+function paintBar(v, avail) {
+  const l = barItems(avail), tb = $('#tabbar');
+  tb.innerHTML = l.map(([k, n, ic, w]) => `<button data-go="${k}" class="${w.split(' ').filter(Boolean).map(x => 'b-' + x).join(' ')}" aria-current="${k === v}">${ic}<span>${esc(n)}</span></button>`).join('') + (S.offline ? '' : `<button id="barMore" class="b-p b-t" aria-haspopup="dialog" aria-current="false">${BAR_MORE}<span>More</span></button>`);
+  const more = $('#barMore'); if (more) more.onclick = () => openBarMore(l);
+  placeBar();
+}
+const barHidden = k => { const b = $(`#tabbar [data-go="${k}"]`); return !b || getComputedStyle(b).display === 'none'; };
+function placeBar() { const m = $('#barMore'); if (m) m.setAttribute('aria-current', S.view !== 'search' && !!$(`#tabbar [data-go="${S.view}"]`) && barHidden(S.view)); }
+window.addEventListener('resize', placeBar);
+function openBarMore(l) {
+  const ov = overlay(`<div class="bmore"><h2>More</h2>${l.filter(x => barHidden(x[0])).map(([k, n, ic]) => `<button data-bm="${k}" aria-current="${k === S.view}">${ic}<span>${esc(n)}</span></button>`).join('')}<button class="bmx" data-x>Close</button></div>`, 'sheet bmsheet');
+  ov.classList.add('bmov'); ov.firstElementChild.classList.remove('glass'); ov.querySelector('[data-x]').onclick = () => closeOv(ov);
+  ov.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { closeOv(ov); setView(b.dataset.bm); });
+}
 function setView(v) {
   if (v === 'series' || v === 'home') setTimeout(refreshLib, 300);
   if (v === 'superpipe') { openSuperPipe(); return; }
@@ -2610,15 +2657,12 @@ function setView(v) {
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
   $('#links').innerHTML = avail.filter(x => TV ? true : (x[0] !== 'search' && x[0] !== 'account')).map(([k, n]) => `<button data-go="${k}" aria-current="${k === v}">${n}</button>`).join('') + (spPkg() && isOwner() && !S.offline && !isKids() ? `<button data-go="superpipe">${spName()}</button>` : '');
-  const tabs = isCin() && !S.offline ? [['home', 'Home', ICON.home], ['browse', 'Movies', CIC.film], ['series', 'Series', CIC.tv], ['hot', 'New & Hot', ICON.hot], ['list', 'My List', ICON.list], ['account', 'Settings', CIC.gear]] : avail.filter(x => x[0] !== 'account' || S.offline);
-  if (spPkg() && isOwner() && !S.offline && !isKids()) tabs.push(['superpipe', spName(), SP_ICON]);
-  const SHORT = { hot: 'Hot', list: 'List', superpipe: spPkg() === 'inapp' ? 'Tube' : 'Pipe', downloads: 'Saved', browse: CIN_SHORT_BROWSE(), account: 'Settings' };
-  $('#tabbar').innerHTML = '<i class="pill"></i>' + tabs.map(([k, n, ic]) => `<button data-go="${k}" aria-label="${n}" aria-current="${k === v}">${ic}<span class="tl">${n}</span><span class="ts">${SHORT[k] || n}</span></button>`).join('');
+  paintBar(v, avail);
   const bb = $('#bellBtn'); if (bb && !bb.innerHTML) bb.innerHTML = CIC.bell;
   const p = prof() || { name: S.user ? S.user.name : '?', color: COLORS[0] };
   paintMe(p);
   $('#adminBtn').hidden = !(isAdmin() || (S.libMode && isOwner())) || (S.offline && !S.libMode) || isKids();
-  render(); placePill(); window.scrollTo(0, 0);
+  render();  window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setView(b.dataset.go); });
 $('#meBtn').onclick = () => setView('account');
@@ -2795,13 +2839,6 @@ function renderShorts(main) {
     b.querySelector('[data-zl]').textContent = label;
   });
 }
-function placePill() {
-  const tb = $('#tabbar'); if (!tb) return;
-  const pill = tb.querySelector('.pill'), cur = tb.querySelector('[aria-current=true]');
-  if (!pill) return; pill.style.opacity = cur ? '' : '0'; if (!cur) return;
-  pill.style.width = cur.offsetWidth + 'px'; pill.style.transform = `translateX(${cur.offsetLeft}px)`;
-}
-window.addEventListener('resize', placePill);
 function openShortsBatch() {
   if (!isAdmin() || S.offline) return;
   const NM = !CLOUD && !!(NATIVE && NATIVE.pickVideos && NATIVE.importVideo);
@@ -2905,7 +2942,7 @@ function nbWire() {
   b.querySelectorAll('[data-nbl]').forEach(t => t.onclick = e => { e.stopPropagation(); const id = t.dataset.nbl, l = S.st.list[S.pid] = S.st.list[S.pid] || [], k = l.indexOf(id); k >= 0 ? l.splice(k, 1) : l.unshift(id); saveState(); t.setAttribute('aria-pressed', k < 0); t.firstElementChild.outerHTML = k < 0 ? CIC.check : CIC.plus; toast(k < 0 ? 'Added to My List' : 'Removed from My List'); });
   b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   b.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) nbGo(NB.i + (dx < 0 ? 1 : -1)); }, { passive: true });
-  setTimeout(artLook, 1500);
+  setTimeout(artLook, 1500); setTimeout(fillBackdrops, 60);
 }
 const HC = { i: 0, t: 0, auto: 0, muted: true, touch: false, tick: 0 };
 // Hover a movie card with a mouse: a silent preview plays inside it
@@ -5470,7 +5507,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 137; // filled in when published
+const UI_V = 138; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
