@@ -799,7 +799,6 @@ html[data-ui=minimal] :is(.sgrp,.squick button,.sch button){border-radius:6px}ht
  .nb-in{left:18px;right:18px;width:auto;bottom:52px;text-align:center}.nb-in h1{font-size:clamp(34px,10.5vw,46px)}.nb-m{justify-content:center;margin-top:10px;font-size:15px}.nb-d{margin:6px auto 0;font-size:15px;-webkit-line-clamp:2}.nb-a{flex-wrap:nowrap;justify-content:center;margin-top:16px}.nb-a button{min-height:50px;font-size:16px;padding:0 16px}.nb-play{flex:1;max-width:190px}
  .nb-t{left:0;right:0;bottom:22px;justify-content:center;gap:0}.nb-t button{width:34px;height:24px;aspect-ratio:auto;background:none;border-radius:0;opacity:1;box-shadow:none!important;display:grid;place-items:center}.nb-t img{display:none}.nb-t button::after{content:"";width:22px;height:4px;border-radius:9px;background:color-mix(in srgb,var(--ink) 32%,transparent)}.nb-t [aria-current=true]::after{background:var(--ink)}}
 html[data-ui=cinema]:not(.tv) .cinrows{margin-top:6px}
-html body .chip.ps[data-ps]{background:#e01f3f!important;color:#fff!important}
 @media(max-width:1099px) and (min-width:600px){html[data-ui=light] .nb-s picture{-webkit-mask-image:linear-gradient(0deg,transparent 42%,#000 78%);mask-image:linear-gradient(0deg,transparent 42%,#000 78%)}}
 @media(max-width:599px){html[data-ui=light] .nb-s picture{-webkit-mask-image:linear-gradient(0deg,transparent 36%,#000 64%,#000 88%,transparent)!important;mask-image:linear-gradient(0deg,transparent 36%,#000 64%,#000 88%,transparent)!important}}
 .cst{position:absolute;left:8px;bottom:8px;z-index:3;padding:4px 9px;border-radius:8px;background:rgba(8,8,12,.86);color:#fff;font:700 12px/1.35 Inter,system-ui,sans-serif;white-space:nowrap}html.tv .cst{font-size:14px;padding:5px 11px}
@@ -2666,7 +2665,7 @@ function setView(v) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setView(b.dataset.go); });
 $('#meBtn').onclick = () => setView('account');
-$('#randBtn').onclick = () => { const pool = S.movies.filter(m => m.ready && !m.short); if (!pool.length) return toast('No movies yet'); openDetail(pool[Math.floor(Math.random() * pool.length)].id); };
+$('#randBtn').onclick = () => { const pool = visible(S.movies.filter(m => m.ready && !m.short)); if (!pool.length) return toast('No movies yet'); openDetail(pool[Math.floor(Math.random() * pool.length)].id); };
 $('#adminBtn').onclick = () => (S.libMode && !isAdmin()) ? openAddInfo() : openAdmin();
 
 let seenBefore = 0;
@@ -3046,7 +3045,7 @@ function renderHome(main, readyAll) {
   const style = SET.home || 'netflix';
   const R = style === 'appletv' ? wideRow : row;
   const carousel = nbHtml(soonMix(heroList), prog);
-  const chips = readyAll.length && !S.offline ? `<div class="hcat"><div class="chips" role="group" aria-label="Categories"><button class="chip ps" data-ps><i class="gi" aria-hidden="true">🔀</i>Play Something</button>${cats.length > 1 ? [['', 'All'], ...cats.map(c => [c, c])].map(([k, n]) => `<button class="chip" data-hcat="${esc(k)}" aria-pressed="${(S.hcat || '') === k}" style="--gh:${genreHue(k)}"><i class="gi" aria-hidden="true">${genreIcon(k)}</i>${esc(n)}</button>`).join('') : ''}</div></div>` : '';
+  const chips = readyAll.length && !S.offline && cats.length > 1 ? `<div class="hcat"><div class="chips" role="group" aria-label="Categories">${[['', 'All'], ...cats.map(c => [c, c])].map(([k, n]) => `<button class="chip" data-hcat="${esc(k)}" aria-pressed="${(S.hcat || '') === k}" style="--gh:${genreHue(k)}"><i class="gi" aria-hidden="true">${genreIcon(k)}</i>${esc(n)}</button>`).join('')}</div></div>` : '';
   const contRow = SET.cont && cont.length ? ((style === 'netflix' || style === 'grid') && SET.mode !== 'cinema' ? row('Continue watching', cont, 'r-cont') : wideRow('Continue watching', cont, 'r-cont')) : '';
   let body;
   if (style === 'youtube') {
@@ -3057,7 +3056,6 @@ function renderHome(main, readyAll) {
   }
   main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${soonRow(soonWrap('<div class="rowh"><h2>Iron Man 2 and Batman</h2></div>'))}${body}</div>`;
   if (!heroList.length) main.querySelector('.rows').insertAdjacentHTML('afterbegin', `<div class="empty glass" style="margin-top:calc(90px + var(--sat))"><h3>Nothing in ${esc(S.hcat)} yet</h3></div>`);
-  main.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playSomething());
   main.querySelectorAll('[data-hcat]').forEach(b => b.onclick = () => { S.hcat = b.dataset.hcat; render(); const c = $('.hcat'); if (c) c.scrollIntoView({ block: 'start' }); });
   main.querySelectorAll('[data-short]').forEach(b => b.onclick = () => { setView('shorts'); });
   const ad = $('#annX'); if (ad) ad.onclick = () => { ls.set('gr-ann', S.ann.id); render(); };
@@ -5393,25 +5391,6 @@ function autoPlay(nx) { AUTO.n++; AUTO.flag = true; play(nx); }
 const _play = play;
 play = function (m, forceWeb) { if (!AUTO.flag) AUTO.n = 0; AUTO.flag = false; return _play(m, forceWeb); };
 
-// Play Something: picks something new for you and starts it
-function playSomething() {
-  const pr = S.st.prog[S.pid] || {}, done = stMap('done');
-  const pool = collapseShows(visible(S.movies.filter(m => m.ready && !m.short)));
-  if (!pool.length) return toast('Nothing to play yet');
-  const fresh = pool.filter(m => !pr[m.id] && !done[m.id]);
-  const list = fresh.length ? fresh : pool;
-  const pick = list[Math.floor(Math.random() * list.length)];
-  let n = 4;
-  const ov = overlay(`<div style="display:flex;gap:18px;align-items:center"><div style="width:110px;aspect-ratio:2/3;border-radius:14px;flex:none;background:${artBg(pick)} center/cover;${poster(pick) ? `background-image:url('${esc(poster(pick))}')` : ''}"></div>
-    <div><div class="mute small">Playing something for you in <span id="psS">${n}</span></div><h3 style="font-size:24px;margin:4px 0 6px">${esc(nextTitle(pick))}</h3><p class="mute small" style="margin:0 0 12px">${esc([pick.year, pick.genre].filter(Boolean).join(' · '))}</p>
-    <div class="acts" style="justify-content:flex-start;margin:0"><button class="btn light" data-a="go">${ICON.play}Play now</button><button class="btn gl" data-a="again">Shuffle again</button><button class="btn gl" data-a="x">Cancel</button></div></div></div>`, 'dlg');
-  ov.firstElementChild.style.width = 'min(600px,100%)';
-  const t = setInterval(() => { n--; const e = ov.querySelector('#psS'); if (e) e.textContent = n; if (n <= 0) { clearInterval(t); closeOv(ov); play(pick); } }, 1000);
-  ov.addEventListener('closed', () => clearInterval(t));
-  ov.querySelector('[data-a="go"]').onclick = () => { clearInterval(t); closeOv(ov); play(pick); };
-  ov.querySelector('[data-a="again"]').onclick = () => { clearInterval(t); closeOv(ov); setTimeout(playSomething, 250); };
-  ov.querySelector('[data-a="x"]').onclick = () => { clearInterval(t); closeOv(ov); };
-}
 
 // More like this
 function moreLike(m) {
@@ -5484,7 +5463,7 @@ function detailMore(ov, m, box) {
   }
   const acts = [];
   if (m.ready === false && !S.offline) { const on = remindList().includes(m.id); acts.push(`<button class="btn gl sm" id="dRem" aria-pressed="${on}">${on ? '🔔 Reminder set' : '🔔 Remind me'}</button>`); }
-  if (m.ready && !S.offline && !TV) acts.push(`<button class="btn gl sm" id="dCast">📺 Play on TV</button>`);
+  if (m.ready && !S.offline && !TV) acts.push(`<button class="btn gl sm" id="dCast">Play on TV</button>`);
   if (!S.offline) acts.push(`<button class="btn gl sm" id="dLists">☰ Add to a list</button>`);
   const partyRow = box.querySelector('#dParty') && box.querySelector('#dParty').parentElement;
   if (partyRow && acts.length) { partyRow.querySelectorAll('#dCast,#dRem,#dLists').forEach(x => x.remove()); partyRow.insertAdjacentHTML('beforeend', acts.join('')); acts.length = 0; }
@@ -5507,7 +5486,7 @@ window.__gr = S;
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 138; // filled in when published
+const UI_V = 139; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
