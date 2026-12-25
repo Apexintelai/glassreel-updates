@@ -1,8 +1,8 @@
 {
   "app.glassreel": {
-    "v": 61,
+    "v": 62,
     "file": "GlassReel.apk",
-    "note": "Newest GlassReel, with the new Home screen built in."
+    "note": "GlassReel on your car\u2019s screen while parked (Android Auto), set up from Settings, In your car."
   },
   "app.glassreel.tv": {
     "v": 47,
