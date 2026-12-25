@@ -2179,6 +2179,7 @@ const ART = [
   [/^minions/i, 'vlOgaxUiMOA8sPDG9n3VhQabnEi.jpg', '', '', 2015, 'PG', 'Family', 'Three Minions go looking for a new boss and find Scarlet Overkill, the first female super-villain.'],
   [/^the bad guys 2/i, '26oSPnq0ct59l07QOXZKyzsiRtN.jpg', 'hgzI5a32ReZJ4tRJHI8tw7eN3H.jpg', 'lB96EMr5A7Og81UhyldJvvy35r.jpg', 2025, 'PG', 'Family', 'The crew wants to go straight, but one last job drags them back in.'],
   [/^the bourne ultimatum/i, '', '', '', /* the owner's own picture */ 2007, 'PG-13', 'Action', 'Jason Bourne is hunted across the world as he gets close to finding out who he is.'],
+  [/^shadow reborn/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/shadow-reborn.jpg', '', '', /* the owner's own movie and poster */ '', 'PG-13', 'Action', 'Some secrets should stay hidden. The final chapter begins.'],
   [/^curious george/i, 'kj6MvHlFQcoKgSrVUOC8aI3XfLi.jpg', 'vyXo3N2vJJh4GOgWxZ9J0mA7ggA.jpg', '3YqFugvX6pQA3FU17maO0DgAo7.jpg', 2006, 'G', 'Family', 'A curious little monkey follows the man in the yellow hat to the big city.'],
   [/^paddington in peru/i, 'aKFDfk3pLUDAsy7PZjP3z9dFLbV.jpg', 'jOvC8hfcfXS8iL3r28uIkhQGT99.jpg', 'AvIfrjJL9WRk3TziSvOZCTUHKEn.jpg', 2024, 'PG', 'Family', 'Paddington goes back to Peru, and a visit turns into a jungle adventure.'],
   [/dragons rising/i, '4hv5XY1pvaoCdZwatkPgeYDSPBP.jpg', 'uQQLhzsxpc4bCl9mTMhpn6zQTJW.jpg', 'b0NBZCS3HWP0cZp3AbzXxT03Nqc.jpg', 2023, 'TV-Y7', 'Series', 'The realms have crashed together. New ninja rise, and so do the dragons.'],
@@ -2925,8 +2926,8 @@ function card(m, extra = '') {
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${isSer ? esc(serSub) : [m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 // posters for movies that are on the way. One leaves this row by itself as soon as the movie is in the library.
-const SOON = [['Minions', 2015], ['Minions: The Rise of Gru', 2022], ['Iron Man 2', 2010], ['Batman Begins', 2005], ['The Dark Knight', 2008], ['The Dark Knight Rises', 2012]];
-const SOON_TOP = ['Iron Man 2', 'Minions: The Rise of Gru', 'The Dark Knight', 'Minions']; // these also show in the banner and in Featured
+const SOON = [['Shadow Reborn', ''], ['Minions', 2015], ['Minions: The Rise of Gru', 2022], ['Iron Man 2', 2010], ['Batman Begins', 2005], ['The Dark Knight', 2008], ['The Dark Knight Rises', 2012]];
+const SOON_TOP = ['Shadow Reborn', 'Iron Man 2', 'Minions: The Rise of Gru', 'The Dark Knight', 'Minions']; // these also show in the banner and in Featured
 function soonList() {
   if (S.offline || S.hcat) return [];
   return visible(SOON.map(([title, year]) => ({ id: 'soon:' + title, cs: true, title, year, rating: (artOf({ title }) || {}).r || 'PG-13', genre: (artOf({ title }) || {}).g || 'Action', ready: true }))).filter(x => { const a = ART.find(r => r[0].test(x.title)); return !S.movies.some(m => m.ready && !m.show && a[0].test(m.title)); });
@@ -6237,7 +6238,7 @@ function openTicket() {
 }
 const _enterS = enterApp; enterApp = function () { const r = _enterS.apply(this, arguments); if (!CAR && !S.offline && !ls.get('gr-tk151', 0)) setTimeout(() => { if (!FSC && !topOv() && !P.m && !$('#app').hidden && $('#player').hidden && !kidStop() && S.movies.length) openTicket(); }, 1800); return r; };
 Object.assign(FUN, { fstory: openStory, fnight: openNight, fpop: openPop });
-const UI_V = 151; // filled in when published
+const UI_V = 152; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
