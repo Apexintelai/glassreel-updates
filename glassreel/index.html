@@ -986,6 +986,7 @@ html[data-car] .np-c,html[data-car] .sch button{min-height:52px;font-size:16px}
 .mn-n{position:absolute;z-index:7;inset:0;display:grid;place-items:center;pointer-events:none}.mn-n div{position:relative;display:grid;place-items:center;width:min(230px,52vmin);aspect-ratio:1}.mn-n svg{position:absolute;inset:0;transform:rotate(-90deg)}.mn-n b{font:700 min(120px,28vmin)/1 Outfit,sans-serif}.fsc.dark .mn-dk{opacity:.62}.fsc.open{background:none;pointer-events:none}.fsc.open .mn-room,.fsc.open .mn-dk{opacity:0}.fsc.open .mn-cu.l{transform:translateX(-101%) scaleX(.6)}.fsc.open .mn-cu.r{transform:translateX(101%) scaleX(.6)}.fsc.open .mn-va{transform:translateY(-130%)}.fsc.open .mn-se{transform:translateY(130%)}.fsc.open .fsx{display:none}
 .fsc.popw{background:radial-gradient(ellipse 90% 70% at 50% 100%,#5a2138,#21101d 75%)}.tk:focus-visible{outline:none!important}.tk:focus-visible .a{background:#ffd76a}.tkl .x span{text-align:center}.popw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}.popw .hud{position:absolute;z-index:3;left:18px;top:calc(18px + var(--sat));display:flex;align-items:center;gap:18px;font:700 26px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}.popw .hud span{display:flex;gap:5px}.popw .hud svg{width:24px;height:24px}.popw .msg{position:absolute;z-index:4;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:26px;background:rgba(5,4,7,.66)}.popw .msg h2{margin:0;font:700 clamp(32px,7vw,54px)/1.05 Outfit,sans-serif}.popw .msg p{margin:0;max-width:34ch;font-size:17px;line-height:1.5}.popw .msg .btn{margin-top:12px;min-height:54px;padding:0 28px}.popw .msg[hidden]{display:none}
 @media(max-height:520px){.tkw>div:has(.tkl){width:min(820px,100%)}.tkl{grid-template-columns:1fr 1fr;gap:10px}.tkl h2{grid-column:1/-1;font-size:24px}.tkl button{min-height:70px;padding:10px 16px}.st-c{padding-bottom:calc(20px + var(--sab))}.st-g{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;margin-top:8px}.st-c .acts{margin-top:12px}.mn-t{padding:50px 26px 40px;gap:8px}}
+.cst.ctr{background:var(--ink);color:var(--bg)}.trl{background:#000!important}.trl video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.tre{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:10px;padding:26px;text-align:center;background:rgba(0,0,0,.72)}.tre[hidden]{display:none}.tre h2{margin:0;font:700 clamp(30px,6vw,58px)/1.05 Outfit,sans-serif}.tre p{margin:0;font-size:18px}.tre .btn{margin-top:14px;min-height:54px;padding:0 28px}
 /* phones: bigger posters. Medium shows 3 across, Small 4, Large 2 */
 @media(max-width:599px){
  html:not(.tv):not(#a) .p8,html:not(.tv):not(#a) .grid,html:not(.tv):not(#a)[data-layout="grid"] .row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 10px!important;padding-left:16px!important;padding-right:16px!important}
@@ -2936,10 +2937,11 @@ function soonList() {
 let TOP_BANNER = 'Iron Man 2'; // always the first banner on Home
 function topFirst(l) { l = l.filter(x => !x.cs || (artOf(x) || {}).w); const m = l.find(x => x.title === TOP_BANNER); return m ? [m].concat(l.filter(x => x !== m)) : l; }
 function soonMix(list) { const t = SOON_TOP.map(n => soonList().find(x => x.title === n)).filter(Boolean), out = []; list.forEach(m => { out.push(m); if (t.length) out.push(t.shift()); }); return out.concat(t); }
-const csCard = x => `<button class="mc cs" data-cs="${esc(x.title)}" aria-label="${esc(x.title)}, coming soon"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(x.title)}</span><img loading="lazy" decoding="async" alt="" src="${esc(artOf(x).p)}" onerror="this.remove()"><span class="cst">Coming soon</span></div><div class="t">${esc(x.title)}</div><div class="sub">${x.year}</div></button>`;
+const TRAIL = {}; // title -> trailer, filled from the live list
+const csCard = x => `<button class="mc cs" data-cs="${esc(x.title)}" aria-label="${esc(x.title)}, coming soon${TRAIL[x.title] ? ', watch the trailer' : ''}"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(x.title)}</span><img loading="lazy" decoding="async" alt="" src="${esc(artOf(x).p)}" onerror="this.remove()"><span class="cst${TRAIL[x.title] ? ' ctr' : ''}">${TRAIL[x.title] ? 'Watch trailer' : 'Coming soon'}</span></div><div class="t">${esc(x.title)}</div><div class="sub">${x.year}</div></button>`;
 function soonRow(mk) { const list = soonList(); return list.length ? mk(list.map(csCard).join('')) : ''; }
 const soonWrap = head => cards => `<section class="csec">${head}<div class="rwrap"><button class="arr l glass" aria-label="Scroll left">${ICON.left}</button><div class="row" id="r-cs">${cards}</div><button class="arr r glass" aria-label="Scroll right">${ICON.right}</button></div></section>`;
-document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cs]'); if (c) toast(c.dataset.cs + ' is coming soon'); });
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cs]'); if (!c) return; const n = c.dataset.cs; if (TRAIL[n]) openTrailer(n); else toast(n + ' is coming soon'); });
 function topRow(list) {
   if (!list.length) return '';
   return `<section><div class="rowh"><h2>Top 10 on GlassReel</h2></div><div class="rwrap"><button class="arr l glass" aria-label="Scroll left">${ICON.left}</button>
@@ -3169,7 +3171,7 @@ function nbHtml(list, prog) {
   return `<section class="nb" aria-label="Featured">${list.map((m, i) => { const a = artOf(m) || {}, w = wideOf(m), t = a.t || a.p || w, ep = isEp(m), n = ep ? m.show : m.title, on = mine.includes(m.id);
     return `<div class="nb-s${i === at ? ' on' : ''}${a.w || !w || w !== poster(m) ? '' : ' tall'}" data-id="${esc(m.id)}" ${i === at ? '' : 'inert'}>${w ? `<picture><source media="(max-width:599px)" srcset="${esc(t)}"><img alt="" src="${esc(w)}" ${i === at ? '' : 'loading="lazy"'} decoding="async" onerror="this.parentNode.remove()"></picture>` : ''}
       <div class="nb-in"><h1>${esc(n)}</h1><p class="nb-m">${[m.year || a.y, m.rating || a.r, m.duration ? fmtDur(m.duration) : '', a.g || m.genre, ep ? `Season ${m.season || 1}, episode ${m.episode || 1}` : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>${m.desc || a.d ? `<p class="nb-d">${esc(m.desc || a.d)}</p>` : ''}
-        <div class="nb-a">${m.cs ? `<button class="nb-play nb-cs" data-cs="${esc(m.title)}">Coming soon</button>` : `<button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button>`}</div></div></div>`; }).join('')}
+        <div class="nb-a">${m.cs ? `<button class="nb-play nb-cs" data-cs="${esc(m.title)}">${TRAIL[m.title] ? 'Watch trailer' : 'Coming soon'}</button>` : `<button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button>`}</div></div></div>`; }).join('')}
     ${list.length > 1 ? `<div class="nb-t${list.length > 5 ? ' many' : ''}" role="group" aria-label="More to watch">${list.map((m, i) => { const a = artOf(m) || {}; return `<button data-nb="${i}" aria-label="${esc(isEp(m) ? m.show : m.title)}" aria-current="${i === at}"><img alt="" loading="lazy" decoding="async" src="${esc(a.s || wideOf(m))}" onerror="this.remove()"></button>`; }).join('')}</div>` : ''}</section>`;
 }
 function nbGo(i) {
@@ -6228,6 +6230,16 @@ function openPop() {
   me.key = e => { if (!on) return false; if (e.key === 'ArrowLeft') dir = -1; else if (e.key === 'ArrowRight') dir = 1; else return false; return true; }; const ku = e => { if (e.key === 'ArrowLeft' && dir < 0 || e.key === 'ArrowRight' && dir > 0) dir = 0; }; addEventListener('keyup', ku, true);
   hud(); show('Popcorn catch', `Catch the popcorn. Gold is worth 5. Leave the burnt ones, and don\u2019t drop the rest. ${TV ? 'Use left and right.' : 'Slide your finger or use the arrow keys.'}`, 'Play'); raf = requestAnimationFrame(loop);
 }
+// ---------- trailers ----------
+function openTrailer(n) {
+  const url = TRAIL[n]; if (!url) return; try { stopAllVideo(); } catch {} const a = artOf({ title: n }) || {};
+  const me = scene('trl', `<video playsinline autoplay ${TV ? '' : 'controls'} controlslist="nodownload noremoteplayback" disablepictureinpicture poster="${esc(a.w || '')}" aria-label="${esc(n)} trailer"></video><div class="tre" hidden><h2>${esc(n)}</h2><p>Coming soon</p><button type="button" class="btn pri">Watch again</button></div>`, () => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} });
+  const el = me.el, v = el.querySelector('video'), end = el.querySelector('.tre'), go = () => { end.hidden = true; v.play().catch(() => {}); }; el.oncontextmenu = e => e.preventDefault();
+  v.onended = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} end.hidden = false; sFocus(me, '.tre .btn'); }; v.onerror = () => { if (!me.live) return; me.close(); toast('The trailer didn\u2019t load. Check your internet.'); };
+  end.querySelector('.btn').onclick = () => { v.currentTime = 0; go(); };
+  me.key = e => { if (!end.hidden || (!TV && document.activeElement === v)) return false; if ((e.key === 'Enter' && TV) || e.key === ' ') { if (v.paused) go(); else v.pause(); } else if (e.key === 'ArrowRight') v.currentTime = Math.min(v.duration || 0, v.currentTime + 5); else if (e.key === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - 5); else return false; return true; };
+  if (TV) document.activeElement && document.activeElement.blur(); v.src = url; go();
+}
 BDG.push(['night', 'Lights down', 'Start a movie night', 'MN', '#b3172f', () => !!fStat().night], ['pop', 'Popcorn pro', 'Score 50 in Popcorn catch', '50', '#e09a12', () => (fStat().pop || 0) >= 50]);
 
 // ---------- the golden ticket: once on each device ----------
@@ -6249,6 +6261,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     const off = new Set((Array.isArray(j.hide) ? j.hide : []).map(x => s(x, 80).toLowerCase())), keep = t => !off.has(t.toLowerCase()), mine = on.filter(m => m.soon && this.pic(m.poster)), nm = m => s(m.t, 80).trim(), has = t => mine.some(m => nm(m).toLowerCase() === t.toLowerCase());
     SOON.splice(0, SOON.length, ...mine.filter(m => keep(nm(m))).map(m => [nm(m), s(m.y, 4)]), ...B.soon.filter(x => !has(x[0]) && keep(x[0])));
     SOON_TOP.splice(0, SOON_TOP.length, ...mine.filter(m => m.feat && keep(nm(m))).map(nm), ...B.top.filter(t => !has(t) && keep(t))); TOP_BANNER = s(j.first, 80) || B.first; this.n = +j.n || 0;
+    Object.keys(TRAIL).forEach(k => delete TRAIL[k]); mine.forEach(m => { const v = this.pic(m.video); if (v) TRAIL[nm(m)] = v; });
   },
   paint() { if (!this.dirty || !AUTO_UP.free()) return; this.dirty = false; try { whoArt(); if (S.view === 'home' && !$('#app').hidden && !S.offline) { const y = scrollY; render(); scrollTo(0, y); } } catch {} },
   async check(now) {
@@ -6262,7 +6275,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 153; // filled in when published
+const UI_V = 154; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
