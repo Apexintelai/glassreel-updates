@@ -955,6 +955,17 @@ html[data-text=small] .p8 .cst{font-size:9px;letter-spacing:-.01em}
 .fkey{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;margin:16px 0 0;align-items:center;font-size:15.5px}.fkey kbd{justify-self:start;min-width:38px;padding:7px 11px;border-radius:9px;text-align:center;font:600 14px/1 Inter,sans-serif;background:color-mix(in srgb,var(--ink) 13%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ink) 16%,transparent)}
 .fun .sch+h3{margin-top:22px}.fhits small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
 #psRep{position:absolute;top:0;bottom:0;border-radius:99px;background:rgba(255,255,255,.5);pointer-events:none}
+/* in the car: the phone page and the car's own screen */
+.cset .srow .cok{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}.cset .srow .cok svg{width:18px;height:18px}.cset .srow .cok.y{background:#22c55e;color:#04130a}
+.cbig{padding:16px}.cbig .btn{width:100%;min-height:54px;white-space:normal}.cbig .dl-prog{margin-top:12px}.csteps{margin:0;padding:6px 18px 14px 38px;display:grid;gap:9px;font-size:15px;line-height:1.45}
+.chome{width:min(1100px,100%);display:grid;gap:18px}.chome header{display:flex;align-items:center;justify-content:space-between;gap:16px}.chome h2{margin:0;font:700 clamp(26px,calc(4*var(--vw)),40px)/1.1 Outfit,sans-serif}.chome time{font:600 clamp(22px,calc(3.4*var(--vw)),34px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.cgo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:560px){.cgo{grid-template-columns:1fr 1fr!important}}@media(max-width:900px){.cgo button:not(.ck){font-size:18px;padding:14px}.cgo button small{font-size:14px}}@media(max-height:560px){.cgo button{min-height:104px!important;padding:14px!important}.cgo .ck{min-height:128px!important}.chome{gap:12px!important}}.cgo button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:130px;padding:18px;border:0;border-radius:24px;overflow:hidden;background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);font:700 21px/1.2 Outfit,sans-serif;text-align:left;cursor:pointer}.cgo button small{font:500 15px/1.35 Inter,sans-serif;opacity:.86}.cgo button svg{width:32px;height:32px;margin-bottom:auto}
+.cgo .ck{grid-column:1/-1;min-height:170px;background:#14141c center 26%/cover;color:#fff;font-size:26px}.cgo .ck::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.35) 70%,rgba(0,0,0,.1))}.cgo .ck>*{position:relative}.cgo button:active{transform:scale(.98)}
+.ov.covr{place-items:safe center!important;padding:18px!important;background:var(--bg)!important}.ov.covr>.cov{width:min(1100px,100%)!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.ov.covr>.cov::before,.ov.covr>.cov::after{content:none!important}
+#cdim{position:fixed;inset:0;z-index:2147481000;pointer-events:none;background:#000;opacity:.34}
+#cwait:not(.pl){top:calc(84px + var(--sat))!important}#cwait{position:fixed;z-index:2147480000;right:14px;top:calc(14px + var(--sat));padding:9px 15px;border:0;border-radius:99px;background:rgba(15,15,22,.82);color:#fff;font:600 16px Inter,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+html[data-car] #np [data-np=full]{display:none!important}html[data-car] #np .npb{min-width:58px;min-height:58px}html[data-car] #np .npb svg{width:32px;height:32px}html[data-car] #np .np-mid .big{width:92px!important;height:92px!important}html[data-car] #np .np-mid .big svg{width:48px!important;height:48px!important}
+html[data-car] .np-c,html[data-car] .sch button{min-height:52px;font-size:16px}
 /* phones: bigger posters. Medium shows 3 across, Small 4, Large 2 */
 @media(max-width:599px){
  html:not(.tv):not(#a) .p8,html:not(.tv):not(#a) .grid,html:not(.tv):not(#a)[data-layout="grid"] .row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 10px!important;padding-left:16px!important;padding-right:16px!important}
@@ -1889,6 +1900,7 @@ const IS_FILE = location.protocol === 'file:';
 const HOST_BASE = 'http://127.0.0.1:8765';
 const TV = !!(window.GlassReelNative && (() => { try { return window.GlassReelNative.isTV(); } catch { return false; } })());
 if (TV) document.documentElement.classList.add('tv');
+const CAR = !TV && !!(NATIVE && (() => { try { return NATIVE.isCar(); } catch { return false; } })()); // the copy Android Auto shows on the car's screen
 // Online server (Render). Apps built for it connect here instead of a phone on Wi-Fi.
 const CLOUD_BASE = 'https://glassreel.onrender.com';
 const CLOUD = !!(window.GlassReelNative && (() => { try { return window.GlassReelNative.isCloud(); } catch { return false; } })());
@@ -2011,7 +2023,7 @@ function fxDraw(cv, kind, t) {
   }
   c.globalAlpha = 1;
 }
-const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, back: 0, brk: 0, saver: 0, warm: 'off' };
+const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, back: 0, brk: 0, saver: 0, warm: 'off', carText: 'large', carWho: 'ask', carHome: true, carDim: 'night' };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (SET.fx && SET.fx !== 'off') { SET.fx = 'off'; try { ls.set('gr-settings', SET); } catch {} } // animated themes were removed (v87)
 if (SET.mode === 'retro') { SET.mode = 'cinema'; try { ls.set('gr-settings', SET); } catch {} }
@@ -2038,7 +2050,7 @@ function setSize(k) {
   setTimeout(() => dispatchEvent(new Event('resize')), 0);
 }
 const scrW = () => innerWidth / Z, scrH = () => innerHeight / Z, boxOf = e => { const r = e.getBoundingClientRect(); return { left: r.left / ZR, right: r.right / ZR, top: r.top / ZR, bottom: r.bottom / ZR, width: r.width / ZR, height: r.height / ZR }; };
-function applySet() { const r = document.documentElement.dataset; r.ui = uiOf(SET.mode); r.sub = SET.subsize || 'normal'; r.layout = SET.layout || 'cinema'; r.home = SET.home || 'netflix'; r.text = SET.text; setSize(SET.text); r.motion = SET.motion; r.compact = SET.compact ? '1' : '0'; r.fx = SET.fx || 'off'; try { applyTheme(); } catch {} try { fxStart(); } catch {} }
+function applySet() { const r = document.documentElement.dataset; r.ui = uiOf(SET.mode); r.sub = SET.subsize || 'normal'; r.layout = SET.layout || 'cinema'; r.home = SET.home || 'netflix'; const tx = CAR && SET.carText !== 'same' ? SET.carText || 'large' : SET.text; r.text = tx; setSize(tx); r.motion = SET.motion; r.compact = SET.compact ? '1' : '0'; r.fx = SET.fx || 'off'; try { applyTheme(); } catch {} try { fxStart(); } catch {} }
 function saveSet() { ls.set('gr-settings', SET); applySet(); }
 applySet();
 function applyTheme() {
@@ -2724,6 +2736,7 @@ function avatar(p, size) {
   return `<span class="av" style="background:${avBg(p && p.color)};${z}">${avSvg(avOf(p))}</span>`;
 }
 async function showWho(boot) {
+  if (boot === true && CAR && SET.carWho !== 'ask') { const p = S.st.profiles.find(x => x.id === SET.carWho && !x.pin); if (p && !(S.pid && S.pid !== p.id && isKids() && S.st.parentPin)) { S.pid = p.id; ls.set('gr-pid', p.id); enterApp(); return; } }
   // opening the app on a locked Kids profile goes straight in: the PIN is only for leaving Kids
   if (boot === true && S.pid && S.st.profiles.some(p => p.id === S.pid) && isKids() && S.st.parentPin) { enterApp(); return; }
   if (S.pid && isKids() && S.st.parentPin && !await parentOk('Enter the parent PIN to leave the Kids profile.')) return;
@@ -3386,7 +3399,7 @@ const SI = (() => { const i = d => `<svg viewBox="0 0 24 24" fill="none" stroke=
   look: i('<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s1-1.500 2-1.500h2.500A3.500 3.500 0 0 0 21 11.500C21 6.500 17 3 12 3z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10.500" cy="7" r="1"/><circle cx="15.500" cy="7.500" r="1"/>'), play: i('<rect x="3" y="4.500" width="18" height="15" rx="3.500"/><path d="M10 9v6l5-3z" fill="currentColor"/>'),
   qual: i('<path d="M4 18.500a9.500 9.500 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.500"/>'), dl: i('<path d="M12 4v11M7.500 11L12 15.500 16.500 11M4.500 20h15"/>'), brow: i('<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>'),
   prof: i('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'), acct: i('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/>'), about: i('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600h.01"/>'),
-  plus: i('<path d="M12 5v14M5 12h14"/>'), star: i('<path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.900z"/>'), fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
+  car: i('<path d="M4 16v-3.500l2-5.500a2 2 0 0 1 1.900-1.300h8.200A2 2 0 0 1 18 7l2 5.500V16a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16zM4.500 12h15M6.500 17.500v2M17.500 17.500v2"/>'), plus: i('<path d="M12 5v14M5 12h14"/>'), star: i('<path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.900z"/>'), fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
   go: i('<path d="M9 5l7 7-7 7"/>'), back: i('<path d="M15 5l-7 7 7 7"/>'), sw: i('<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>'), hist: i('<path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.200"/><path d="M3.500 3.500v4.700h4.700M12 7.500V12l3 2"/>'), up: i('<path d="M12 20V8M7.500 12L12 7.500 16.500 12M4.500 4h15"/>') }; })();
 const sTog = (k, t, d) => `<button type="button" class="srow" role="switch" aria-checked="${!!SET[k]}" data-tog="${k}"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="tgl"></i></button>`;
 const sPick = (k, t, d, opts, cur = SET[k]) => `<div class="srow col"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><div class="sch" role="group" aria-label="${t}">${opts.map(([v, n]) => `<button type="button" data-pick="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${n}</button>`).join('')}</div></div>`;
@@ -3408,6 +3421,7 @@ function setPages() {
     IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Get the next episode', 'On Wi-Fi, when you finish a downloaded one')) + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
     ['brow', 'Browsing', SET.hideDone ? 'Finished ones hidden' : 'Showing everything', () => sGrp('', sPick('sort', 'Sort movies by', '', [['new', 'Newest'], ['az', 'A to Z'], ['stars', 'Top rated'], ['year', 'Year']]) + sTog('hideDone', 'Hide what I\u2019ve finished', 'Still in My List and history') + sTog('shortsTab', 'Show Shorts', 'In the More menu') + (spPkg() && isOwner() && !isKids() ? sTog('tube', 'Show ' + spName(), 'In the More menu') : ''))],
     ['prof', 'Profiles and kids', S.st.profiles.length + (S.st.profiles.length === 1 ? ' profile' : ' profiles') + (S.st.parentPin ? ', PIN on' : ''), () => sGrp('', `<div class="splist">${S.st.profiles.map(x => `<span>${avatar(x, 52)}<b>${esc(x.name)}</b>${x.kids ? '<i class="kd">Kids</i>' : ''}</span>`).join('')}</div>` + (S.st.profiles.length < 5 ? sLink('addprof', 'Add a profile', 'Up to 5 people', SI.plus) : '') + sLink('profiles', 'Edit profiles', 'Pictures, names and kids limits', SI.prof) + sLink('pin', S.st.parentPin ? 'Change the parent PIN' : 'Set a parent PIN', 'Needed to leave a Kids profile', SI.acct)) + (S.st.profiles.some(x => x.kids) ? sGrp('Time limits', S.st.profiles.filter(x => x.kids).map(x => sLink('lim:' + esc(x.id), esc(x.name), limTxt(x), SI.hist)).join('')) : '')],
+    IN_APP && !TV && !isKids() && ['car', 'In your car', CAR ? 'You\u2019re on the car\u2019s screen' : carReady(carInfo()) ? 'Set up' : 'Watch on Android Auto while parked', carSet],
     ['acct', 'Account', S.offline ? 'Offline' : 'Password and sign out', () => sGrp('', `<div class="srow"><span class="st"><small>Signed in with</small><b class="brk">${esc((FB.user() || {}).email || (S.user && (S.user.email || S.user.name)) || '')}</b></span></div>` + (S.offline ? '' : sLink('pw', 'Change password', 'We email you a link', SI.acct))) + sGrp('', sLink('out', 'Sign out', '', SI.sw) + (S.offline ? '' : sLink('del', 'Delete account', 'This can\u2019t be undone', '', 'dang')))],
     ['about', 'Updates and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b><small>New versions install by themselves</small></span>${NATIVE && NATIVE.otaCheck ? '<button type="button" class="btn gl sm" id="otaBtn" data-act="ota">Check now</button>' : ''}</div>` + (NATIVE && NATIVE.installApk ? sLink('apk', 'Check for a new app', 'Only needed now and then', SI.up) : '')) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
   ].filter(Boolean);
@@ -3444,6 +3458,7 @@ $('#main').addEventListener('click', async e => {
     profiles: async () => { if (!await parentOk('Enter the parent PIN to edit profiles.')) return; S.manage = true; S.setPg = 'prof'; show('who'); drawWho(); },
     pin: async () => { if (S.st.parentPin && !await parentOk('Enter the current parent PIN.')) return; await setParentPin(); drawSettings(true); },
     pw: async () => { const m = (FB.user() || {}).email; if (!m || !await ask('Change password', 'We\u2019ll email a link to ' + m + '.', 'Send link', 'Cancel')) return; try { await FB.reset(m); toast('Check your email for the link'); } catch (x) { toast(x.message || 'Could not send it. Try again.'); } },
+    carins: () => carIns(), carmenu: () => openCar(), carauto: () => { if (!NATIVE.carOpen('auto')) toast('Couldn\u2019t open Android Auto settings'); }, carai: () => { if (!NATIVE.carOpen('installer')) toast('Couldn\u2019t open AInstaller'); },
     ota: () => { b.disabled = true; b.textContent = 'Checking\u2026'; NATIVE.otaCheck(); },
     reset: async () => { if (!await ask('Reset settings?', 'Everything here goes back to how it started.', 'Reset', 'Cancel')) return; SET = Object.assign({}, SET_DEF); S.bs = undefined; saveSet(); setView('account'); toast('Settings reset'); }
   }[d.act]; if (a) a();
@@ -5205,7 +5220,7 @@ function genreHue(g) { const fixed = { action: 355, comedy: 215, drama: 280, 'sc
 const APK_BASE = 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/';
 async function apkCheck(manual) {
   if (!NATIVE || !NATIVE.installApk) return;
-  if (!manual) { const last = ls.get('gr-apkchk', 0); if (Date.now() - last < 10 * 60e3) return; ls.set('gr-apkchk', Date.now()); }
+  if (CAR) return; if (!manual) { const last = ls.get('gr-apkchk', 0); if (Date.now() - last < 10 * 60e3) return; ls.set('gr-apkchk', Date.now()); }
   let info = null; try { const r = await fetch(APK_BASE + 'apk.json?t=' + Date.now()); if (r.ok) info = await r.json(); } catch {}
   const mine = info && info[NATIVE.appId()];
   if (!mine || !(mine.v > NATIVE.appVersion())) { if (manual) toast(info ? 'You have the newest app' : 'Couldn\u2019t check for updates'); return; }
@@ -5214,7 +5229,7 @@ async function apkCheck(manual) {
   ov.querySelector('[data-a="go"]').onclick = e => { e.target.disabled = true; e.target.textContent = 'Downloading…'; ov.querySelector('#apkProg').hidden = false; NATIVE.installApk(APK_BASE + 'apk/' + mine.file); };
   window.onApkUpdate = (state, pct, msg) => {
     const bar = ov.querySelector('#apkProg i'), go = ov.querySelector('[data-a="go"]');
-    if (state === 'progress' && bar) bar.style.width = pct + '%';
+    if (state === 'progress' && bar) bar.style.width = pct + '%'; else if (state === 'car') { closeOv(ov); toast('Tap Install in AInstaller'); }
     else if (state === 'install') { if (bar) bar.style.width = '100%'; if (go) go.textContent = 'Installing…'; }
     else if (state === 'permission') { toast(msg); if (go) { go.disabled = false; go.textContent = 'Update'; } }
     else if (state === 'error') { toast(msg || 'Update failed'); if (go) { go.disabled = false; go.textContent = 'Try again'; } }
@@ -5569,7 +5584,7 @@ function CIN_SHORT_BROWSE() { return isCin() ? 'Movies' : 'Browse'; }
 function spName() { return spPkg() === 'inapp' ? 'GlassTube' : 'Super Pipe'; }
 const SP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>';
 let SP_PKG = null;
-function spPkg() { if (SP_PKG !== null) return SP_PKG; try { SP_PKG = (NATIVE && NATIVE.superPipe && NATIVE.superPipe()) || ''; } catch { SP_PKG = ''; } return SP_PKG; }
+function spPkg() { if (CAR) return ''; if (SP_PKG !== null) return SP_PKG; try { SP_PKG = (NATIVE && NATIVE.superPipe && NATIVE.superPipe()) || ''; } catch { SP_PKG = ''; } return SP_PKG; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && NATIVE && NATIVE.superPipe) { const before = SP_PKG; SP_PKG = null; if (spPkg() !== before && S.view) setView(S.view); } });
 function openSuperPipe() {
   const pkg = spPkg(); if (!pkg) return toast('Super Pipe isn\u2019t installed on this device');
@@ -6039,7 +6054,69 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 149; // filled in when published
+// ===================== in the car (Android Auto, parked only) =====================
+const CAR_I = { car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3.500l2-5.500a2 2 0 0 1 1.900-1.300h8.200A2 2 0 0 1 18 7l2 5.500V16a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16zM4.500 12h15M6.500 17.500v2M17.500 17.500v2M7.500 14.800h.01M16.500 14.800h.01"/></svg>', ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>', no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v7M12 17.500h.01"/></svg>' };
+function carInfo() { try { return JSON.parse(NATIVE.carInfo()) || {}; } catch { return null; } }
+const carReady = i => !!(i && i.sdk >= 35 && i.aa && i.ok);
+function carSet() {
+  const i = carInfo(), row = (y, t, d, a, n) => `<div class="srow"><span class="cok ${y ? 'y' : ''}">${y ? CAR_I.ok : CAR_I.no}</span><span class="st"><b>${t}</b><small>${d}</small></span>${!y && a ? `<button type="button" class="btn gl sm" data-act="${a}">${n}</button>` : ''}</div>`;
+  const own = sGrp('On the car\u2019s screen', sPick('carText', 'Size', 'Big is easier to tap from the seat', [['normal', 'Medium'], ['large', 'Large'], ['same', 'Same as phone']]) + sPick('carWho', 'Open with', '', [['ask', 'Ask me'], ...S.st.profiles.filter(x => !x.pin).map(x => [esc(x.id), esc(x.name)])]) + sTog('carHome', 'Show the car menu first', 'Keep watching, how long you\u2019re waiting, and Surprise me') + sPick('carDim', 'Dim the screen', '', [['off', 'Off'], ['night', 'At night'], ['on', 'Always']]));
+  if (CAR) return `<div class="cset">${sGrp('', sLink('carmenu', 'Open the car menu', '', CAR_I.car))}${own}</div>`;
+  if (!i) return `<div class="cset">${sGrp('', '<div class="cbig"><button type="button" class="btn pri" data-act="apk">Get the new GlassReel app</button></div>')}<p class="snote">Your app is an older one. Update it, then come back here to put GlassReel on your car\u2019s screen.</p></div>`;
+  return `<div class="cset">${sGrp('What you need', row(i.sdk >= 35, 'Android 15 or newer', i.sdk >= 35 ? 'This phone is fine' : 'This phone is too old for apps on the car\u2019s screen') + row(i.aa, 'Android Auto', i.aa ? 'Found' : 'Not found on this phone') + row(i.ins, 'AInstaller', i.ins ? 'Found' : 'Install it first, then come back', '', '') + row(i.ok, 'GlassReel set up for the car', i.ok ? 'Done' : 'Tap the button below'))}
+   ${sGrp('Put it in the car', `<div class="cbig"><button type="button" class="btn pri" id="carGo" data-act="carins" ${i.ins && i.sdk >= 35 ? '' : 'disabled'}>${i.ok ? 'Install it again with AInstaller' : 'Install with AInstaller'}</button><div class="dl-prog" id="carBar" hidden><i style="width:0%"></i></div></div><ol class="csteps"><li>Tap the button. GlassReel downloads and opens in AInstaller.</li><li>In AInstaller, pick Built-in and tap Install.</li><li>Open Android Auto settings, then Customize launcher, and tick GlassReel.</li><li>Park, plug in, and tap GlassReel on the car\u2019s screen.</li></ol>` + (i.aa ? sLink('carauto', 'Open Android Auto settings', '', CAR_I.car) : '') + (i.ins ? sLink('carai', 'Open AInstaller', '', SI.up) : ''))}
+   ${own}<p class="snote">It only works while you\u2019re parked. Android Auto stops it when the car moves.</p></div>`;
+}
+async function carIns() {
+  const go = $('#carGo'), bar = $('#carBar'); if (!go) return; const back = t => { const g = $('#carGo'), b = $('#carBar'); if (g) { g.disabled = false; g.textContent = t; } if (b) b.hidden = true; };
+  go.disabled = true; go.textContent = 'Downloading\u2026'; bar.hidden = false; let info = null; try { const r = await fetch(APK_BASE + 'apk.json?t=' + Date.now()); if (r.ok) info = (await r.json())[NATIVE.appId()]; } catch {}
+  if (!info) { back('Try again'); return toast('Couldn\u2019t reach the download. Check your internet.'); }
+  window.onApkUpdate = (st, pct, msg) => { const b = $('#carBar i'); if (st === 'progress' && b) b.style.width = pct + '%'; else if (st === 'car' || st === 'install') back('Install it again with AInstaller'); else if (st === 'error' || st === 'permission') { back('Try again'); toast(msg || 'That didn\u2019t work'); } };
+  NATIVE.carInstall(APK_BASE + 'apk/' + info.file);
+}
+window.onCarSetup = () => { if (S.view === 'account' && S.setPg === 'car' && !$('#app').hidden && !topOv() && !($('#carGo') && $('#carGo').textContent.startsWith('Down'))) drawSettings(true); };
+
+// ---------- on the car's own screen ----------
+const CARW = { end: 0, el: null, away: false, was: false };
+const carNext = () => { const pr = S.st.prog[S.pid] || {}, L = visible(S.movies.filter(m => m.ready && !m.short && pr[m.id])).sort((a, b) => (pr[b.id].at || 0) - (pr[a.id].at || 0)); if (L[0]) return L[0]; const h = (S.st.hist[S.pid] || []).map(movieById).find(m => m && isEp(m) && visible([m]).length); return h ? showNext(h.show) : null; };
+function openCar() {
+  const m = carNext(), art = m ? (artOf(m) || {}).w || poster(m) : '', ov = overlay(`<div class="chome"><header><h2>${esc((prof() || {}).name ? 'Hi ' + prof().name : 'GlassReel')}</h2><time id="cClk"></time></header><div class="cgo">
+    ${m ? `<button type="button" class="ck" data-c="go"${art ? ` style="background-image:url('${esc(art)}')"` : ''}><small>Keep watching</small><span>${esc(isEp(m) ? nextTitle(m) : m.title)}</span></button>` : ''}
+    <button type="button" data-c="wait">${SI.hist}<span>I\u2019m waiting</span><small>See what fits</small></button>
+    <button type="button" data-c="any">${SI.wheel}<span>Surprise me</span><small>It picks for you</small></button>
+    <button type="button" data-c="who">${SI.prof}<span>Change profile</span><small>Who\u2019s watching</small></button>
+    <button type="button" data-c="all">${SI.brow}<span>Everything</span><small>Movies and series</small></button></div></div>`, 'cov'); ov.classList.add('covr');
+  const clk = () => { const t = ov.querySelector('#cClk'); if (t && ov.isConnected) { t.textContent = clockIn(0); setTimeout(clk, 5000); } }; clk();
+  ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = b.dataset.c; if (c === 'wait') return carWait(); closeOv(ov); if (c === 'go') play(m); else if (c === 'any') { const l = fPool(), x = l[Math.floor(Math.random() * l.length)]; if (!x) toast('Nothing to play yet'); else play(isEp(x) ? showNext(x.show) || x : x); } else if (c === 'who') showWho(); });
+}
+function carWait() {
+  const ov = funOv(`<h2>How long are you waiting?</h2><p>You get a reminder when the time is up.</p>${chipRow('w', [[10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '1.5 hours']], 0)}<div class="fhits" id="cwL" style="margin-top:20px"></div>${CARW.end ? '<div class="acts"><button class="btn gl" data-off>Turn off the timer</button></div>' : ''}`);
+  const off = ov.querySelector('[data-off]'); if (off) off.onclick = () => { CARW.end = 0; carTick(); closeOv(ov); };
+  ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    const w = +b.dataset.w; CARW.end = Date.now() + w * 60e3; carTick(); ov.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const L = fPool().map(m => isEp(m) ? showNext(m.show) || m : m).map(m => { const p = (S.st.prog[S.pid] || {})[m.id]; return { m, t: Math.max(0, lenOf(m) - (p ? p.t : 0)) }; }).filter(x => x.t && x.t <= w * 60 + 60).sort((a, b) => b.t - a.t).slice(0, 12), box = ov.querySelector('#cwL');
+    box.innerHTML = L.length ? L.map(x => `<button data-id="${esc(x.m.id)}"><span${fBg(x.m)}></span>${esc(fName(x.m))}<small>${isEp(x.m) ? esc(epLabel(x.m)) + ', ' : ''}ends ${clockIn(x.t)}</small></button>`).join('') : '<p style="grid-column:1/-1;margin:0">Nothing is that short, but you can start a movie and finish it later.</p>';
+    box.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { closeAllOv(); play(movieById(x.dataset.id)); });
+  });
+}
+function carTick() {
+  const n = new Date().getHours(), dim = CAR && (SET.carDim === 'on' || (SET.carDim === 'night' && (n >= 19 || n < 6))); let d = document.getElementById('cdim'); if (dim && !d) { d = document.createElement('div'); d.id = 'cdim'; document.body.appendChild(d); } else if (!dim && d) d.remove();
+  const left = Math.ceil((CARW.end - Date.now()) / 60e3); let e = document.getElementById('cwait'); if (!CARW.end) { if (e) e.remove(); return; }
+  if (left <= 0) {
+    CARW.end = 0; if (e) e.remove(); const was = P.m && !vid.paused; if (was) vid.pause(); if (P.m) saveProg(true);
+    const ov = funOv(`<h2>Time\u2019s up</h2><p>Your wait is over. Your place is saved.</p><div class="acts"><button class="btn pri" data-k="0">OK</button><button class="btn gl" data-k="10">10 more minutes</button></div>`); try { raiseTop(); } catch {} ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeOv(ov); if (+b.dataset.k) { CARW.end = Date.now() + 6e5; if (was) vid.play().catch(() => {}); carTick(); } }); return;
+  }
+  if (!e) { e = document.createElement('button'); e.id = 'cwait'; e.type = 'button'; e.onclick = () => { carWait(); try { raiseTop(); } catch {} }; document.body.appendChild(e); } e.textContent = left + (left === 1 ? ' minute left' : ' minutes left'); e.classList.toggle('pl', !!P.m); e.hidden = !!topOv() || (!!P.m && !controlsUp());
+}
+if (CAR) {
+  document.documentElement.dataset.car = '1'; setInterval(carTick, 1000); carTick();
+  const _enter = enterApp; enterApp = function () { const r = _enter.apply(this, arguments); if (SET.carHome !== false && !S.offline) setTimeout(() => { if (!topOv() && !P.m) openCar(); }, 60); return r; };
+  // the car started moving, or another app came up: stop, save the place, and stay stopped until someone taps play
+  window.onCarPause = () => { CARW.was = CARW.was || !!(P.m && !vid.ended && vid.currentTime > 0); CARW.away = true; if (P.m) saveProg(true); document.querySelectorAll('video,audio').forEach(v => { try { v.pause(); } catch {} }); };
+  document.addEventListener('play', e => { if (CARW.away) e.target.pause(); }, true);
+  window.onCarResume = () => { CARW.away = false; if (!CARW.was) return; CARW.was = false; if (!P.m) return; const ov = funOv(`<h2>Welcome back</h2><p>It stopped at your place.</p><div class="acts"><button class="btn pri" data-k="1">Keep watching</button><button class="btn gl" data-k="0">Close it</button></div>`); try { raiseTop(); } catch {} ov.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeOv(ov); if (b.dataset.k === '1') vid.play().catch(() => {}); else closePlayer(); }); };
+}
+const UI_V = 150; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
