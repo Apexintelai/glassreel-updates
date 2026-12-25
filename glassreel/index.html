@@ -944,6 +944,17 @@ html.tv .fun button:focus,html.tv .flock button:focus{outline:3px solid var(--in
 html.tv[data-text=large] #links button{padding-left:11px!important;padding-right:11px!important}html.tv[data-text=large] #links{gap:2px!important}
 html[data-text=small] .p8 .cst{font-size:9px;letter-spacing:-.01em}
 @media(max-width:599px){html[data-text=small] .p8{grid-template-columns:repeat(5,minmax(0,1fr))!important}html[data-text=large] .p8{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+#player:has(.np-set:not([hidden])) #pSkip{display:none!important}
+/* more games and tools */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:min(430px,calc(62*var(--vh)));margin:14px auto 0}.mem button{position:relative;aspect-ratio:2/3;padding:0;border:0;border-radius:13px;overflow:hidden;cursor:pointer;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc) 50%,color-mix(in srgb,var(--acc) 62%,#000));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}.mem button::before{content:"";position:absolute;inset:0;margin:auto;width:34%;aspect-ratio:1;background:rgba(255,255,255,.85);clip-path:polygon(18% 8%,92% 50%,18% 92%)}.mem i{position:absolute;inset:0;background:#1d1d26 center/cover;opacity:0;transition:opacity .16s}.mem .up i,.mem .ok i{opacity:1}.mem .ok{box-shadow:0 0 0 3px #22c55e;opacity:.72}
+.pzl{position:relative;width:min(300px,calc(38*var(--vh)));aspect-ratio:2/3;margin:14px auto 0;border-radius:16px;overflow:hidden;background:#101017}.pzl button{position:absolute;width:33.34%;height:33.34%;padding:0;border:1px solid rgba(0,0,0,.65);background-size:300% 300%;cursor:pointer;transition:left .13s,top .13s}.pzl.done button{border-color:transparent}
+.fqz{margin:18px 0 0;font:600 20px/1.35 Outfit,sans-serif}
+.fsp{display:grid;grid-template-columns:52px 1fr auto;gap:4px 14px;align-items:center;padding:12px 0}.fsp>span{grid-row:1/3;width:52px;aspect-ratio:2/3;border-radius:10px;background:#1d1d26 center/cover}.fsp b{font:600 16px/1.3 Inter,sans-serif}.fsp small{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:3px}.fsp i{grid-column:2/4;height:7px;border-radius:7px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}.fsp u{display:block;height:100%;border-radius:7px;background:var(--acc)}
+.fstr{display:flex;gap:4px;margin:4px 0 14px}.fstr button{width:50px;height:50px;padding:7px;border:0;background:none;color:color-mix(in srgb,var(--ink) 24%,transparent);cursor:pointer}.fstr button.on{color:#ffc53d}.fstr svg,.fst svg{display:block;width:100%;height:100%;fill:currentColor}
+.fdi{display:grid;grid-template-columns:46px 1fr;gap:12px;width:100%;padding:11px 0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.fdi>span{width:46px;aspect-ratio:2/3;border-radius:9px;background:#1d1d26 center/cover}.fdi b{font:600 16px/1.3 Inter,sans-serif}.fdi p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:var(--mute)}.fst{display:inline-flex;gap:2px;margin-left:8px;color:#ffc53d;vertical-align:-2px}.fst svg{width:15px;height:15px}
+.fkey{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;margin:16px 0 0;align-items:center;font-size:15.5px}.fkey kbd{justify-self:start;min-width:38px;padding:7px 11px;border-radius:9px;text-align:center;font:600 14px/1 Inter,sans-serif;background:color-mix(in srgb,var(--ink) 13%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ink) 16%,transparent)}
+.fun .sch+h3{margin-top:22px}.fhits small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+#psRep{position:absolute;top:0;bottom:0;border-radius:99px;background:rgba(255,255,255,.5);pointer-events:none}
 /* phones: bigger posters. Medium shows 3 across, Small 4, Large 2 */
 @media(max-width:599px){
  html:not(.tv):not(#a) .p8,html:not(.tv):not(#a) .grid,html:not(.tv):not(#a)[data-layout="grid"] .row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 10px!important;padding-left:16px!important;padding-right:16px!important}
@@ -2000,7 +2011,7 @@ function fxDraw(cv, kind, t) {
   }
   c.globalAlpha = 1;
 }
-const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, saver: 0, warm: 'off' };
+const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, back: 0, brk: 0, saver: 0, warm: 'off' };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (SET.fx && SET.fx !== 'off') { SET.fx = 'off'; try { ls.set('gr-settings', SET); } catch {} } // animated themes were removed (v87)
 if (SET.mode === 'retro') { SET.mode = 'cinema'; try { ls.set('gr-settings', SET); } catch {} }
@@ -2044,7 +2055,9 @@ function applyTheme() {
 const visible = list => isKids() ? list.filter(m => { const l = rateLevel(m.rating); return l >= 0 && l <= kidsMax(); }) : list;
 
 // ---------- api ----------
+const likedOf = m => SERVERLESS ? thumbOf(m.id) === 1 : !!m.liked;
 async function api(path, opt = {}) {
+  if (SERVERLESS && /^\/api\/movies\/.+\/like$/.test(path)) { const id = path.slice(12, -5), m = movieById(id); setThumb(id, opt.body && opt.body.on ? 1 : 0); return Object.assign({}, m, { liked: !!(opt.body && opt.body.on) }); }
   if (SERVERLESS) throw Object.assign(new Error('That needs the GlassReel server, which isn\u2019t used any more.'), { status: 404, serverless: true });
   const h = {}; if (S.token) h.Authorization = 'Bearer ' + S.token;
   let body = opt.body; if (body && !(body instanceof Blob)) { h['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
@@ -2130,6 +2143,8 @@ const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com
 const ART = [
   [/^dog man/i, '89wNiexZdvLQ41OQWIsQy4O6jAQ.jpg', '6CxpcRaya3LUsMPmcH41I2VTsnT.jpg', '7oRKHylfVCujE2bjGmOU4DKw7uC.jpg', 2025, 'PG', 'Family', 'Half dog, half police officer, and on the trail of the world\u2019s most wicked cat.'],
   [/^despicable me 4/i, 'wWba3TaojhK7NdycRhoQpsG0FaH.jpg', '9GWoOjFu1Wm4qsjTaUB5UXehBSn.jpg', 'lgkPzcOSnTvjeMnuFzozRO5HHw1.jpg', 2024, 'PG', 'Family', 'Gru, the girls and a grumpy new baby go into hiding when an old enemy breaks out.'],
+  [/^minions.*(rise|gru|\b2\b)/i, 'wKiOkZTN9lUUUNZLmtnwubZYONg.jpg', '', 'nmGWzTLMXy9x7mKd8NKPLmHtWGa.jpg', 2022, 'PG', 'Family', 'Young Gru wants to be the world\u2019s greatest villain, and the Minions are there to help.'],
+  [/^minions/i, 'vlOgaxUiMOA8sPDG9n3VhQabnEi.jpg', '', '', 2015, 'PG', 'Family', 'Three Minions go looking for a new boss and find Scarlet Overkill, the first female super-villain.'],
   [/^the bad guys 2/i, '26oSPnq0ct59l07QOXZKyzsiRtN.jpg', 'hgzI5a32ReZJ4tRJHI8tw7eN3H.jpg', 'lB96EMr5A7Og81UhyldJvvy35r.jpg', 2025, 'PG', 'Family', 'The crew wants to go straight, but one last job drags them back in.'],
   [/^the bourne ultimatum/i, '', '', '', /* the owner's own picture */ 2007, 'PG-13', 'Action', 'Jason Bourne is hunted across the world as he gets close to finding out who he is.'],
   [/^curious george/i, 'kj6MvHlFQcoKgSrVUOC8aI3XfLi.jpg', 'vyXo3N2vJJh4GOgWxZ9J0mA7ggA.jpg', '3YqFugvX6pQA3FU17maO0DgAo7.jpg', 2006, 'G', 'Family', 'A curious little monkey follows the man in the yellow hat to the big city.'],
@@ -2473,7 +2488,7 @@ async function boot() {
 }
 function normState(st) {
   st = st && typeof st === 'object' ? st : {};
-  return { profiles: Array.isArray(st.profiles) ? st.profiles.slice(0, 5) : [], list: st.list || {}, prog: st.prog || {}, hist: st.hist || {}, bm: st.bm || {}, done: st.done || {}, pref: st.pref || {}, remind: st.remind && typeof st.remind === 'object' ? st.remind : {}, thumbs: st.thumbs && typeof st.thumbs === 'object' ? st.thumbs : {}, lists: st.lists && typeof st.lists === 'object' ? st.lists : {}, hidden: st.hidden && typeof st.hidden === 'object' ? st.hidden : {}, stat: st.stat && typeof st.stat === 'object' ? st.stat : {}, next: st.next && typeof st.next === 'object' ? st.next : {}, parentPin: typeof st.parentPin === 'string' ? st.parentPin : '' };
+  return { profiles: Array.isArray(st.profiles) ? st.profiles.slice(0, 5) : [], list: st.list || {}, prog: st.prog || {}, hist: st.hist || {}, bm: st.bm || {}, done: st.done || {}, pref: st.pref || {}, remind: st.remind && typeof st.remind === 'object' ? st.remind : {}, thumbs: st.thumbs && typeof st.thumbs === 'object' ? st.thumbs : {}, lists: st.lists && typeof st.lists === 'object' ? st.lists : {}, hidden: st.hidden && typeof st.hidden === 'object' ? st.hidden : {}, stat: st.stat && typeof st.stat === 'object' ? st.stat : {}, next: st.next && typeof st.next === 'object' ? st.next : {}, diary: st.diary && typeof st.diary === 'object' ? st.diary : {}, lock: st.lock && typeof st.lock === 'object' ? st.lock : {}, parentPin: typeof st.parentPin === 'string' ? st.parentPin : '' };
 }
 
 function showSetup() {
@@ -2877,15 +2892,15 @@ function card(m, extra = '') {
    ${extra}${m.ready === false ? '<span class="newtag" style="background:var(--acc2);color:#04141a">SOON</span>' : SET.news && isNew(m) ? '<span class="newtag">NEW</span>' : ''}${pct > 1 && pct < 97 ? `<span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</div><div class="t">${esc(m.show || m.title)}</div><div class="sub">${isSer ? esc(serSub) : [m.show ? `S${m.season || 1} E${m.episode || 1}` : '', m.year, SET.ratings ? m.rating : '', SET.ratings && m.stars ? '★ ' + m.stars : ''].filter(Boolean).map(esc).join(' · ')}</div></button>`;
 }
 // posters for movies that are on the way. One leaves this row by itself as soon as the movie is in the library.
-const SOON = [['Iron Man 2', 2010], ['Batman Begins', 2005], ['The Dark Knight', 2008], ['The Dark Knight Rises', 2012]];
-const SOON_TOP = ['Iron Man 2', 'The Dark Knight']; // these also show in the banner and in Featured
+const SOON = [['Minions', 2015], ['Minions: The Rise of Gru', 2022], ['Iron Man 2', 2010], ['Batman Begins', 2005], ['The Dark Knight', 2008], ['The Dark Knight Rises', 2012]];
+const SOON_TOP = ['Iron Man 2', 'Minions: The Rise of Gru', 'The Dark Knight', 'Minions']; // these also show in the banner and in Featured
 function soonList() {
   if (S.offline || S.hcat) return [];
-  return visible(SOON.map(([title, year]) => ({ id: 'soon:' + title, cs: true, title, year, rating: 'PG-13', genre: 'Action', ready: true }))).filter(x => { const a = ART.find(r => r[0].test(x.title)); return !S.movies.some(m => m.ready && !m.show && a[0].test(m.title)); });
+  return visible(SOON.map(([title, year]) => ({ id: 'soon:' + title, cs: true, title, year, rating: (artOf({ title }) || {}).r || 'PG-13', genre: (artOf({ title }) || {}).g || 'Action', ready: true }))).filter(x => { const a = ART.find(r => r[0].test(x.title)); return !S.movies.some(m => m.ready && !m.show && a[0].test(m.title)); });
 }
 // one of yours, one on the way, one of yours...
 const TOP_BANNER = 'Iron Man 2'; // always the first banner on Home
-function topFirst(l) { const m = l.find(x => x.title === TOP_BANNER); return m ? [m].concat(l.filter(x => x !== m)) : l; }
+function topFirst(l) { l = l.filter(x => !x.cs || (artOf(x) || {}).w); const m = l.find(x => x.title === TOP_BANNER); return m ? [m].concat(l.filter(x => x !== m)) : l; }
 function soonMix(list) { const t = SOON_TOP.map(n => soonList().find(x => x.title === n)).filter(Boolean), out = []; list.forEach(m => { out.push(m); if (t.length) out.push(t.shift()); }); return out.concat(t); }
 const csCard = x => `<button class="mc cs" data-cs="${esc(x.title)}" aria-label="${esc(x.title)}, coming soon"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(x.title)}</span><img loading="lazy" decoding="async" alt="" src="${esc(artOf(x).p)}" onerror="this.remove()"><span class="cst">Coming soon</span></div><div class="t">${esc(x.title)}</div><div class="sub">${x.year}</div></button>`;
 function soonRow(mk) { const list = soonList(); return list.length ? mk(list.map(csCard).join('')) : ''; }
@@ -2914,7 +2929,7 @@ const shortsOf = () => visible(S.movies.filter(m => m.short && m.ready));
 function shortSlide(m) {
   return `<section class="sh" data-id="${esc(m.id)}"><video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" playsinline ${SET.shAuto ? '' : 'loop'} ${SET.shMute ? 'muted' : ''} crossorigin="anonymous" preload="none" src="${esc(videoUrl(m))}">${m.subs ? `<track kind="subtitles" srclang="en" label="Captions" src="${esc(mediaUrl(m.subs))}" ${SET.shCC ? 'default' : ''}>` : ''}</video>
    <div class="shov">${channelOf(m) && !S.offline ? `<div class="shch"><button class="chav" data-ch="${esc(channelOf(m))}">${esc(channelOf(m)[0].toUpperCase())}</button><b>@${esc(channelOf(m))}</b>${subBtn(channelOf(m))}</div>` : ''}<b>${esc(m.title.replace(/^(Duet: )+/, 'Duet: '))}</b>${m.desc ? `<p>${esc(m.desc.replace(/^(Duet: )+/, 'Duet: '))}</p>` : ''}</div>
-   <div class="shside"><button class="shbtn${m.liked ? ' on' : ''}" data-like="${esc(m.id)}" aria-label="Like"><span class="shic">${ICON.heartS}</span><span data-lc>${m.likes || 0}</span></button>
+   <div class="shside"><button class="shbtn${likedOf(m) ? ' on' : ''}" data-like="${esc(m.id)}" aria-label="Like"><span class="shic">${ICON.heartS}</span><span data-lc>${m.likes || 0}</span></button>
    <button class="shbtn" data-cm="${esc(m.id)}" aria-label="Comments"><span class="shic">${ICON.chatS}</span><span data-cc>${m.comments || 0}</span></button>
    ${(() => { const on = (S.st.list[S.pid] || []).includes(m.id); return `<button class="shbtn${on ? ' on' : ''}" data-sv="${esc(m.id)}" aria-label="Save to My List"><span class="shic">${on ? ICON.savedS : ICON.saveS}</span><span data-svl>${on ? 'Saved' : 'Save'}</span></button>`; })()}
    <button class="shbtn" data-duet="${esc(m.id)}" aria-label="Duet"><span class="shic">${ICON.duetS}</span><span>Duet</span></button>
@@ -3012,7 +3027,7 @@ function renderShorts(main) {
   feed.querySelectorAll('[data-like]').forEach(b => b.onclick = async () => {
     const id = b.dataset.like; const m = S.movies.find(x => x.id === id); if (!m) return;
     try {
-      const nm = await api(`/api/movies/${id}/like`, { method: 'POST', body: { on: !m.liked } });
+      const nm = await api(`/api/movies/${id}/like`, { method: 'POST', body: { on: !likedOf(m) } });
       const i = S.movies.findIndex(x => x.id === id); if (i >= 0) S.movies[i] = Object.assign({}, S.movies[i], nm);
       b.classList.toggle('on', !!nm.liked); b.querySelector('[data-lc]').textContent = nm.likes || 0;
     } catch (e) { toast(e.message); }
@@ -3246,7 +3261,7 @@ function renderHome(main, readyAll) {
   } else {
     body = `${R('From your subscriptions', subsRowList(ready), 'r-subs')}${style === 'appletv' ? wideTop(top) : topRow(top)}${R('Recently added', ready.slice(0, 20), 'r-new')}${R('Coming soon', soon, 'r-soon')}${adBanner()}${R('My List', my, 'r-my')}${last ? R('Because you watched ' + last.title, because, 'r-bec') : ''}${R('Most liked', liked, 'r-like')}${R('Top rated', ready.filter(m => m.stars >= 3.5).sort((a, b) => b.stars - a.stars).slice(0, 15), 'r-rate')}${[...new Set(ready.map(m => m.collection).filter(Boolean))].sort().map((c, i) => R(c, ready.filter(m => m.collection === c), 'r-c' + i)).join('')}${S.hcat ? '' : genres.map((g, i) => R(g, ready.filter(m => m.genre === g), 'r-g' + i)).join('')}`;
   }
-  main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${soonRow(soonWrap('<div class="rowh"><h2>Iron Man 2 and Batman</h2></div>'))}${body}</div>`;
+  main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${soonRow(soonWrap('<div class="rowh"><h2>Coming soon</h2></div>'))}${body}</div>`;
   if (!heroList.length) main.querySelector('.rows').insertAdjacentHTML('afterbegin', `<div class="empty glass" style="margin-top:calc(90px + var(--sat))"><h3>Nothing in ${esc(S.hcat)} yet</h3></div>`);
   main.querySelectorAll('[data-hcat]').forEach(b => b.onclick = () => { S.hcat = b.dataset.hcat; render(); const c = $('.hcat'); if (c) c.scrollIntoView({ block: 'start' }); });
   main.querySelectorAll('[data-short]').forEach(b => b.onclick = () => { setView('shorts'); });
@@ -3371,7 +3386,7 @@ const SI = (() => { const i = d => `<svg viewBox="0 0 24 24" fill="none" stroke=
   look: i('<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s1-1.500 2-1.500h2.500A3.500 3.500 0 0 0 21 11.500C21 6.500 17 3 12 3z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10.500" cy="7" r="1"/><circle cx="15.500" cy="7.500" r="1"/>'), play: i('<rect x="3" y="4.500" width="18" height="15" rx="3.500"/><path d="M10 9v6l5-3z" fill="currentColor"/>'),
   qual: i('<path d="M4 18.500a9.500 9.500 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.500"/>'), dl: i('<path d="M12 4v11M7.500 11L12 15.500 16.500 11M4.500 20h15"/>'), brow: i('<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>'),
   prof: i('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'), acct: i('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/>'), about: i('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600h.01"/>'),
-  plus: i('<path d="M12 5v14M5 12h14"/>'), fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
+  plus: i('<path d="M12 5v14M5 12h14"/>'), star: i('<path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.900z"/>'), fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
   go: i('<path d="M9 5l7 7-7 7"/>'), back: i('<path d="M15 5l-7 7 7 7"/>'), sw: i('<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>'), hist: i('<path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.200"/><path d="M3.500 3.500v4.700h4.700M12 7.500V12l3 2"/>'), up: i('<path d="M12 20V8M7.500 12L12 7.500 16.500 12M4.500 4h15"/>') }; })();
 const sTog = (k, t, d) => `<button type="button" class="srow" role="switch" aria-checked="${!!SET[k]}" data-tog="${k}"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="tgl"></i></button>`;
 const sPick = (k, t, d, opts, cur = SET[k]) => `<div class="srow col"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><div class="sch" role="group" aria-label="${t}">${opts.map(([v, n]) => `<button type="button" data-pick="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${n}</button>`).join('')}</div></div>`;
@@ -3386,8 +3401,8 @@ function setPages() {
       <h4>Button colour</h4><div class="pfc">${accs.map(c => `<button type="button" data-accent="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${!!SET.accent && cur === c}"></button>`).join('')}${TV ? '' : `<label class="accpick" title="Any colour"><input type="color" id="accAny" value="${esc(cur.length === 7 ? cur : '#ff2e4d')}" aria-label="Pick any colour">+</label>`}${SET.accent ? '<button type="button" class="lnk" data-accent="">Match the colours above</button>' : ''}</div>
       ${sGrp('Screen', sPick('layout', 'Home', '', [['cinema', 'Rows and banner'], ['grid', 'Poster grid']]) + sPick('text', 'Size', 'Everything is laid out again to fit', [['small', 'Small'], ['normal', 'Medium'], ['large', 'Large']]) + sPick('glass', 'Glass', '', Object.entries(GLASS).map(([k, g]) => [k, g.n]), p.glass || 'normal'))}
       ${sGrp('Extras', (TV ? '' : sTog('barWords', 'Words under the icons', 'In the side bar and the bottom bar')) + sTog('autoBan', 'Banners move by themselves', 'A new one every 8 seconds on Home') + (TV ? '' : sPick('warm', 'Warm colours', 'Easier on your eyes in the dark', [['off', 'Off'], ['night', 'After 9 pm'], ['on', 'Always']], SET.warm || 'off')) + sPick('saver', 'Screensaver', 'Movie pictures and a clock when nobody touches the screen', [[0, 'Off'], [2, '2 min'], [5, '5 min'], [10, '10 min']], SET.saver || 0) + sLink('svrnow', 'See the screensaver now', 'Touch the screen or press a button to close it', SI.look))}`],
-    !S.offline && ['fun', 'Stats and games', fDur(fStat().t) + ' watched, ' + Object.keys(fStat().b).length + ' badges', () => sGrp('You', sLink('fstats', 'My stats', 'Watch time, this week and your streak', SI.stat) + sLink('fbadges', 'Badges', Object.keys(fStat().b).length + ' of ' + BDG.length + ' unlocked', SI.badge) + sLink('fqueue', 'Watch next', qReady().length ? qReady().length + ' waiting' : 'Your own list of what plays next', SI.queue)) + sGrp('Movie night', sLink('fpick', 'Pick together', 'Find a movie you all want', SI.prof) + sLink('fwheel', 'Spin the wheel', 'It picks for you', SI.wheel) + sLink('fguess', 'Guess the poster', fStat().best ? 'Your best: ' + fStat().best + ' points' : 'Name the movie before the blur clears', SI.guess))],
-    ['play', 'Playback', (SET.autonext ? 'Plays the next one' : 'Stops after each one') + (SET.autoSkip ? ', skips intros' : ''), () => sGrp('Between episodes', sTog('autonext', 'Play the next one', 'With a countdown first') + sTog('autoCred', 'Move on at the credits', 'You can still tap Cancel to watch them') + sTog('autoSkip', 'Skip intros by itself', 'Off: you get a Skip button'))
+    !S.offline && ['fun', 'Stats and games', fDur(fStat().t) + ' watched, ' + Object.keys(fStat().b).length + ' badges', () => sGrp('You', sLink('fstats', 'My stats', 'Watch time, this week and your streak', SI.stat) + sLink('fbadges', 'Badges', Object.keys(fStat().b).length + ' of ' + BDG.length + ' unlocked', SI.badge) + sLink('fqueue', 'Watch next', qReady().length ? qReady().length + ' waiting' : 'Your own list of what plays next', SI.queue) + sLink('fprog', 'Series progress', 'How far you are and how long is left', SI.hist) + sLink('fdiary', 'Movie diary', 'Your own stars and notes', SI.star)) + sGrp('Movie night', sLink('fmood', 'What should I watch?', 'Pick a mood and how much time you have', SI.look) + sLink('fpick', 'Pick together', 'Find a movie you all want', SI.prof) + sLink('fwheel', 'Spin the wheel', 'It picks for you', SI.wheel)) + sGrp('Games', sLink('fguess', 'Guess the poster', fStat().best ? 'Your best: ' + fStat().best + ' points' : 'Name the movie before the blur clears', SI.guess) + sLink('fmem', 'Memory match', fStat().mem ? 'Your best: ' + fStat().mem + ' turns' : 'Find the poster pairs', SI.fun) + sLink('fpz', 'Slide puzzle', fStat().pz ? 'Your best: ' + fStat().pz + ' moves' : 'Put a poster back together', SI.look) + sLink('fquiz', 'Movie quiz', fStat().quiz ? 'Your best: ' + fStat().quiz + ' right' : '8 questions about your movies', SI.guess))],
+    ['play', 'Playback', (SET.autonext ? 'Plays the next one' : 'Stops after each one') + (SET.autoSkip ? ', skips intros' : ''), () => sGrp('While you watch', sPick('back', 'When I resume, go back', 'So you remember what was happening', [[0, 'Off'], [5, '5 sec'], [10, '10 sec'], [30, '30 sec']], SET.back || 0) + sPick('brk', 'Break reminder', 'Pauses and tells you to stretch', [[0, 'Off'], [30, '30 min'], [60, '1 hour'], [90, '1.5 hours']], SET.brk || 0) + (!TV && matchMedia('(hover:hover)').matches ? sLink('fkeys', 'Keyboard shortcuts', 'Or press ? any time', SI.play || SI.fun) : '')) + sGrp('Between episodes', sTog('autonext', 'Play the next one', 'With a countdown first') + sTog('autoCred', 'Move on at the credits', 'You can still tap Cancel to watch them') + sTog('autoSkip', 'Skip intros by itself', 'Off: you get a Skip button'))
       + sGrp('Player', sPick('speed', 'Speed', '', [[.75, '0.75×'], [1, 'Normal'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']]) + sPick('skip', 'Jump buttons', '', [[10, '10 s'], [15, '15 s'], [30, '30 s']]) + sPick('subsize', 'Subtitle size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]) + (TV ? '' : sTog('autoPip', 'Small window when I leave', 'The video keeps playing over other apps')))],
     ['qual', 'Quality and data', (q[SET.quality || 'auto'] || 'Auto') + (SET.dataSaver !== false ? ', Data Saver on' : ''), () => sGrp('', sPick('quality', 'Video quality', 'Auto drops a step when your internet can\u2019t keep up', [['auto', 'Auto'], [1080, 'Best (1080p)'], [720, '720p'], [480, '480p']], SET.quality || 'auto') + sTog('dataSaver', 'Data Saver', 'At most 480p on mobile data')) + `<p class="snote">${Object.keys(VARS).length ? `${Object.keys(VARS).length} videos have smaller versions.` : 'Every video is 1080p for now. Lower quality works as soon as smaller versions are added.'}</p>`],
     IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Get the next episode', 'On Wi-Fi, when you finish a downloaded one')) + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
@@ -3418,7 +3433,7 @@ $('#main').addEventListener('click', async e => {
     if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'barWords') document.documentElement.toggleAttribute('data-barw', SET.barWords), placeLens(); if (d.tog === 'shortsTab' || d.tog === 'tube') setView('account'); return;
   }
   if (d.pick) {
-    if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' || d.pick === 'saver' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
+    if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' || d.pick === 'saver' || d.pick === 'back' || d.pick === 'brk' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
     if (d.pick === 'mode' || d.pick === 'layout') { const y = window.scrollY; setView('account'); window.scrollTo(0, y); } else drawSettings(true); return;
   }
   if (d.theme) { if (p) { p.theme = d.theme; saveState(); } SET.theme = ''; SET.accent = ''; saveSet(); applyTheme(); return drawSettings(true); }
@@ -3638,13 +3653,14 @@ function openSeries(show) {
     <div class="dtop" style="background-image:url('${esc(bd)}')"></div>
     <div class="dbody" style="grid-template-columns:1fr"><div>
       <h2>${esc(show)}</h2><div class="meta"><span>${seasons.length} Season${seasons.length === 1 ? '' : 's'}</span><span>${eps.length} episode${eps.length === 1 ? '' : 's'}</span></div>
-      <div class="acts sacts">${nx ? `<button class="btn light" id="sPlay">${ICON.play}${pr[nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(nx))}</button>` : ''}${S.offline ? '' : `${eps.length > 2 ? `<button class="btn gl" id="sShuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.700 0 2.900-1.200 3.900-2.700M13.500 9.700C14.500 8.200 15.800 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>` : ''}${nx ? `<button class="btn gl" id="sQ">${qAll().includes(nx.id) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'}</button>` : ''}`}</div>
+      <div class="acts sacts">${nx ? `<button class="btn light" id="sPlay">${ICON.play}${pr[nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(nx))}</button>` : ''}${S.offline ? '' : `${eps.length > 2 ? `<button class="btn gl" id="sShuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.700 0 2.900-1.200 3.900-2.700M13.500 9.700C14.500 8.200 15.800 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>` : ''}${nx ? `<button class="btn gl" id="sQ">${qAll().includes(nx.id) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'}</button>` : ''}<button class="btn gl" id="dDia">${dBtn(eps[0])}</button>${isKids() ? '' : `<button class="btn gl" id="dLock">${lockBtn(eps[0])}</button>`}`}</div>
       <div class="ep-seasons" role="tablist">${seasons.map(n => `<button class="btn gl sm" data-sea="${n}" aria-pressed="${n === sea}">Season ${n}</button>`).join('')}</div>
       <div class="ep-list" id="sEps">${rows()}</div>
     </div></div>`, 'dlg');
   ov.dataset.mid = nx ? nx.id : eps[0].id;
   ov.querySelector('[data-x]').onclick = () => closeOv(ov);
   const bindEps = () => ov.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { const x = S.movies.find(y => y.id === b.dataset.ep); if (x) { closeOv(ov); play(x); } });
+  { const a = ov.querySelector('#dDia'), b = ov.querySelector('#dLock'); if (a) a.onclick = () => editDiary(eps[0], () => { a.innerHTML = dBtn(eps[0]); }); if (b) b.onclick = () => toggleLock(eps[0], b); }
   const sh = ov.querySelector('#sShuf'); if (sh) sh.onclick = () => { closeOv(ov); shuffleShow(show); }; const sq = ov.querySelector('#sQ'); if (sq) sq.onclick = () => { sq.innerHTML = qAdd(nx) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'; };
   const sp = ov.querySelector('#sPlay'); if (sp) sp.onclick = () => { closeOv(ov); play(nx); };
   ov.querySelectorAll('[data-sea]').forEach(b => b.onclick = () => { sea = +b.dataset.sea; ov.querySelectorAll('[data-sea]').forEach(x => x.setAttribute('aria-pressed', x === b)); ov.querySelector('#sEps').innerHTML = rows(); bindEps(); });
@@ -3662,14 +3678,15 @@ function openDetail(id) {
    <div class="dbody"><div class="po" style="background-image:url('${esc(po)}')"></div><div>
     <h2>${esc(m.title)}</h2><div class="meta">${m.year ? `<span>${esc(m.year)}</span>` : ''}${m.rating ? `<span class="pill">${esc(m.rating)}</span>` : ''}${m.duration ? `<span>${fmtDur(m.duration)}</span>` : ''}${m.genre ? `<span>${esc(m.genre)}</span>` : ''}${local ? '<span class="pill" style="border-color:#2fd6e0;color:#9ff4fa">Downloaded</span>' : ''}</div>
     <div class="acts"><button class="btn light" id="dPlay" ${m.ready === false ? 'disabled' : ''}>${m.ready === false ? 'Coming soon' : ICON.play + (pr ? 'Resume' : 'Play')}</button>
-     ${S.offline ? '' : `<button class="btn gl" id="dLike" aria-pressed="${!!m.liked}" aria-label="Like">${m.liked ? '<svg viewBox="0 0 24 24" fill="#ff2e4d"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>'}${m.likes || ''}</button>`}
+     ${S.offline ? '' : `<button class="btn gl" id="dLike" aria-pressed="${likedOf(m)}" aria-label="Like">${likedOf(m) ? '<svg viewBox="0 0 24 24" fill="#ff2e4d"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>'}${m.likes || ''}</button>`}
      ${S.offline ? '' : `<button class="btn gl" id="dList">${inList ? ICON.check + 'In My List' : ICON.list + 'My List'}</button>`}
      ${S.offline || m.ready === false ? '' : `<button class="btn gl" id="dQ">${qAll().includes(id) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'}</button>`}
+     ${S.offline ? '' : `<button class="btn gl" id="dDia">${dBtn(m)}</button>${m.ready === false || isKids() ? '' : `<button class="btn gl" id="dLock">${lockBtn(m)}</button>`}`}
      ${TV ? '' : local ? `<button class="btn gl" id="dDel">${ICON.trash}Remove download</button>` : dling ? '' : S.offline ? '' : `<button class="btn gl" id="dDl">${ICON.dl}${IN_APP ? 'Download' : 'Save file'}${isPlus() ? '' : ' <span class="plus-tag">PLUS</span>'}</button>`}</div>
     ${dling ? `<div class="dl-prog"><i data-dlbar="${esc(id)}" style="width:${S.dlProg[id]}%"></i></div><p class="mute small">Downloading…</p>` : ''}
     ${m.stars ? `<div style="margin-top:10px">${starsHtml(m.stars)} <span class="small mute">${m.stars} · ${m.reviews} review${m.reviews === 1 ? '' : 's'}</span></div>` : ''}
     <p style="color:#d6d6e2;margin-top:14px">${esc(m.desc || 'No description.')}</p>${S.offline ? '' : soundNote(m.audio, isAdmin())}<div id="dX"></div>
-    ${S.offline ? '' : `<div style="margin-top:18px"><h3 style="font-size:19px">${m.myStars ? 'Your rating' : 'Rate this movie'}</h3><div class="rate" role="group" aria-label="Stars">${[1, 2, 3, 4, 5].map(i => `<button data-st="${i}" aria-label="${i} star${i > 1 ? 's' : ''}"><svg viewBox="0 0 24 24" fill="${(m.myStars || 0) >= i ? 'var(--gold)' : 'rgba(255,255,255,.22)'}"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>`).join('')}</div>
+    ${S.offline || SERVERLESS ? '' : `<div style="margin-top:18px"><h3 style="font-size:19px">${m.myStars ? 'Your rating' : 'Rate this movie'}</h3><div class="rate" role="group" aria-label="Stars">${[1, 2, 3, 4, 5].map(i => `<button data-st="${i}" aria-label="${i} star${i > 1 ? 's' : ''}"><svg viewBox="0 0 24 24" fill="${(m.myStars || 0) >= i ? 'var(--gold)' : 'rgba(255,255,255,.22)'}"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>`).join('')}</div>
       <div id="revBox" hidden class="formcol" style="margin-top:6px"><textarea class="input" id="revT" rows="2" maxlength="300" placeholder="Say something about it (optional)"></textarea><button class="btn pri sm" id="revGo" style="justify-self:start">Post review</button></div>
       <div id="revs" style="margin-top:14px"></div></div>`}
     ${isAdmin() && !S.offline ? `<div class="acts" style="margin-top:8px"><button class="btn gl sm" id="dEdit">Edit</button><button class="btn gl sm" id="dRm">${ICON.trash}Delete movie</button></div>` : ''}
@@ -3677,10 +3694,11 @@ function openDetail(id) {
   ov.dataset.mid = id; detailExtras(ov, m);
   ov.querySelector('[data-x]').onclick = () => closeOv(ov);
   ov.querySelector('#dPlay').onclick = () => { closeOv(ov); play(m); };
+  { const a = ov.querySelector('#dDia'), b = ov.querySelector('#dLock'); if (a) a.onclick = () => editDiary(m, () => { a.innerHTML = dBtn(m); }); if (b) b.onclick = () => toggleLock(m, b); }
   const dq = ov.querySelector('#dQ'); if (dq) dq.onclick = () => { dq.innerHTML = qAdd(m) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'; };
   const li = ov.querySelector('#dList'); if (li) li.onclick = () => { const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const i = l.indexOf(id); i >= 0 ? l.splice(i, 1) : l.unshift(id); saveState(); closeOv(ov); openDetail(id); if (S.view !== 'search') render(); };
   const lk = ov.querySelector('#dLike'); if (lk) lk.onclick = async () => {
-    try { const nm = await api(`/api/movies/${id}/like`, { method: 'POST', body: { on: !m.liked } }); const i = S.movies.findIndex(x => x.id === id); if (i >= 0) S.movies[i] = nm; closeOv(ov); openDetail(id); if (S.view === 'home') render(); }
+    try { const nm = await api(`/api/movies/${id}/like`, { method: 'POST', body: { on: !likedOf(m) } }); const i = S.movies.findIndex(x => x.id === id); if (i >= 0) S.movies[i] = nm; closeOv(ov); openDetail(id); if (S.view === 'home') render(); }
     catch (e) { toast(e.message); }
   };
   let pickSt = 0;
@@ -3774,7 +3792,7 @@ async function playNow(m, forceWeb) {
   const webEp = !local && !!m.srcId;
   if (NATIVE && NATIVE.playNative && !forceWeb && !webEp) {
     // Hand the movie to Android's own player: smoother, and it plays Dolby (AC3/E-AC3) sound the web player can't
-    const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? pr0.t : headOf(m); P.startAt = null;
+    const pr0 = (S.st.prog[S.pid] || {})[m.id]; const start = P.startAt != null ? P.startAt : pr0 && pr0.t > 10 && (!pr0.d || pr0.t < pr0.d - 20) ? Math.max(0, pr0.t - (+SET.back || 0)) : headOf(m); P.startAt = null;
     let subs = ''; if (m.subs && !local) { try { const r = await fetch(mediaUrl(m.subs)); if (r.ok) subs = await r.text(); } catch {} }
     stopAllVideo();
     $('#player').hidden = true; document.body.style.overflow = '';
@@ -3797,7 +3815,7 @@ async function playNow(m, forceWeb) {
   const pr = (S.st.prog[S.pid] || {})[m.id];
   const sa = P.startAt; P.startAt = null;
   const hd = headOf(m);
-  vid.onloadedmetadata = () => { if (sa != null) vid.currentTime = Math.max(sa, hd); else if (pr && pr.t > 10 && (!vid.duration || pr.t < vid.duration - 20)) vid.currentTime = Math.max(pr.t, hd); else if (hd) vid.currentTime = hd; };
+  vid.onloadedmetadata = () => { if (sa != null) vid.currentTime = Math.max(sa, hd); else if (pr && pr.t > 10 && (!vid.duration || pr.t < vid.duration - 20)) vid.currentTime = Math.max(pr.t - (+SET.back || 0), hd); else if (hd) vid.currentTime = hd; };
   if (!TV) { vid.play().catch(() => {}); vid.pause(); } // iPhone: lets the video start by itself after the animation
   await showing; if (P.m !== m) return; P.wait = false;
   vid.play().catch(() => {});
@@ -4764,7 +4782,7 @@ function detailExtras(ov, m) {
   const bms = S.offline ? [] : bookmarks(m.id);
   box.innerHTML = `${channelRow(m)}${people.length ? `<p class="people">${people.join('<br>')}</p>` : ''}
     ${!m.ready ? '<p class="small" style="color:var(--acc2)">Coming soon. The owner is adding this one.</p>' : ''}
-    ${m.ready && !S.offline ? `<div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn gl sm" id="dParty">Start a watch party</button></div>` : ''}
+    ${m.ready && !S.offline && !SERVERLESS ? `<div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn gl sm" id="dParty">Start a watch party</button></div>` : ''}
     ${bms.length ? `<h3 style="font-size:19px;margin-top:16px">Your bookmarks</h3>${bms.map((b, i) => `<div class="bm"><span class="t">${fmtHMS(b.t)}</span><span style="flex:1">${esc(b.note || 'No note')}</span><button class="btn gl sm" data-bp="${i}">${ICON.play}Play</button><button class="icb" data-be="${i}" aria-label="Edit note" style="width:38px;height:38px">✎</button><button class="icb" data-bx="${i}" aria-label="Delete bookmark" style="width:38px;height:38px">${ICON.x}</button></div>`).join('')}` : ''}`;
   box.querySelectorAll('[data-q]').forEach(a => a.onclick = e => { e.preventDefault(); closeAllOv(); S.q = a.dataset.q; setView('search'); });
   box.querySelectorAll('[data-bp]').forEach(b => b.onclick = () => { P.startAt = bms[+b.dataset.bp].t; closeOv(ov); play(m); });
@@ -5070,11 +5088,11 @@ function fillInfo(m) {
   const inList = (S.st.list[S.pid] || []).includes(m.id);
   box.innerHTML = `<h2 class="pit">${esc(m.title)}</h2><div class="pim mute small">${[m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : '', m.views ? m.views + ' plays' : ''].filter(Boolean).map(esc).join(' · ')}</div><div class="pend mute small"></div>
     ${channelRow(m)}
-    <div class="pacts"><button class="btn gl sm" data-pl-like>${m.liked ? 'Liked' : 'Like'}${m.likes ? ' · ' + m.likes : ''}</button><button class="btn gl sm" data-pl-list>${inList ? 'In My List' : '+ My List'}</button><button class="btn gl sm" data-pl-mini>Mini player</button></div>
+    <div class="pacts"><button class="btn gl sm" data-pl-like>${likedOf(m) ? 'Liked' : 'Like'}${m.likes ? ' · ' + m.likes : ''}</button><button class="btn gl sm" data-pl-list>${inList ? 'In My List' : '+ My List'}</button><button class="btn gl sm" data-pl-mini>Mini player</button></div>
     ${m.desc ? `<p class="pid">${esc(m.desc)}</p>` : ''}
     <p class="pswipe">Swipe up on the video or turn your phone for full screen. Swipe down for the mini player.</p>
     ${(() => { const l = nextList(m); return l.length ? `<h3>Up next</h3>${l.map(x => `<button class="pnr" data-pn="${esc(x.id)}">${(() => { const f = isEp(x) ? vidPic(x) : '', a = poster(x); return `<div class="th${f ? ' wait' : ''}"${a ? (f ? ` data-art="${esc(a)}"` : ` style="background-image:url('${esc(a)}')"`) : ''}>${f}</div>`; })()}<div><b>${esc(x.title)}</b><span>${esc([isEp(x) ? epLabel(x) : '', channelOf(x), x.year, x.genre].filter(Boolean).join(' · '))}</span></div></button>`).join('')}` : ''; })()}`;
-  box.querySelector('[data-pl-like]').onclick = async () => { try { const nm = await api(`/api/movies/${m.id}/like`, { method: 'POST', body: { on: !m.liked } }); patchMovie(nm); Object.assign(m, nm); fillInfo(m); } catch (e) { toast(e.message); } };
+  box.querySelector('[data-pl-like]').onclick = async () => { try { const nm = await api(`/api/movies/${m.id}/like`, { method: 'POST', body: { on: !likedOf(m) } }); patchMovie(nm); Object.assign(m, nm); fillInfo(m); } catch (e) { toast(e.message); } };
   box.querySelector('[data-pl-list]').onclick = () => { const l = S.st.list[S.pid] = S.st.list[S.pid] || []; const i = l.indexOf(m.id); i >= 0 ? l.splice(i, 1) : l.unshift(m.id); saveState(); fillInfo(m); };
   box.querySelector('[data-pl-mini]').onclick = () => enterMini();
   box.querySelectorAll('[data-pn]').forEach(b => b.onclick = () => { const nx = movieById(b.dataset.pn); if (nx) { saveProg(true); play(nx); playerEl.scrollTo({ top: 0, behavior: 'smooth' }); } });
@@ -5277,7 +5295,7 @@ function cinHome(main, ready) {
   main.innerHTML = `${hero}<div class="rows cinrows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}
     ${cinCont(cont)}${cinGenres(ready)}
     ${cinRow('Trending Now', trending, 'r-trend', 'data-go="browse"')}
-    ${soonRow(soonWrap(cinHead('Iron Man 2 and Batman')))}
+    ${soonRow(soonWrap(cinHead('Coming soon')))}
     ${forYou(ready).length ? cinRow('Top Picks for You', forYou(ready), 'r-pick') : ''}
     ${shows.length ? cinRow('Series', shows, 'r-series', 'data-go="series"') : ''}
     ${cinRow('Recently Added', ready.filter(m => !isEp(m)).slice(0, 20), 'r-new', 'data-go="browse"')}
@@ -5491,6 +5509,7 @@ vid.addEventListener('play', () => { if (SET.loudLess || SET.dialogue) soundGrap
       ${P.m && P.m.srcId && !P.local ? `<h4>Quality</h4><div class="np-cs">${chip('q', 'auto', 'Auto', !P.qHand && (!SET.quality || SET.quality === 'auto'))}${qList(R2K[P.m.srcId]).map(q => chip('q', q, q === 1080 ? 'Best (1080p)' : q + 'p', (P.qHand || (SET.quality && SET.quality !== 'auto')) && qOf(P.qk || '') === q)).join('')}</div>` : ''}
       <h4>Picture</h4><div class="np-cs">${chip('fit', 0, 'Fit', !ZM.fill && z === 100)}${chip('fit', 1, 'Fill screen', ZM.fill && z === 100)}</div>
       <label class="np-z"><span>Zoom</span><input type="range" min="100" max="300" step="5" value="${z}" style="--v:${(z - 100) / 2}%"><em>${z}%</em></label>
+      ${repHtml()}
       <h4>Sleep timer</h4><div class="np-cs">${SLEEPS.map((v, k) => chip('sl', k, v === 0 ? 'Off' : v < 0 ? 'End of video' : v + ' min', sleepI === k)).join('')}</div>
       <div class="np-more">${$('#pAud').hidden ? '' : '<button type="button" data-go="pAud">Audio track</button>'}<button type="button" data-go="pSnd">Sound</button><button type="button" data-go="pMark">Bookmark this moment</button><button type="button" data-go="mini">Mini player</button></div>`;
     set.querySelector('[data-close]').onclick = closeSet;
@@ -5498,6 +5517,7 @@ vid.addEventListener('play', () => { if (SET.loudLess || SET.dialogue) soundGrap
     set.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const main = R2K[P.m.srcId], v = x.dataset.q; P.qHand = v !== 'auto'; if (v === 'auto') { SET.quality = 'auto'; saveSet(); } qSwitch(qKey(main, v === 'auto' ? qWant() : +v)); drawSet(); });
     set.querySelectorAll('[data-fit]').forEach(x => x.onclick = () => { ZM.z = 1; ZM.fill = x.dataset.fit === '1'; applyZoom(); drawSet(); });
     set.querySelectorAll('[data-sl]').forEach(x => x.onclick = () => { setSleep(+x.dataset.sl); drawSet(); });
+    set.querySelectorAll('[data-rep]').forEach(x => x.onclick = () => { repAct(x.dataset.rep); if (x.dataset.rep === 'a') closeSet(); else drawSet(); });
     const zr = set.querySelector('.np-z input'); zr.oninput = () => { ZM.z = zr.value / 100; ZM.fill = ZM.z > 1; applyZoom(); zr.style.setProperty('--v', (zr.value - 100) / 2 + '%'); set.querySelector('em').textContent = zr.value + '%'; };
     set.querySelectorAll('[data-go]').forEach(x => x.onclick = () => { closeSet(); x.dataset.go === 'mini' ? (exitFullWeb(), enterMini()) : $('#' + x.dataset.go).click(); });
   };
@@ -5890,13 +5910,136 @@ function warmNow() { const h = new Date().getHours(), on = !TV && (SET.warm === 
 setInterval(warmNow, 30000); warmNow(); const _saveSetFun = saveSet; saveSet = function () { const r = _saveSetFun.apply(this, arguments); warmNow(); return r; };
 
 const FUN = { fstats: openStats, fbadges: openBadges, fpick: openPick, fwheel: openWheel, fguess: openGuess, fqueue: openQueue };
+// ===================== second batch: more games, moods, progress, diary, locks, shortcuts =====================
+const LENS_MIN = [[/^dog man/i, 89], [/^despicable me 4/i, 94], [/^the bad guys 2/i, 104], [/^the bourne ultimatum/i, 115], [/^curious george/i, 87], [/^paddington in peru/i, 106], [/^minions.*(rise|gru)/i, 87], [/^minions/i, 91], [/ninjago/i, 22]], DURS = ls.get('gr-dur', {});
+vid.addEventListener('loadedmetadata', () => { if (P.m && vid.duration > 60 && isFinite(vid.duration)) { DURS[P.m.id] = Math.round(vid.duration); ls.set('gr-dur', DURS); } });
+function lenOf(m) { const p = (S.st.prog[S.pid] || {})[m.id], k = LENS_MIN.find(x => x[0].test(fName(m))); return +m.duration || DURS[m.id] || (p && p.d) || (k ? k[1] * 60 : isEp(m) ? 1320 : 0); }
+const clockIn = s => new Date(Date.now() + s * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const chipRow = (k, l, cur) => `<div class="sch" role="group">${l.map(([v, n]) => `<button type="button" data-${k}="${v}" aria-pressed="${String(cur) === String(v)}">${n}</button>`).join('')}</div>`;
+const posterPool = () => { const seen = new Set(); return [...fPool(), ...visible(soonList())].filter(m => { const n = fName(m); if (!poster(m) || seen.has(n)) return false; seen.add(n); return true; }); };
+
+// ---------- memory match ----------
+function openMemory() {
+  const all = posterPool(); if (all.length < 4) return toast('This game needs at least 4 movies with posters'); const ov = funOv('');
+  const start = () => {
+    const n = Math.min(6, all.length), L = shuf(all).slice(0, n), C = shuf([...L, ...L]); let up = [], moves = 0, left = n, busy = false;
+    fSet(ov, `<h2>Memory match</h2><p id="memS" aria-live="polite">Turn over two posters and find the pairs.</p><div class="mem">${C.map((m, i) => `<button type="button" data-c="${i}" aria-label="Card ${i + 1}"><i${fBg(m)}></i></button>`).join('')}</div>`); const st = ov.querySelector('#memS'), B = ov.querySelectorAll('[data-c]');
+    B.forEach((b, i) => b.onclick = () => {
+      if (busy || b.classList.contains('up') || b.classList.contains('ok')) return; b.classList.add('up'); b.setAttribute('aria-label', fName(C[i])); up.push(i); if (up.length < 2) return; moves++; const [x, y] = up; up = [];
+      if (C[x] === C[y]) { B[x].className = B[y].className = 'ok'; left--; st.textContent = left ? `${fName(C[x])}! ${left} ${left === 1 ? 'pair' : 'pairs'} left` : ''; if (!left) { const s = fStat(), best = s.mem || 0; if (!best || moves < best) { s.mem = moves; saveState(); } st.textContent = `Done in ${moves} turns. ${!best || moves < best ? 'That\u2019s your best!' : 'Your best is ' + best + '.'}`; const a = document.createElement('div'); a.className = 'acts'; a.innerHTML = '<button class="btn pri">Play again</button>'; ov.querySelector('.fun').appendChild(a); a.firstChild.onclick = start; a.firstChild.focus(); a.scrollIntoView({ block: 'nearest' }); } return; }
+      busy = true; setTimeout(() => { [x, y].forEach(k => { B[k].classList.remove('up'); B[k].setAttribute('aria-label', 'Card ' + (k + 1)); }); busy = false; }, 850);
+    });
+  }; start();
+}
+
+// ---------- slide puzzle ----------
+function openPuzzle() {
+  const all = posterPool(); if (!all.length) return toast('Add a movie with a poster first'); const ov = funOv(''); let last = null;
+  const start = () => {
+    const m = shuf(all.filter(x => all.length < 2 || x !== last))[0]; last = m; const p = poster(m), pos = [0, 1, 2, 3, 4, 5, 6, 7, 8]; let moves = 0, done = false, prev = -1; // pos[slot] = piece, 8 is the gap
+    const near = (a, b) => Math.abs(a % 3 - b % 3) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) === 1;
+    do { for (let i = 0; i < 90; i++) { const g = pos.indexOf(8), o = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(x => near(x, g) && x !== prev), k = o[Math.floor(Math.random() * o.length)]; prev = g; pos[g] = pos[k]; pos[k] = 8; } } while (pos.every((x, i) => x === i));
+    fSet(ov, `<h2>Slide puzzle</h2><p id="pzS" aria-live="polite">Tap a piece next to the gap to slide it.</p><div class="pzl">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<button type="button" data-k="${k}" aria-label="Piece ${k + 1}" style="background-image:url('${esc(p)}');background-position:${k % 3 * 50}% ${Math.floor(k / 3) * 50}%"></button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="btn gl" data-peek>See the picture</button><button class="btn gl" data-new>Another one</button></div>`);
+    const box = ov.querySelector('.pzl'), put = () => ov.querySelectorAll('.pzl [data-k]').forEach(b => { const s = pos.indexOf(+b.dataset.k); b.style.left = s % 3 * 33.333 + '%'; b.style.top = Math.floor(s / 3) * 33.333 + '%'; }); put();
+    ov.querySelectorAll('.pzl [data-k]').forEach(b => b.onclick = () => { if (done) return; const s = pos.indexOf(+b.dataset.k), g = pos.indexOf(8); if (!near(s, g)) return; pos[g] = +b.dataset.k; pos[s] = 8; moves++; put(); if (pos.every((x, i) => x === i)) { done = true; box.classList.add('done'); box.style.background = `center/cover url('${p.replace(/'/g, '%27')}')`; box.querySelectorAll('button').forEach(e => { e.style.visibility = 'hidden'; }); const S1_ = fStat(), best = S1_.pz || 0; if (!best || moves < best) { S1_.pz = moves; saveState(); } ov.querySelector('#pzS').textContent = `${fName(m)}, done in ${moves} moves. ${!best || moves < best ? 'That\u2019s your best!' : 'Your best is ' + best + '.'}`; } });
+    ov.querySelector('[data-new]').onclick = start; const pk = ov.querySelector('[data-peek]'); pk.onclick = () => { if (done || pk.disabled) return; pk.disabled = true; const i = document.createElement('i'); i.style.cssText = `position:absolute;inset:0;z-index:3;background:center/cover url('${p.replace(/'/g, '%27')}')`; box.appendChild(i); setTimeout(() => { i.remove(); pk.disabled = false; }, 1500); };
+    ov._pz = pos;
+  }; start();
+}
+
+// ---------- quiz ----------
+function openQuiz() {
+  const all = posterPool().map(m => { const a = artOf(m) || {}; return { m, n: fName(m), y: +(m.year || a.y) || 0, r: m.rating || a.r || '', d: a.d || '' }; }); if (all.length < 4) return toast('The quiz needs at least 4 movies'); const Q = [];
+  const three = (x, f) => shuf([...new Set(all.map(f).filter(v => v && v !== f(x)))]).slice(0, 3);
+  all.forEach(x => {
+    if (x.y) { const near = shuf([x.y - 3, x.y - 2, x.y - 1, x.y + 1, x.y + 2, x.y + 3].filter(v => v <= new Date().getFullYear())).slice(0, 3); Q.push([`What year did ${x.n} come out?`, String(x.y), near.map(String)]); }
+    const w = x.n.replace(/^the /i, '').replace(/\s*\d+$/, '').toLowerCase(); if (x.d && !x.d.toLowerCase().includes(w.split(' ')[0])) Q.push([`\u201c${x.d}\u201d Which one is this?`, x.n, three(x, v => v.n)]);
+    const o = shuf(all.filter(v => v.y > x.y)); if (x.y && o.length > 2) Q.push(['Which of these came out first?', x.n, o.slice(0, 3).map(v => v.n)]);
+    if (isEp(x.m)) { const c = showEps(x.m.show).filter(e => e.ready).length; if (c > 4) Q.push([`How many episodes of ${x.n} are in GlassReel?`, String(c), shuf([c - 4, c - 2, c + 3, c + 6]).slice(0, 3).map(String)]); }
+  });
+  const L = shuf(Q.filter(q => q[2].length === 3)).slice(0, 8), ov = funOv(''); let i = 0, ok = 0;
+  const next = () => {
+    if (i >= L.length) { const s = fStat(), best = s.quiz || 0; if (ok > best) s.quiz = ok; saveState(); fSet(ov, `<h2>${ok} of ${L.length} right</h2><p>${ok === L.length ? 'A perfect round!' : ok > best ? 'That\u2019s your best so far.' : 'Your best is ' + best + '.'}</p><div class="acts"><button class="btn pri" data-again>Play again</button></div>`); ov.querySelector('[data-again]').onclick = () => { closeOv(ov); openQuiz(); }; return; }
+    const [q, a, w] = L[i], o = shuf([a, ...w]); fSet(ov, `<p class="fdots" style="text-align:left">Question ${i + 1} of ${L.length}</p><p class="fqz" style="color:var(--ink)">${esc(q)}</p><div class="fans">${o.map((x, k) => `<button data-k="${k}">${esc(x)}</button>`).join('')}</div><p class="fcap" aria-live="polite">&nbsp;</p>`); ov._qa = a;
+    ov.querySelectorAll('[data-k]').forEach((b, k) => b.onclick = () => { const r = o[k] === a; if (r) ok++; i++; ov.querySelectorAll('[data-k]').forEach((e, j) => { e.disabled = true; if (o[j] === a) e.classList.add('ok'); else if (j === k) e.classList.add('bad'); }); ov.querySelector('.fcap').textContent = r ? 'Right!' : 'Not quite. It\u2019s ' + a; setTimeout(() => { if (ov.isConnected) next(); }, r ? 1000 : 1900); });
+  }; next();
+}
+
+// ---------- what should I watch: a mood and the time you have ----------
+const MOOD = [['any', 'Anything'], ['laugh', 'Make me laugh'], ['action', 'Action'], ['adv', 'Adventure'], ['calm', 'Easy and calm']], MOODT = [[/^dog man|^despicable|^the bad guys|^minions/i, 'laugh adv'], [/^curious george/i, 'laugh calm'], [/paddington/i, 'laugh calm adv'], [/ninjago/i, 'action adv'], [/bourne|iron man|batman|dark knight/i, 'action']];
+const moodOf = m => { const t = MOODT.find(x => x[0].test(fName(m))), g = String(m.genre || ''); return t ? t[1] : [/comedy|family|animat/i.test(g) && 'laugh', /action|thriller|war/i.test(g) && 'action', /advent|fantasy|sci/i.test(g) && 'adv', /document|romance|music/i.test(g) && 'calm'].filter(Boolean).join(' '); };
+function openMood() {
+  const ov = funOv(''); let md = 'any', tm = 0;
+  const draw = () => {
+    const d = stMap('done'), L = fPool().map(m => { const one = lenOf(m), n = isEp(m) && tm && one ? Math.max(1, Math.min(showEps(m.show).filter(x => x.ready).length, Math.floor(tm * 60 / one))) : 1; return { m, n, t: one * n }; }).filter(x => (md === 'any' || moodOf(x.m).split(' ').includes(md)) && (!tm || (x.t && x.t <= tm * 60 + 120))).sort((a, b) => !!d[a.m.id] - !!d[b.m.id] || b.t - a.t);
+    const y = ov.scrollTop; fSet(ov, `<h2>What should I watch?</h2><h3 style="margin-top:14px">I feel like</h3>${chipRow('md', MOOD, md)}<h3>I have</h3>${chipRow('tm', [[0, 'All night'], [30, '30 min'], [60, '1 hour'], [95, '1.5 hours'], [120, '2 hours']], tm)}<h3>${L.length ? 'These fit' : 'Nothing fits'}</h3>${L.length ? `<div class="fhits">${L.map(x => `<button data-id="${esc(x.m.id)}"><span${fBg(x.m)}></span>${esc(fName(x.m))}<small>${x.t ? (isEp(x.m) ? x.n + (x.n === 1 ? ' episode, ' : ' episodes, ') : '') + 'ends ' + clockIn(x.t) : ''}</small></button>`).join('')}</div>` : '<p>Try another mood or more time.</p>'}`); ov.scrollTop = y;
+    ov.querySelectorAll('[data-md]').forEach(b => b.onclick = () => { md = b.dataset.md; draw(); }); ov.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { tm = +b.dataset.tm; draw(); }); ov.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { closeOv(ov); openDetail(b.dataset.id); });
+  }; draw();
+}
+
+// ---------- series progress ----------
+function openProgress() {
+  const d = stMap('done'), pr = S.st.prog[S.pid] || {}, shows = [...new Set(visible(S.movies.filter(m => isEp(m) && m.ready && !m.short)).map(m => m.show))];
+  const L = shows.map(s => { const e = showEps(s).filter(x => x.ready), left = e.filter(x => !d[x.id]), t = left.reduce((a, x) => a + Math.max(0, lenOf(x) - ((pr[x.id] || {}).t || 0)), 0); return { s, e, n: e.length - left.length, t }; }).sort((a, b) => b.n / b.e.length - a.n / a.e.length);
+  const ov = funOv(`<h2>Series progress</h2><p>How far you are in each one.</p>${L.length ? L.map((x, i) => `<div class="fsp"><span${fBg(x.e[0])}></span><b>${esc(x.s)}<small>${x.n} of ${x.e.length} watched${x.n < x.e.length ? ', about ' + fDur(x.t) + ' left' : ', all done'}</small></b><button class="btn ${i ? 'gl' : 'pri'} sm" data-s="${i}">${x.n === x.e.length ? 'Open' : x.n ? 'Continue' : 'Start'}</button><i role="img" aria-label="${Math.round(x.n / x.e.length * 100)} percent"><u style="width:${x.n / x.e.length * 100}%"></u></i></div>`).join('') : '<p>No series yet.</p>'}`);
+  ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const x = L[+b.dataset.s], n = showNext(x.s); closeOv(ov); if (n && x.n < x.e.length) play(n); else openSeries(x.s); });
+}
+
+// ---------- diary: your own stars and notes, only on your profile ----------
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.500.900-4.800 4.500 1.200 6.500L12 17.300l-5.800 3.200 1.200-6.500L2.600 9.500l6.500-.900z"/></svg>';
+const dKey = m => isEp(m) ? 's:' + m.show : m.id, dStars = n => n ? `<span class="fst" role="img" aria-label="${n} of 5 stars">${STAR.repeat(n)}</span>` : '';
+const dBtn = m => { const e = stMap('diary')[dKey(m)]; return e && e.s ? `<svg viewBox="0 0 24 24" fill="#ffc53d"><path d="M12 2.600l2.900 6 6.500.900-4.800 4.500 1.200 6.500L12 17.300l-5.800 3.200 1.200-6.500L2.600 9.500l6.500-.900z"/></svg>You: ${e.s} of 5` : e ? 'Your note' : 'Rate'; };
+function editDiary(m, after) {
+  const D = stMap('diary'), k = dKey(m), e = D[k] || {}; let s = e.s || 0; const ov = funOv(`<h2>${esc(fName(m))}</h2><p>Only you see this.</p><div class="fstr" role="group" aria-label="Stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-label="${i} ${i === 1 ? 'star' : 'stars'}">${STAR}</button>`).join('')}</div><textarea class="input" rows="4" maxlength="400" placeholder="What did you think?" aria-label="Your note">${esc(e.n || '')}</textarea><div class="acts"><button class="btn pri" data-ok>Save</button>${D[k] ? '<button class="btn gl" data-rm>Remove</button>' : ''}</div>`, 480);
+  const show = () => ov.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('on', +b.dataset.s <= s); b.setAttribute('aria-pressed', +b.dataset.s === s); }); show(); ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s = +b.dataset.s === s ? 0 : +b.dataset.s; show(); });
+  ov.querySelector('[data-ok]').onclick = () => { const n = ov.querySelector('textarea').value.trim(); if (!s && !n) { toast('Pick some stars or write a note'); return; } D[k] = { s, n, t: Date.now(), m: fName(m) }; const ks = Object.keys(D); if (ks.length > 200) delete D[ks.sort((a, b) => D[a].t - D[b].t)[0]]; saveState(); closeOv(ov); toast('Saved in your diary'); if (after) after(); };
+  const rm = ov.querySelector('[data-rm]'); if (rm) rm.onclick = () => { delete D[k]; saveState(); closeOv(ov); if (after) after(); };
+}
+function openDiary() {
+  const ov = funOv(''), draw = () => { const D = stMap('diary'), L = Object.entries(D).sort((a, b) => b[1].t - a[1].t).map(([k, e]) => ({ e, m: k.startsWith('s:') ? showEps(k.slice(2))[0] : movieById(k) })).filter(x => x.m && visible([x.m]).length); fSet(ov, `<h2>Movie diary</h2><p>${L.length ? 'Your stars and notes, newest first.' : 'Nothing here yet. Open a movie or series and tap Rate.'}</p>${L.map((x, i) => `<button class="fdi" data-i="${i}"><span${fBg(x.m)}></span><div><b>${esc(x.e.m)}</b>${dStars(x.e.s)}<p>${x.e.n ? esc(x.e.n) + '<br>' : ''}${new Date(x.e.t).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })}</p></div></button>`).join('')}`); ov.querySelectorAll('[data-i]').forEach(b => b.onclick = () => editDiary(L[+b.dataset.i].m, draw)); }; draw();
+}
+
+// ---------- lock a movie or series with the parent PIN ----------
+const lKey = m => isEp(m) ? 's:' + m.show : m.id, LKS = () => S.st.lock = S.st.lock && typeof S.st.lock === 'object' ? S.st.lock : {}, isLocked = m => !!(S.st && S.st.parentPin && LKS()[lKey(m)]);
+let LOK = '';
+async function toggleLock(m, b) {
+  const k = lKey(m), L = LKS(); if (!S.st.parentPin) { toast('Pick a parent PIN first'); await setParentPin(); if (!S.st.parentPin) return; } else if (!await parentOk(L[k] ? 'Enter the parent PIN to unlock this.' : 'Enter the parent PIN to lock this.')) return;
+  if (L[k]) delete L[k]; else L[k] = 1; saveState(); if (b) b.innerHTML = lockBtn(m); toast(fName(m) + (L[k] ? ' now needs the PIN' : ' is unlocked'));
+}
+const lockBtn = m => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="${isLocked(m) ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.600-1.700'}"/></svg>${isLocked(m) ? 'Locked' : 'Lock'}`;
+const _playLock = play;
+play = function (m, forceWeb) { if (m && isLocked(m) && LOK !== lKey(m)) { parentOk('This one is locked. Enter the parent PIN to watch it.').then(ok => { if (ok) { LOK = lKey(m); play(m, forceWeb); } }); return; } if (m && LOK && LOK !== lKey(m)) LOK = ''; return _playLock(m, forceWeb); };
+const _closeLock = closePlayer; closePlayer = function () { LOK = ''; REP.off(); BRK.s = 0; return _closeLock(); };
+
+// ---------- repeat a part ----------
+const REP = { a: -1, b: -1, off() { REP.a = REP.b = -1; REP.show(); }, show() { const L = document.querySelector('.psL'); if (!L) return; let e = $('#psRep'); if (REP.a < 0 || !vid.duration) { if (e) e.remove(); return; } if (!e) { e = document.createElement('i'); e.id = 'psRep'; L.insertBefore(e, $('#psKnob')); } e.style.left = REP.a / vid.duration * 100 + '%'; e.style.width = Math.max(.6, ((REP.b < 0 ? vid.currentTime : REP.b) - REP.a) / vid.duration * 100) + '%'; } };
+vid.addEventListener('timeupdate', () => { if (REP.a < 0) return; if (REP.b > 0 && (vid.currentTime >= REP.b || vid.currentTime < REP.a - 1.5) && !SCRUB.drag) vid.currentTime = REP.a; else if (REP.b < 0) REP.show(); }); vid.addEventListener('emptied', () => REP.off());
+const repHtml = () => `<h4>Repeat a part</h4><div class="np-cs">${REP.a < 0 ? '<button type="button" class="np-c" data-rep="a">Start here</button>' : REP.b < 0 ? `<button type="button" class="np-c" aria-pressed="true" data-rep="b">End here (from ${fmtT(REP.a)})</button><button type="button" class="np-c" data-rep="x">Cancel</button>` : `<button type="button" class="np-c" aria-pressed="true" data-rep="x">Stop repeating ${fmtT(REP.a)} to ${fmtT(REP.b)}</button>`}</div>`;
+function repAct(k) { const t = vid.currentTime; if (k === 'a') { REP.a = t; REP.b = -1; toast('Now go to where it should end'); } else if (k === 'b') { if (t < REP.a + 1) { toast('The end has to be after ' + fmtT(REP.a)); return; } REP.b = Math.min(t, (vid.duration || 1e9) - .5); vid.currentTime = REP.a; vid.play().catch(() => {}); toast('Repeating this part'); } else REP.off(); REP.show(); }
+
+// ---------- break reminder ----------
+const BRK = { s: 0, at: 0, p: 0 };
+vid.addEventListener('timeupdate', () => { const n = Date.now(), d = (n - BRK.at) / 1000; BRK.at = n; if (vid.paused || d <= 0 || d > 4 || !P.m || P.wait) return; BRK.s += d; if (+SET.brk > 0 && BRK.s >= SET.brk * 60) brkNow(); });
+vid.addEventListener('pause', () => { BRK.p = Date.now(); }); vid.addEventListener('play', () => { if (BRK.p && Date.now() - BRK.p > 300000) BRK.s = 0; });
+function brkNow() { BRK.s = 0; vid.pause(); const ov = funOv(`<h2>Time for a short break</h2><p>You\u2019ve been watching for ${SET.brk} minutes. Stand up, stretch and look at something far away.</p><div class="acts"><button class="btn pri" data-k>Keep watching</button><button class="btn gl" data-q>Stop for now</button></div>`, 460); try { raiseTop(); } catch {} ov.querySelector('[data-k]').onclick = () => { closeOv(ov); vid.play().catch(() => {}); }; ov.querySelector('[data-q]').onclick = () => { closeOv(ov); closePlayer(); }; if (TV) ov.querySelector('[data-k]').focus(); }
+
+// ---------- keyboard shortcuts ----------
+const HOTKEYS = [['Space', 'Play or pause'], ['\u2190  \u2192', 'Back or forward 10 seconds'], ['\u2191  \u2193', 'Louder or quieter'], ['M', 'Sound off or on'], ['F', 'Full screen'], ['N', 'Next one'], ['0 to 9', 'Jump to that part of the video'], ['/', 'Search'], ['?', 'Show this list']];
+function openKeys() { funOv(`<h2>Keyboard shortcuts</h2><div class="fkey">${HOTKEYS.map(([k, t]) => `<kbd>${k}</kbd><span>${t}</span>`).join('')}</div>`, 460); try { if (!$('#player').hidden) raiseTop(); } catch {} }
+if (!TV) document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || topOv() || $('#app').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range') return; const k = e.key, on = !playerEl.hidden && !MINI.on && P.m && !P.wait; let hit = true;
+  if (k === '?') openKeys(); else if (!on) { if (k === '/' && playerEl.hidden && !S.offline) { setView('search'); setTimeout(() => { const q = $('#qIn'); if (q) q.focus(); }, 120); } else hit = false; }
+  else if (k === 'n') { if (!$('#pNext').hidden) $('#pNext').click(); } else if (/^\d$/.test(k) && vid.duration) vid.currentTime = vid.duration * k / 10; else hit = false;
+  if (hit) { e.preventDefault(); if (on) idle(); }
+}, true);
+Object.assign(FUN, { fmem: openMemory, fpz: openPuzzle, fquiz: openQuiz, fmood: openMood, fprog: openProgress, fdiary: openDiary, fkeys: openKeys });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.sets [data-act]'); if (!b) return; const a = b.dataset.act; if (FUN[a]) FUN[a](); else if (a.startsWith('lim:')) openLimits(a.slice(4)); else if (a === 'svrnow') setTimeout(svrStart, 60); });
 
 
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 148; // filled in when published
+const UI_V = 149; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
