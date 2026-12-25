@@ -839,6 +839,22 @@ html.tv #app>.nav #adminBtn:not(:focus){background:none!important;border-color:t
 html:not([data-barw]) body #tabbar>button span{display:none!important}
 @media(max-width:760px){html:not([data-barw]):not(.tv) body #tabbar{height:calc(60px + var(--sab))!important}html:not([data-barw]) body #tabbar>button{height:46px;padding:0!important;align-content:center}html:not([data-barw]) body #tabbar>button svg{width:58px!important;height:38px!important;padding:6px 16px;border-radius:19px}}
 @media(min-width:761px){html[data-ui="cinema"]:not([data-barw]):not(.tv) body #tabbar{width:76px;left:20px}html[data-ui="cinema"]:not([data-barw]):not(.tv) body #tabbar>button{min-height:min(54px,calc(9*var(--vh)));padding:0!important}html[data-ui="cinema"]:not([data-barw]):not(.tv) body #tabbar>button svg{width:27px;height:27px}}
+/* ===== bottom bar: a floating piece of liquid glass with a drop you slide with your finger ===== */
+html:not(.tv):not(#a) body #tabbar{touch-action:none;-webkit-user-select:none;user-select:none;isolation:isolate;-webkit-tap-highlight-color:transparent;background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 36%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.16)),color-mix(in srgb,var(--bg) 46%,transparent)!important;-webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.08)!important;backdrop-filter:blur(20px) saturate(1.9) brightness(1.08)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 2px rgba(255,255,255,.2),inset 0 -10px 22px rgba(255,255,255,.05),0 14px 40px rgba(0,0,0,.5)!important}
+@media(max-width:760px){
+ html:not(.tv):not(#a) body #tabbar{left:max(14px,calc(calc(50*var(--vw)) - 300px))!important;right:max(14px,calc(calc(50*var(--vw)) - 300px))!important;bottom:calc(10px + var(--sab))!important;height:64px!important;padding:5px!important;border-radius:32px!important}
+ html[data-barw]:not(.tv):not(#a) body #tabbar{height:72px!important;border-radius:36px!important}
+ html:not(.tv):not(#a) body #tabbar>button{height:100%!important;align-content:center!important;padding:0!important}
+}
+html:not(.tv):not(#a) body #tabbar>button{position:relative;z-index:1;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--ink) 86%,transparent)!important}
+html:not(.tv):not(#a) body #tabbar>button svg{background:none!important;filter:none!important;color:inherit!important;transition:transform .22s cubic-bezier(.3,1.5,.5,1)!important}
+html:not(.tv):not(#a) body #tabbar:not(.sl)>button[aria-current=true],html:not(.tv):not(#a) body #tabbar>button.on{color:var(--on-acc,#fff)!important}
+html:not(.tv):not(#a) body #tabbar.sl>button.on svg{transform:scale(1.24)!important}
+#lens{position:absolute;left:0;top:0;z-index:0;border-radius:99px;pointer-events:none;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc) 44%,color-mix(in srgb,var(--acc) 80%,#000));box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 2px 2px rgba(255,255,255,.6),inset 0 -3px 7px rgba(255,255,255,.2),0 5px 18px color-mix(in srgb,var(--acc) 42%,transparent)}
+#lens::before{content:"";position:absolute;left:14%;right:14%;top:3px;height:34%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.5),transparent)}
+#lens::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transform:scale(1);background:radial-gradient(90% 70% at 50% 116%,rgba(255,255,255,.55),transparent 62%),linear-gradient(165deg,rgba(255,255,255,.34),transparent 45%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),inset 0 3px 6px rgba(255,255,255,.4),0 10px 26px rgba(0,0,0,.4);transition:opacity .16s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+#tabbar.sl #lens::after{opacity:1;transform:scale(1.07,1.16)}
+@media(max-width:760px){.view,#main{scroll-padding-bottom:100px}}
 .lnk{border:0;background:none;color:var(--mute,#a5a5b3);font:600 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 10px;cursor:pointer}
 .pfe{padding:26px 22px 24px}.pfe h2{margin:0 50px 18px 0;font-size:26px}.pfe h4,.sets h4{margin:24px 2px 10px;font:600 14px Inter,system-ui,sans-serif;color:var(--mute,#a5a5b3)}.pfh{display:flex;gap:16px;align-items:center}.pfh .f{flex:1;min-width:0}.pfh .input{width:100%}
 .pfa{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.pfa button,.pfu{aspect-ratio:1;border:0;border-radius:28%;display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}.pfu{background:rgba(127,127,127,.16);color:var(--ink);align-content:center;gap:2px;font:600 12px Inter,system-ui,sans-serif}.pfu svg{width:24px;height:24px}
@@ -928,6 +944,16 @@ html.tv .fun button:focus,html.tv .flock button:focus{outline:3px solid var(--in
 html.tv[data-text=large] #links button{padding-left:11px!important;padding-right:11px!important}html.tv[data-text=large] #links{gap:2px!important}
 html[data-text=small] .p8 .cst{font-size:9px;letter-spacing:-.01em}
 @media(max-width:599px){html[data-text=small] .p8{grid-template-columns:repeat(5,minmax(0,1fr))!important}html[data-text=large] .p8{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* phones: bigger posters. Medium shows 3 across, Small 4, Large 2 */
+@media(max-width:599px){
+ html:not(.tv):not(#a) .p8,html:not(.tv):not(#a) .grid,html:not(.tv):not(#a)[data-layout="grid"] .row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 10px!important;padding-left:16px!important;padding-right:16px!important}
+ html[data-text=small]:not(.tv):not(#a) .p8,html[data-text=small]:not(.tv):not(#a) .grid,html[data-text=small]:not(.tv):not(#a)[data-layout="grid"] .row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html[data-text=large]:not(.tv):not(#a) .p8,html[data-text=large]:not(.tv):not(#a) .grid,html[data-text=large]:not(.tv):not(#a)[data-layout="grid"] .row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html:not(.tv):not(#a) :is(.p8,.grid) .mc{width:100%!important;padding:0!important;margin:0!important}
+ html:not(.tv):not(#a):not([data-layout="grid"]) body .row .mc:not(.top){flex:0 0 calc(41*var(--vw))!important;width:calc(41*var(--vw))!important}
+ html[data-text=small]:not(.tv):not(#a):not([data-layout="grid"]) body .row .mc:not(.top){flex:0 0 calc(33*var(--vw))!important;width:calc(33*var(--vw))!important}
+ html[data-text=large]:not(.tv):not(#a):not([data-layout="grid"]) body .row .mc:not(.top){flex:0 0 calc(52*var(--vw))!important;width:calc(52*var(--vw))!important}
+}
 </style>
 </head>
 <body>
@@ -2762,7 +2788,33 @@ function paintBar(v, avail) {
   placeBar();
 }
 const barHidden = k => { const b = $(`#tabbar [data-go="${k}"]`); return !b || getComputedStyle(b).display === 'none'; };
-function placeBar() { const m = $('#barMore'); if (m) m.setAttribute('aria-current', S.view !== 'search' && !!$(`#tabbar [data-go="${S.view}"]`) && barHidden(S.view)); }
+// the drop under the icon you're on; hold and slide it along the bar, let go to open that page
+const LENS = { el: null, r: null, id: null, on: null, eat: 0 };
+const barKey = b => b ? b.dataset.go || b.id : '';
+const barBtns = () => [...document.querySelectorAll('#tabbar>button')].filter(b => b.offsetWidth);
+function lensBox(b) { const tb = $('#tabbar'), t = tb.getBoundingClientRect(), q = b.getBoundingClientRect(), z = t.width / (tb.offsetWidth || 1) || 1, row = t.width > t.height; const w = q.width / z, h = q.height / z, W = row ? Math.min(w - 4, 88) : w, H = row ? h : Math.min(h, 62); return { x: (q.left - t.left) / z - tb.clientLeft + tb.scrollLeft + (w - W) / 2, y: (q.top - t.top) / z - tb.clientTop + tb.scrollTop + (h - H) / 2, w: W, h: H, z, row }; }
+function lensPut(o, how) {
+  const e = LENS.el, p = LENS.r, T = q => `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; e.style.width = o.w + 'px'; e.style.height = o.h + 'px'; e.style.transform = T(o); LENS.r = o; e.getAnimations().forEach(a => a.cancel());
+  if (how && p && SET.motion !== 'reduced' && (Math.abs(p.x - o.x) > 1 || Math.abs(p.y - o.y) > 1)) { const s = Math.min(.3, Math.hypot(p.x - o.x, p.y - o.y) / 500); e.animate([{ transform: T(p), width: p.w + 'px' }, { transform: T({ x: (p.x * .3 + o.x * .7), y: p.y * .3 + o.y * .7 }) + (o.row ? ` scale(${1 + s},${1 - s * .4})` : ` scale(${1 - s * .4},${1 + s})`), offset: .55 }, { transform: T(o), width: o.w + 'px' }], { duration: how, easing: 'cubic-bezier(.3,.9,.3,1)' }); }
+}
+function placeLens(how) {
+  const tb = $('#tabbar'); if (!tb || TV) return; if (!LENS.el) { LENS.el = document.createElement('i'); LENS.el.id = 'lens'; LENS.el.setAttribute('aria-hidden', 'true'); } if (LENS.el.parentNode !== tb) tb.prepend(LENS.el); if (LENS.id !== null) return;
+  const b = barBtns().find(x => x.getAttribute('aria-current') === 'true'); LENS.el.hidden = !b; if (b) lensPut(lensBox(b), how); else LENS.r = null;
+}
+{
+  const tb = $('#tabbar'), near = e => { const l = barBtns(), t = tb.getBoundingClientRect(), row = t.width > t.height; let k = null, d = 1e9; l.forEach(b => { const q = b.getBoundingClientRect(), v = row ? Math.abs(e.clientX - (q.left + q.right) / 2) : Math.abs(e.clientY - (q.top + q.bottom) / 2); if (v < d) { d = v; k = b; } }); return k; };
+  const far = e => { const t = tb.getBoundingClientRect(); return e.clientY < t.top - 90 || e.clientY > t.bottom + 90 || e.clientX < t.left - 90 || e.clientX > t.right + 90; };
+  const mark = b => { if (LENS.on === b) return; if (LENS.on) { LENS.on.classList.remove('on'); if (b) { try { navigator.vibrate && navigator.vibrate(8); } catch {} } } LENS.on = b; if (b) b.classList.add('on'); };
+  const follow = (e, how) => { const b = near(e); if (!b) return; const o = lensBox(b), l = barBtns(), a = lensBox(l[0]), z = lensBox(l[l.length - 1]), t = tb.getBoundingClientRect(); if (o.row) o.x = Math.max(a.x, Math.min(z.x, (e.clientX - t.left) / o.z - o.w / 2)); else o.y = Math.max(a.y, Math.min(z.y, (e.clientY - t.top) / o.z + tb.scrollTop - o.h / 2)); LENS.el.hidden = false; lensPut(o, how); mark(b); };
+  const end = go => { const b = LENS.on; LENS.id = null; tb.classList.remove('sl'); mark(null); if (go && b) { LENS.eat = Date.now(); const k = barKey(b), cur = b.getAttribute('aria-current') === 'true'; if (k !== 'barMore' && !cur) { barBtns().forEach(x => x.setAttribute('aria-current', x === b)); } placeLens(260); b.click(); } else placeLens(260); };
+  tb.addEventListener('pointerdown', e => { if (LENS.id !== null || e.button > 0 || !barBtns().length) return; LENS.id = e.pointerId; try { tb.setPointerCapture(e.pointerId); } catch {} tb.classList.add('sl'); follow(e, 220); });
+  tb.addEventListener('pointermove', e => { if (e.pointerId !== LENS.id) return; if (far(e)) { if (LENS.on) { mark(null); const b = barBtns().find(x => x.getAttribute('aria-current') === 'true'); if (b) lensPut(lensBox(b), 220); } return; } follow(e, LENS.on ? 0 : 160); });
+  tb.addEventListener('pointerup', e => { if (e.pointerId === LENS.id) end(!far(e)); }); tb.addEventListener('pointercancel', e => { if (e.pointerId === LENS.id) end(false); });
+  // the finger's own click comes right after; the page is already opening
+  window.addEventListener('click', e => { if (e.isTrusted && e.detail > 0 && Date.now() - LENS.eat < 350) { LENS.eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+  if (window.ResizeObserver) new ResizeObserver(() => placeLens()).observe(tb);
+}
+function placeBar() { const m = $('#barMore'); if (m) m.setAttribute('aria-current', S.view !== 'search' && !!$(`#tabbar [data-go="${S.view}"]`) && barHidden(S.view)); placeLens(LENS.r ? 320 : 0); }
 window.addEventListener('resize', placeBar);
 function openBarMore(l, at) {
   const shown = k => at ? !!$(`#links [data-go="${k}"]:not([hidden])`) || k === 'search' : !barHidden(k);
@@ -3363,7 +3415,7 @@ $('#main').addEventListener('click', async e => {
   if (d.pg !== undefined) { S.setPg = d.pg; drawSettings(setWide()); if (!setWide()) window.scrollTo(0, 0); else if (TV) { const f = $('#main .spage button'); if (f && KEYS) f.focus({ preventScroll: true }); } return; }
   if (d.tog) {
     SET[d.tog] = SET[d.tog] === false ? true : !SET[d.tog]; saveSet(); b.setAttribute('aria-checked', !!SET[d.tog]);
-    if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'barWords') document.documentElement.toggleAttribute('data-barw', SET.barWords); if (d.tog === 'shortsTab' || d.tog === 'tube') setView('account'); return;
+    if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'barWords') document.documentElement.toggleAttribute('data-barw', SET.barWords), placeLens(); if (d.tog === 'shortsTab' || d.tog === 'tube') setView('account'); return;
   }
   if (d.pick) {
     if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' || d.pick === 'saver' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
@@ -5844,7 +5896,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 boot();
 
 // Updates put themselves in: at once while the app is in the background, otherwise when nothing has been touched for a moment. Never during a movie or while typing.
-const UI_V = 147; // filled in when published
+const UI_V = 148; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(),
   ready() { const a = document.activeElement; return $('#player').hidden && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
   now() { const g = this.go; this.go = null; try { stopAllVideo(); } catch {} g(); },
