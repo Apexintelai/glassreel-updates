@@ -2508,9 +2508,13 @@ function lockOut() {
   return p;
 }
 async function boot() {
-  if (SERVERLESS) { if (!FB.has()) { S.libMode = false; showAuth(); return; } while (!(await enterLibMode())) {
+  if (SERVERLESS) { if (!FB.has()) { S.libMode = false; showAuth(); return; } let tr = 0; while (!(await enterLibMode())) {
     if (S1.code === 403 && !IS_DESKTOP) { if (await lockOut() === 'out') return; continue; }
-    else await ask('Can\u2019t load your movies', 'Check your internet connection, then try again.', 'Try again', null);
+    else if (tr++ < 3) await new Promise(d => setTimeout(d, [600, 1500, 3000][tr - 1])); // a short blip fixes itself, nothing to tap
+    else { // and it keeps trying behind the message too
+      const again = () => { const b = document.querySelector('.ov .acts [data-a="1"]'); if (b) b.click(); }, t = setInterval(again, 10000); addEventListener('online', again);
+      await ask('Can\u2019t load your movies', 'Check your internet connection. GlassReel keeps trying by itself.', 'Try again', null); clearInterval(t); removeEventListener('online', again);
+    }
   } return; }
   if (IS_FILE && !S.base) { return connect(); }
   if (!S.token) { try { await api('/api/info'); } catch (e) { if ((e.net || e.status >= 500) && await enterLibMode()) return; } showAuth(); return; }
@@ -2731,7 +2735,7 @@ function profDialog(p) {
       ov.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cur.col)); ov.querySelectorAll('[data-km]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.km === cur.max));
       q('#pfK').setAttribute('aria-checked', cur.kids); q('#pfKB').hidden = !cur.kids; const u = q('.pfu'); if (u) u.classList.toggle('on', !!cur.pic);
     };
-    draw(); if (!p && !TV) setTimeout(() => q('#pfN').focus(), 50);
+    draw(); if (!p && !TV) setTimeout(() => { const n = q('#pfN'); if (n) n.focus(); }, 50);
     ov.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { cur.av = +b.dataset.av; cur.pic = ''; draw(); }); ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cur.col = b.dataset.c; draw(); });
     ov.querySelectorAll('[data-km]').forEach(b => b.onclick = () => { cur.max = +b.dataset.km; draw(); }); q('#pfK').onclick = () => { cur.kids = !cur.kids; draw(); };
     const f = q('#pfPic'); if (f) f.onchange = async e => { const x = e.target.files && e.target.files[0]; if (!x) return;
@@ -3325,8 +3329,20 @@ function renderHome(main, readyAll) {
   nbWire();
 }
 
+// when a page is only drawn again, rows you slid sideways stay where they were, and on TV the same poster stays picked
+const KP = { v: '' };
+function keepPlace(main) {
+  const same = KP.v === S.view; KP.v = S.view; if (!same) return;
+  const rows = [...main.querySelectorAll('.row[id],.chips')].map((r, i) => [r.id || i, r.scrollLeft]).filter(x => x[1] > 0), a = document.activeElement;
+  let f = null; if (a && a !== main && main.contains(a)) { const k = ['data-m', 'data-cs', 'data-play', 'data-nb', 'data-go', 'data-hcat', 'data-ht'].find(x => a.hasAttribute(x)), r = a.closest('[id]'); if (k) f = [r && r !== main ? '#' + CSS.escape(r.id) + ' ' : '', `[${k}="${CSS.escape(a.getAttribute(k))}"]`]; }
+  if (!rows.length && !f) return;
+  queueMicrotask(() => { // before anything is painted
+    const ch = main.querySelectorAll('.row[id],.chips'); rows.forEach(([id, x]) => { const r = typeof id === 'string' ? document.getElementById(id) : ch[id]; if (r) r.scrollTo({ left: x, behavior: 'instant' }); });
+    if (f && (!document.activeElement || document.activeElement === document.body)) { const e = main.querySelector(f[0] + f[1]) || main.querySelector(f[1]); if (e) e.focus({ preventScroll: true }); }
+  });
+}
 function render() {
-  const main = $('#main'); const v = S.view;
+  const main = $('#main'); const v = S.view; keepPlace(main);
   const readyAll = visible(S.movies.filter(m => m.ready && !m.short));
   const ready = SET.hideDone && v !== 'list' ? readyAll.filter(m => !isDone(m.id)) : readyAll;
   if (v === 'home') {
@@ -5462,7 +5478,7 @@ function renderSearch(main, readyAll) {
   $('#qIn').onkeydown = e => { if (e.key === 'Enter') { addRecentQ(S.q); e.target.blur(); } };
   $('#qX').onclick = () => { S.q = ''; $('#qIn').value = ''; draw(); $('#qIn').focus(); };
   $('#qRes').addEventListener('click', e => { if (S.q && e.target.closest('[data-m]')) addRecentQ(S.q); }, true);
-  draw(); if (!TV) setTimeout(() => $('#qIn').focus(), 50);
+  draw(); if (!TV) setTimeout(() => { const q = $('#qIn'); if (q) q.focus(); }, 50);
 }
 // ---------- Continue Watching menu: remove from row, hide from history, rate, info ----------
 function cwMenu(anchor, m) {
@@ -6311,7 +6327,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 156; // filled in when published
+const UI_V = 157; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
