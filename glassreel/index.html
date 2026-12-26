@@ -997,6 +997,23 @@ html[data-car] .np-c,html[data-car] .sch button{min-height:52px;font-size:16px}
  html[data-text=small]:not(.tv):not(#a):not([data-layout="grid"]) body .row .mc:not(.top){flex:0 0 calc(33*var(--vw))!important;width:calc(33*var(--vw))!important}
  html[data-text=large]:not(.tv):not(#a):not([data-layout="grid"]) body .row .mc:not(.top){flex:0 0 calc(52*var(--vw))!important;width:calc(52*var(--vw))!important}
 }
+/* ---- 155: tidy movie page, episode pictures, New & Hot ---- */
+.fold{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:14px;border-top:1px solid rgba(127,127,127,.22)}.fold[hidden],.foldb[hidden]{display:none!important}.fold .btn{min-height:46px}
+.dacts .btn{position:relative}@media(min-width:601px){html:not(.tv) .dacts{gap:8px}html:not(.tv) .dacts .btn{padding-left:14px;padding-right:15px}}
+@media(max-width:600px){.dacts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}.dacts>#dPlay,.dacts>#sPlay{grid-column:1/-1;min-height:52px;font-size:17px;justify-content:center}
+ .dacts>.btn.gl{flex-direction:column;gap:5px;min-height:64px;padding:8px 2px;border-radius:18px;font-size:13px;line-height:1.2;justify-content:center;white-space:nowrap}.dacts>.btn.gl svg{width:22px;height:22px;margin:0}.dacts .plus-tag{position:absolute;top:-7px;right:2px}.sacts.dacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fold{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fold .btn{justify-content:flex-start;padding:0 14px;font-size:14.500px;min-width:0;white-space:normal;text-align:left;line-height:1.2}}
+.ep-row{padding:8px;gap:14px;border-radius:18px}.ep-row.nx{border-color:var(--acc);background:rgba(255,255,255,.1)}.ep-p{position:relative;flex:none;width:clamp(116px,26%,176px);aspect-ratio:16/9;border-radius:12px;overflow:hidden}.ep-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep-p .ep-bar{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(0,0,0,.6)}.ep-p .ep-bar u{background:var(--acc)}.ep-ok{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.72);display:grid;place-items:center;color:#fff}.ep-ok svg{width:14px;height:14px}
+.ep-row .ep-t b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}.ep-t small{color:var(--mute);font-size:14px}
+/* bottom bar: Small never shrinks it, and tablets get a bigger one */
+@media(max-width:760px){html:not(.tv):not(#a) body #tabbar{--bz:calc(max(1,var(--z,1))/var(--z,1));height:calc(64px*var(--bz))!important;border-radius:calc(32px*var(--bz))!important;left:max(14px,calc(50*var(--vw) - 300px*var(--bz)))!important;right:max(14px,calc(50*var(--vw) - 300px*var(--bz)))!important}html[data-barw]:not(.tv):not(#a) body #tabbar{height:calc(74px*var(--bz))!important;border-radius:calc(37px*var(--bz))!important}
+ html:not(.tv):not(#a):not([data-barw]) body #tabbar>button svg{width:calc(58px*var(--bz))!important;height:calc(38px*var(--bz))!important;padding:calc(6px*var(--bz)) calc(16px*var(--bz))!important}html[data-barw]:not(.tv):not(#a) body #tabbar>button{font-size:calc(12px*var(--bz))!important}}
+@media(max-width:760px) and (min-width:600px){html:not(.tv):not(#a) body #tabbar{height:calc(80px*var(--bz))!important;border-radius:calc(40px*var(--bz))!important;padding:6px!important;left:max(20px,calc(50*var(--vw) - 350px*var(--bz)))!important;right:max(20px,calc(50*var(--vw) - 350px*var(--bz)))!important;bottom:calc(16px + var(--sab))!important}html[data-barw]:not(.tv):not(#a) body #tabbar{height:calc(88px*var(--bz))!important;border-radius:calc(44px*var(--bz))!important}
+ html:not(.tv):not(#a):not([data-barw]) body #tabbar>button svg{width:calc(74px*var(--bz))!important;height:calc(50px*var(--bz))!important;padding:calc(9px*var(--bz)) calc(21px*var(--bz))!important}html[data-barw]:not(.tv):not(#a) body #tabbar>button{font-size:calc(14px*var(--bz))!important}}
+@media(max-width:760px) and (min-width:600px){html:not(.tv) body #app{padding-bottom:calc(128px + var(--sab))}html:not(.tv) body #toast,html:not(.tv) body #player.mini{bottom:calc(124px + var(--sab))}}
+@media(max-width:380px){.dacts>.btn.gl{font-size:12px;letter-spacing:-.02em;padding:8px 0}.ep-row{gap:10px}.ep-row .ep-p{width:104px}}
+.rcont{margin-bottom:0}.hot.hcs{display:block}.hcs .himg{display:block;width:100%;border:0;padding:0;position:relative;overflow:hidden;cursor:pointer}.hcs .himg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hcs .himg.tp img{object-position:50% 18%}.hcs .hrow .btn{flex:none}
 </style>
 </head>
 <body>
@@ -2935,7 +2952,7 @@ function soonList() {
 }
 // one of yours, one on the way, one of yours...
 let TOP_BANNER = 'Iron Man 2'; // always the first banner on Home
-function topFirst(l) { l = l.filter(x => !x.cs || (artOf(x) || {}).w); const m = l.find(x => x.title === TOP_BANNER); return m ? [m].concat(l.filter(x => x !== m)) : l; }
+function topFirst(l) { l = l.filter(x => !x.cs || (artOf(x) || {}).w); const m = l.find(x => x.title === TOP_BANNER), v = l.filter(x => x.cs && x !== m && TRAIL[x.title]); return (m ? [m] : []).concat(v, l.filter(x => x !== m && !v.includes(x))); }
 function soonMix(list) { const t = SOON_TOP.map(n => soonList().find(x => x.title === n)).filter(Boolean), out = []; list.forEach(m => { out.push(m); if (t.length) out.push(t.shift()); }); return out.concat(t); }
 const TRAIL = {}; // title -> trailer, filled from the live list
 const csCard = x => `<button class="mc cs" data-cs="${esc(x.title)}" aria-label="${esc(x.title)}, coming soon${TRAIL[x.title] ? ', watch the trailer' : ''}"><div class="po"><span class="art" style="background:${artBg()}"></span><span class="ft">${esc(x.title)}</span><img loading="lazy" decoding="async" alt="" src="${esc(artOf(x).p)}" onerror="this.remove()"><span class="cst${TRAIL[x.title] ? ' ctr' : ''}">${TRAIL[x.title] ? 'Watch trailer' : 'Coming soon'}</span></div><div class="t">${esc(x.title)}</div><div class="sub">${x.year}</div></button>`;
@@ -3171,7 +3188,7 @@ function nbHtml(list, prog) {
   return `<section class="nb" aria-label="Featured">${list.map((m, i) => { const a = artOf(m) || {}, w = wideOf(m), t = a.t || a.p || w, ep = isEp(m), n = ep ? m.show : m.title, on = mine.includes(m.id);
     return `<div class="nb-s${i === at ? ' on' : ''}${a.w || !w || w !== poster(m) ? '' : ' tall'}" data-id="${esc(m.id)}" ${i === at ? '' : 'inert'}>${w ? `<picture><source media="(max-width:599px)" srcset="${esc(t)}"><img alt="" src="${esc(w)}" ${i === at ? '' : 'loading="lazy"'} decoding="async" onerror="this.parentNode.remove()"></picture>` : ''}
       <div class="nb-in"><h1>${esc(n)}</h1><p class="nb-m">${[m.year || a.y, m.rating || a.r, m.duration ? fmtDur(m.duration) : '', a.g || m.genre, ep ? `Season ${m.season || 1}, episode ${m.episode || 1}` : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>${m.desc || a.d ? `<p class="nb-d">${esc(m.desc || a.d)}</p>` : ''}
-        <div class="nb-a">${m.cs ? `<button class="nb-play nb-cs" data-cs="${esc(m.title)}">${TRAIL[m.title] ? 'Watch trailer' : 'Coming soon'}</button>` : `<button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button>`}</div></div></div>`; }).join('')}
+        <div class="nb-a">${m.cs ? `<button class="nb-play nb-cs" data-cs="${esc(m.title)}">${TRAIL[m.title] ? ICON.play + 'Watch trailer' : 'Coming soon'}</button>` : `<button class="nb-play" data-play="${esc(m.id)}">${ICON.play}${prog[m.id] ? 'Resume' : 'Play'}</button><button class="nb-b" data-nbl="${esc(m.id)}" aria-pressed="${on}">${on ? CIC.check : CIC.plus}<span>My List</span></button><button class="nb-b" data-m="${esc(m.id)}">${ICON.info}<span>Details</span></button>`}</div></div></div>`; }).join('')}
     ${list.length > 1 ? `<div class="nb-t${list.length > 5 ? ' many' : ''}" role="group" aria-label="More to watch">${list.map((m, i) => { const a = artOf(m) || {}; return `<button data-nb="${i}" aria-label="${esc(isEp(m) ? m.show : m.title)}" aria-current="${i === at}"><img alt="" loading="lazy" decoding="async" src="${esc(a.s || wideOf(m))}" onerror="this.remove()"></button>`; }).join('')}</div>` : ''}</section>`;
 }
 function nbGo(i) {
@@ -3227,7 +3244,7 @@ document.addEventListener('pointerover', e => {
   const c = e.target.closest && e.target.closest('.mc[data-m],.wc[data-m]'); if (!c || c === HP.card) return;
   stopHoverPreview(); const m = movieById(c.dataset.m); if (!m || m.short) return;
   HP.card = c;
-  HP.t = setTimeout(() => { if (HP.card !== c || !c.isConnected) return; hoverCard(c, m); }, 550);
+  HP.t = setTimeout(() => { if (HP.card !== c || !c.isConnected || topOv()) return; hoverCard(c, m); }, 550);
 });
 document.addEventListener('pointerout', e => { if (!HP.card) return; const to = e.relatedTarget; if (to && (HP.card.contains(to) || (HP.box && HP.box.contains(to)))) return; if (e.target.closest && e.target.closest('.mc[data-m],.wc[data-m]') === HP.card) { if (!HP.box) stopHoverPreview(); else { const box = HP.box; setTimeout(() => { if (HP.box === box && !box.matches(':hover')) stopHoverPreview(); }, 120); } } });
 // thumbs ratings (Not for me / I like this / Love this), per profile
@@ -3297,7 +3314,7 @@ function renderHome(main, readyAll) {
   } else {
     body = `${R('From your subscriptions', subsRowList(ready), 'r-subs')}${style === 'appletv' ? wideTop(top) : topRow(top)}${R('Recently added', ready.slice(0, 20), 'r-new')}${R('Coming soon', soon, 'r-soon')}${adBanner()}${R('My List', my, 'r-my')}${last ? R('Because you watched ' + last.title, because, 'r-bec') : ''}${R('Most liked', liked, 'r-like')}${R('Top rated', ready.filter(m => m.stars >= 3.5).sort((a, b) => b.stars - a.stars).slice(0, 15), 'r-rate')}${[...new Set(ready.map(m => m.collection).filter(Boolean))].sort().map((c, i) => R(c, ready.filter(m => m.collection === c), 'r-c' + i)).join('')}${S.hcat ? '' : genres.map((g, i) => R(g, ready.filter(m => m.genre === g), 'r-g' + i)).join('')}`;
   }
-  main.innerHTML = `${carousel}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${contRow}${style === 'youtube' ? '' : p8Html(ready)}${soonRow(soonWrap('<div class="rowh"><h2>Coming soon</h2></div>'))}${body}</div>`;
+  main.innerHTML = `${carousel}${contRow ? `<div class="rows rcont">${contRow}</div>` : ''}${chips}<div class="rows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}${style === 'youtube' ? '' : p8Html(ready)}${soonRow(soonWrap('<div class="rowh"><h2>Coming soon</h2></div>'))}${body}</div>`;
   if (!heroList.length) main.querySelector('.rows').insertAdjacentHTML('afterbegin', `<div class="empty glass" style="margin-top:calc(90px + var(--sat))"><h3>Nothing in ${esc(S.hcat)} yet</h3></div>`);
   main.querySelectorAll('[data-hcat]').forEach(b => b.onclick = () => { S.hcat = b.dataset.hcat; render(); const c = $('.hcat'); if (c) c.scrollIntoView({ block: 'start' }); });
   main.querySelectorAll('[data-short]').forEach(b => b.onclick = () => { setView('shorts'); });
@@ -3686,15 +3703,17 @@ function openSeries(show) {
   let sea = nx ? (nx.season || 1) : seasons[0];
   const rows = () => eps.filter(x => (x.season || 1) === sea).map(x => {
     const p = pr[x.id], pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0;
-    return `<button class="ep-row" data-ep="${esc(x.id)}"><span class="ep-n">${x.episode || ''}</span><span class="ep-t"><b>${esc(x.title)}</b>${pct ? `<i class="ep-bar"><u style="width:${pct}%"></u></i>` : ''}</span><span class="ep-st">${done[x.id] ? '✓' : pct ? pct + '%' : ''}</span></button>`; }).join('');
+    const im = S.offline ? localPoster(x.id) : (poster(x) || showPoster(x)), vp = S.offline ? '' : vidPic(x), dn = !!done[x.id], len = x.duration || (p && p.d) || 0, left = p && p.d ? Math.max(1, Math.round((p.d - p.t) / 60)) : 0;
+    const sub = [len ? fmtDur(len) : '', dn ? 'Watched' : pct ? left + ' min left' : ''].filter(Boolean).join(' · ');
+    return `<button class="ep-row${nx && nx.id === x.id ? ' nx' : ''}" data-ep="${esc(x.id)}"><span class="ep-p" style="background:${artBg(x)}">${vp ? `<span class="sv-pic wait"${im ? ` data-art="${esc(im)}"` : ''}>${vp}</span>` : im ? `<img alt="" loading="lazy" decoding="async" src="${esc(im)}" onerror="this.remove()">` : ''}${dn ? `<i class="ep-ok">${ICON.check}</i>` : ''}${pct && !dn ? `<i class="ep-bar"><u style="width:${pct}%"></u></i>` : ''}</span><span class="ep-t"><b>${x.episode ? x.episode + '. ' : ''}${esc(x.title)}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`; }).join('');
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button>
     <div class="dtop" style="background-image:url('${esc(bd)}')"></div>
     <div class="dbody" style="grid-template-columns:1fr"><div>
       <h2>${esc(show)}</h2><div class="meta"><span>${seasons.length} Season${seasons.length === 1 ? '' : 's'}</span><span>${eps.length} episode${eps.length === 1 ? '' : 's'}</span></div>
-      <div class="acts sacts">${nx ? `<button class="btn light" id="sPlay">${ICON.play}${pr[nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(nx))}</button>` : ''}${S.offline ? '' : `${eps.length > 2 ? `<button class="btn gl" id="sShuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.700 0 2.900-1.200 3.900-2.700M13.500 9.700C14.500 8.200 15.800 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>` : ''}${nx ? `<button class="btn gl" id="sQ">${qAll().includes(nx.id) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'}</button>` : ''}<button class="btn gl" id="dDia">${dBtn(eps[0])}</button>${isKids() ? '' : `<button class="btn gl" id="dLock">${lockBtn(eps[0])}</button>`}`}</div>
+      <div class="acts dacts sacts">${nx ? `<button class="btn light" id="sPlay">${ICON.play}${pr[nx.id] ? 'Resume' : 'Play'} ${esc(epLabel(nx))}</button>` : ''}${S.offline ? '' : `${eps.length > 2 ? `<button class="btn gl" id="sShuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.700 0 2.900-1.200 3.900-2.700M13.500 9.700C14.500 8.200 15.800 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>` : ''}${nx ? `<button class="btn gl" id="sQ">${qAll().includes(nx.id) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'}</button>` : ''}<button class="btn gl" id="dDia">${dBtn(eps[0])}</button>${isKids() ? '' : `<button class="btn gl" id="dLock">${lockBtn(eps[0])}</button>`}`}</div>
       <div class="ep-seasons" role="tablist">${seasons.map(n => `<button class="btn gl sm" data-sea="${n}" aria-pressed="${n === sea}">Season ${n}</button>`).join('')}</div>
       <div class="ep-list" id="sEps">${rows()}</div>
-    </div></div>`, 'dlg');
+    </div></div>`);
   ov.dataset.mid = nx ? nx.id : eps[0].id;
   ov.querySelector('[data-x]').onclick = () => closeOv(ov);
   const bindEps = () => ov.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { const x = S.movies.find(y => y.id === b.dataset.ep); if (x) { closeOv(ov); play(x); } });
@@ -3702,7 +3721,19 @@ function openSeries(show) {
   const sh = ov.querySelector('#sShuf'); if (sh) sh.onclick = () => { closeOv(ov); shuffleShow(show); }; const sq = ov.querySelector('#sQ'); if (sq) sq.onclick = () => { sq.innerHTML = qAdd(nx) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'; };
   const sp = ov.querySelector('#sPlay'); if (sp) sp.onclick = () => { closeOv(ov); play(nx); };
   ov.querySelectorAll('[data-sea]').forEach(b => b.onclick = () => { sea = +b.dataset.sea; ov.querySelectorAll('[data-sea]').forEach(x => x.setAttribute('aria-pressed', x === b)); ov.querySelector('#sEps').innerHTML = rows(); bindEps(); });
-  bindEps();
+  bindEps(); foldActs(ov, ['sQ', 'dDia', 'dLock']);
+}
+// the everyday buttons stay in sight, the rest wait behind More
+function foldActs(ov, ids) {
+  const acts = ov.querySelector('.dbody .acts'); if (!acts) return; let f = ov.querySelector('.fold'), b = ov.querySelector('.foldb');
+  if (!f) {
+    b = document.createElement('button'); b.type = 'button'; b.className = 'btn gl foldb'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>More</span>';
+    f = document.createElement('div'); f.className = 'fold'; f.hidden = true; acts.append(b); acts.after(f);
+    b.onclick = () => { f.hidden = !f.hidden; b.setAttribute('aria-expanded', !f.hidden); b.lastElementChild.textContent = f.hidden ? 'More' : 'Less'; };
+  }
+  const rem = [...ov.querySelectorAll('#dRem')]; if (rem.length) { rem.slice(0, -1).forEach(x => x.remove()); const x = rem[rem.length - 1]; x.classList.remove('sm'); acts.insertBefore(x, b); }
+  ids.forEach(id => { const l = [...ov.querySelectorAll('#' + id)]; if (!l.length) return; const x = l.find(y => !f.contains(y)) || l[0]; l.forEach(y => { if (y !== x) y.remove(); }); x.classList.remove('sm'); f.append(x); });
+  ov.querySelectorAll('#dX .acts').forEach(a => { if (!a.children.length) a.remove(); }); b.hidden = !f.children.length;
 }
 function openDetail(id) {
   const m = S.movies.find(x => x.id === id) || S.dlMeta[id]; if (!m) return;
@@ -3715,12 +3746,12 @@ function openDetail(id) {
   const ov = overlay(`<button class="close" data-x aria-label="Close">${ICON.x}</button><div class="dtop" style="background-image:url('${esc(bd)}')"></div>
    <div class="dbody"><div class="po" style="background-image:url('${esc(po)}')"></div><div>
     <h2>${esc(m.title)}</h2><div class="meta">${m.year ? `<span>${esc(m.year)}</span>` : ''}${m.rating ? `<span class="pill">${esc(m.rating)}</span>` : ''}${m.duration ? `<span>${fmtDur(m.duration)}</span>` : ''}${m.genre ? `<span>${esc(m.genre)}</span>` : ''}${local ? '<span class="pill" style="border-color:#2fd6e0;color:#9ff4fa">Downloaded</span>' : ''}</div>
-    <div class="acts"><button class="btn light" id="dPlay" ${m.ready === false ? 'disabled' : ''}>${m.ready === false ? 'Coming soon' : ICON.play + (pr ? 'Resume' : 'Play')}</button>
-     ${S.offline ? '' : `<button class="btn gl" id="dLike" aria-pressed="${likedOf(m)}" aria-label="Like">${likedOf(m) ? '<svg viewBox="0 0 24 24" fill="#ff2e4d"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>'}${m.likes || ''}</button>`}
-     ${S.offline ? '' : `<button class="btn gl" id="dList">${inList ? ICON.check + 'In My List' : ICON.list + 'My List'}</button>`}
+    <div class="acts dacts"><button class="btn light" id="dPlay" ${m.ready === false ? 'disabled' : ''}>${m.ready === false ? 'Coming soon' : ICON.play + (pr ? 'Resume' : 'Play')}</button>
+     ${S.offline ? '' : `<button class="btn gl" id="dLike" aria-pressed="${likedOf(m)}" aria-label="Like">${likedOf(m) ? '<svg viewBox="0 0 24 24" fill="#ff2e4d"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21H4V10h3zm2 0h8.3a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 19 10h-5.2l.8-4a2 2 0 0 0-3.4-1.7L9 7.5z"/></svg>'}${likedOf(m) ? 'Liked' : 'Like'}${m.likes > 1 ? ' ' + m.likes : ''}</button>`}
+     ${S.offline ? '' : `<button class="btn gl" id="dList" aria-pressed="${inList}">${inList ? ICON.check : ICON.list}My List</button>`}
      ${S.offline || m.ready === false ? '' : `<button class="btn gl" id="dQ">${qAll().includes(id) ? ICON.check + 'In Watch next' : SI.queue + 'Watch next'}</button>`}
      ${S.offline ? '' : `<button class="btn gl" id="dDia">${dBtn(m)}</button>${m.ready === false || isKids() ? '' : `<button class="btn gl" id="dLock">${lockBtn(m)}</button>`}`}
-     ${TV ? '' : local ? `<button class="btn gl" id="dDel">${ICON.trash}Remove download</button>` : dling ? '' : S.offline ? '' : `<button class="btn gl" id="dDl">${ICON.dl}${IN_APP ? 'Download' : 'Save file'}${isPlus() ? '' : ' <span class="plus-tag">PLUS</span>'}</button>`}</div>
+     ${TV ? '' : local ? `<button class="btn gl" id="dDel" aria-label="Remove download">${ICON.trash}Remove</button>` : dling ? '' : S.offline ? '' : `<button class="btn gl" id="dDl">${ICON.dl}${IN_APP ? 'Download' : 'Save file'}${isPlus() ? '' : ' <span class="plus-tag">PLUS</span>'}</button>`}</div>
     ${dling ? `<div class="dl-prog"><i data-dlbar="${esc(id)}" style="width:${S.dlProg[id]}%"></i></div><p class="mute small">Downloading…</p>` : ''}
     ${m.stars ? `<div style="margin-top:10px">${starsHtml(m.stars)} <span class="small mute">${m.stars} · ${m.reviews} review${m.reviews === 1 ? '' : 's'}</span></div>` : ''}
     <p style="color:#d6d6e2;margin-top:14px">${esc(m.desc || 'No description.')}</p>${S.offline ? '' : soundNote(m.audio, isAdmin())}<div id="dX"></div>
@@ -5330,8 +5361,8 @@ function cinHome(main, ready) {
   const because = last ? ready.filter(m => m.id !== last.id && m.genre && m.genre === last.genre).slice(0, 15) : [];
   const shows = ready.filter(isEp);
   const hero = nbHtml(topFirst(soonMix(heroList)), prog);
-  main.innerHTML = `${hero}<div class="rows cinrows">${announceHtml()}${netNote()}${gNote()}${inboxRow()}
-    ${cinCont(cont)}${cinGenres(ready)}
+  main.innerHTML = `${hero}<div class="rows cinrows">${cinCont(cont)}${announceHtml()}${netNote()}${gNote()}${inboxRow()}
+    ${cinGenres(ready)}
     ${cinRow('Trending Now', trending, 'r-trend', 'data-go="browse"')}
     ${soonRow(soonWrap(cinHead('Coming soon')))}
     ${forYou(ready).length ? cinRow('Top Picks for You', forYou(ready), 'r-pick') : ''}
@@ -5370,7 +5401,7 @@ function renderHot(main, readyAll) {
   const soon = visible(S.movies.filter(m => m.soon && !m.ready && !m.short));
   const views = ready.slice().sort((a, b) => (b.views || 0) - (a.views || 0) || (b.likes || 0) - (a.likes || 0));
   const lists = {
-    soon: soon.length ? soon : [],
+    soon: soon.concat(soonList().sort((a, b) => !!TRAIL[b.title] - !!TRAIL[a.title])),
     watch: views.filter(m => m.views > 0).slice(0, 20),
     top: views.filter(m => !isEp(m)).slice(0, 10),
     tops: views.filter(isEp).slice(0, 10),
@@ -5379,7 +5410,10 @@ function renderHot(main, readyAll) {
   const tabs = [['soon', '🍿 Coming Soon'], ['watch', '🔥 Everyone\u2019s Watching'], ['top', '🔟 Top 10 Movies'], ['tops', '📺 Top 10 Series'], ['fresh', '✨ New on GlassReel']];
   const list = lists[tab] || [];
   const mon = t => new Date(t || Date.now()).toLocaleString('en', { month: 'short' }).toUpperCase(); const day = t => String(new Date(t || Date.now()).getDate()).padStart(2, '0');
-  const item = (m, i) => { const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m); const rem = remindList().includes(m.id); const rank = tab === 'top' || tab === 'tops' ? i + 1 : 0;
+  const csItem = m => { const a = artOf(m) || {}, t = !!TRAIL[m.title]; return `<article class="hot hcs"><div class="hbody">
+      <button type="button" class="himg${a.w ? '' : ' tp'}" data-cs="${esc(m.title)}" aria-label="${esc(m.title)}${t ? ', watch the trailer' : ', coming soon'}" style="background:${artBg()}"><img alt="" loading="lazy" decoding="async" src="${esc(a.w || a.p || '')}" onerror="this.remove()">${t ? `<span class="hplay">${ICON.play}</span>` : ''}</button>
+      <div class="hrow"><h3>${esc(m.title)}</h3>${t ? `<button type="button" class="btn light sm" data-cs="${esc(m.title)}">${ICON.play}Watch trailer</button>` : ''}</div><p class="hwhen">Coming soon</p>${a.d ? `<p class="hdesc">${esc(a.d)}</p>` : ''}<div class="hgen">${[m.genre, m.rating, m.year || a.y].filter(Boolean).map(esc).join('<i></i>')}</div></div></article>`; };
+  const item = (m, i) => { if (m.cs) return csItem(m); const img = m.backdrop ? mediaUrl(m.backdrop) : poster(m); const rem = remindList().includes(m.id); const rank = tab === 'top' || tab === 'tops' ? i + 1 : 0;
     return `<article class="hot"><div class="hdate">${rank ? `<b class="hnum">${rank}</b>` : `<b>${mon(m.created)}</b><span>${day(m.created)}</span>`}</div><div class="hbody">
       <div class="himg" data-m="${esc(m.id)}" style="background:${artBg(m)};${img ? `background-image:url('${esc(img)}')` : ''}">${m.ready ? `<span class="hplay">${ICON.play}</span>` : ''}</div>
       <div class="hrow"><h3>${esc(isEp(m) ? m.show : m.title)}</h3><div class="hbtns">${m.ready ? `<button class="hb" data-play="${esc(m.id)}">${ICON.play}<span>Play</span></button>` : `<button class="hb" data-rem="${esc(m.id)}" aria-pressed="${rem}">${rem ? '✓' : '🔔'}<span>${rem ? 'Reminder set' : 'Remind Me'}</span></button>`}<button class="hb" data-m="${esc(m.id)}">${ICON.info}<span>Info</span></button></div></div>
@@ -5730,8 +5764,8 @@ function detailMore(ov, m, box) {
   }
   const acts = [];
   if (m.ready === false && !S.offline) { const on = remindList().includes(m.id); acts.push(`<button class="btn gl sm" id="dRem" aria-pressed="${on}">${on ? '🔔 Reminder set' : '🔔 Remind me'}</button>`); }
-  if (m.ready && !S.offline && !TV) acts.push(`<button class="btn gl sm" id="dCast">Play on TV</button>`);
-  if (!S.offline) acts.push(`<button class="btn gl sm" id="dLists">☰ Add to a list</button>`);
+  if (m.ready && !S.offline && !TV) acts.push(`<button class="btn gl sm" id="dCast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.500"/><path d="M8 21h8"/></svg>Play on TV</button>`);
+  if (!S.offline) acts.push(`<button class="btn gl sm" id="dLists">${ICON.list}Add to a list</button>`);
   const partyRow = box.querySelector('#dParty') && box.querySelector('#dParty').parentElement;
   if (partyRow && acts.length) { partyRow.querySelectorAll('#dCast,#dRem,#dLists').forEach(x => x.remove()); partyRow.insertAdjacentHTML('beforeend', acts.join('')); acts.length = 0; }
   if (acts.length) html = `<div class="acts" style="justify-content:flex-start;margin-top:10px">${acts.join('')}</div>` + html;
@@ -5745,6 +5779,7 @@ function detailMore(ov, m, box) {
   const rb = box.querySelector('#dRem'); if (rb) rb.onclick = () => { const l = remindList(); const k = l.indexOf(m.id); if (k >= 0) l.splice(k, 1); else l.push(m.id); saveState(); toast(k >= 0 ? 'Reminder removed' : 'We’ll tell you when it’s here'); detailMore(ov, m, box); };
   const cb = box.querySelector('#dCast'); if (cb) cb.onclick = () => openCast(m);
   const lb = box.querySelector('#dLists'); if (lb) lb.onclick = () => openListPicker(m);
+  foldActs(ov, ['dQ', 'dLists', 'dCast', 'dParty', 'dDia', 'dLock']);
 }
 window.__auto = AUTO;
 try { if (NATIVE && NATIVE.downloadsInProgress) { const j = JSON.parse(NATIVE.downloadsInProgress() || '{}'); for (const k in j) S.dlProg[dlBack(k)] = j[k]; } } catch {}
@@ -6026,7 +6061,7 @@ function openProgress() {
 // ---------- diary: your own stars and notes, only on your profile ----------
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.500.900-4.800 4.500 1.200 6.500L12 17.300l-5.800 3.200 1.200-6.500L2.600 9.500l6.500-.900z"/></svg>';
 const dKey = m => isEp(m) ? 's:' + m.show : m.id, dStars = n => n ? `<span class="fst" role="img" aria-label="${n} of 5 stars">${STAR.repeat(n)}</span>` : '';
-const dBtn = m => { const e = stMap('diary')[dKey(m)]; return e && e.s ? `<svg viewBox="0 0 24 24" fill="#ffc53d"><path d="M12 2.600l2.900 6 6.500.900-4.800 4.500 1.200 6.500L12 17.300l-5.800 3.200 1.200-6.500L2.600 9.500l6.500-.900z"/></svg>You: ${e.s} of 5` : e ? 'Your note' : 'Rate'; };
+const dBtn = m => { const e = stMap('diary')[dKey(m)]; return e && e.s ? `<svg viewBox="0 0 24 24" fill="#ffc53d"><path d="M12 2.600l2.900 6 6.500.900-4.800 4.500 1.200 6.500L12 17.300l-5.800 3.200 1.200-6.500L2.600 9.500l6.500-.900z"/></svg>You: ${e.s} of 5` : (e ? '' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.200l2.700 5.500 6.100.900-4.400 4.300 1 6L12 17l-5.400 2.900 1-6L3.200 9.600l6.100-.900z"/></svg>') + (e ? 'Your note' : 'Rate'); };
 function editDiary(m, after) {
   const D = stMap('diary'), k = dKey(m), e = D[k] || {}; let s = e.s || 0; const ov = funOv(`<h2>${esc(fName(m))}</h2><p>Only you see this.</p><div class="fstr" role="group" aria-label="Stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-label="${i} ${i === 1 ? 'star' : 'stars'}">${STAR}</button>`).join('')}</div><textarea class="input" rows="4" maxlength="400" placeholder="What did you think?" aria-label="Your note">${esc(e.n || '')}</textarea><div class="acts"><button class="btn pri" data-ok>Save</button>${D[k] ? '<button class="btn gl" data-rm>Remove</button>' : ''}</div>`, 480);
   const show = () => ov.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('on', +b.dataset.s <= s); b.setAttribute('aria-pressed', +b.dataset.s === s); }); show(); ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s = +b.dataset.s === s ? 0 : +b.dataset.s; show(); });
@@ -6275,7 +6310,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 154; // filled in when published
+const UI_V = 155; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },

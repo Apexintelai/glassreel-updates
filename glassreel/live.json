@@ -1,6 +1,6 @@
 {
- "n": 6,
- "ui": 154,
+ "n": 8,
+ "ui": 155,
  "movies": [
   {
    "t": "The Shadow Protocol",
@@ -10,6 +10,8 @@
    "g": "Action",
    "d": "A deadly conspiracy. A dangerous game. One last chance.",
    "feat": true,
+   "wide": "https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/shadow-protocol-wide.jpg",
+   "tall": "https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/shadow-protocol-tall.jpg",
    "video": "https://apexintelai.github.io/glassreel-updates/trailers/shadow-protocol-3.mp4"
   }
  ],
