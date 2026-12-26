@@ -2909,7 +2909,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitT
 function setView(v) {
   if (v === 'series' || v === 'home') setTimeout(refreshLib, 300);
   if (v === 'superpipe') { openSuperPipe(); return; }
-  S.view = v;
+  S.view = v; window.__vAt = Date.now();
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
   paintTop(v, avail);
@@ -3429,7 +3429,8 @@ window.onNativeDownload = (hid, pct, state, msg) => {
   if (el && state === 'progress') el.style.width = pct + '%';
   if (S.view === 'downloads' || state !== 'progress') { if (S.view === 'downloads') render(); const o = topOv(); if (o && o.dataset.mid === id) { closeOv(o); openDetail(id); } }
 };
-window.onNativeNet = () => { if (S.view === 'home') render(); checkPlayerNet(); };
+// Android tells the app about the Wi-Fi signal every few seconds: Home is only drawn again when what it says about the internet changes
+window.onNativeNet = () => { if (S.view === 'home' && !!netNote() !== !!document.querySelector('#main .netnote')) { const y = scrollY; render(); scrollTo(0, y); } checkPlayerNet(); };
 if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => window.onNativeNet());
 function goOffline() { S.offline = true; S.movies = Object.values(S.dlMeta); if (!S.pid && S.st.profiles[0]) S.pid = S.st.profiles[0].id; show('app'); setView('downloads'); }
 
@@ -6310,7 +6311,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 155; // filled in when published
+const UI_V = 156; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
@@ -6350,11 +6351,13 @@ setTimeout(() => { try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {} }, 3
   const cardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); cardIO.unobserve(e.target); } }), { rootMargin: '0px 120px 40px 120px', threshold: .05 });
   const slideIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('act', e.intersectionRatio > .55)), { threshold: [0, .55, 1] });
   const seen = new WeakSet();
+  const calm = () => Date.now() - (window.__vAt || 0) > 1500; // the page was only drawn again, you didn't open it: everything just stays in place
   const scan = () => {
-    document.querySelectorAll('.row .mc, .rowh').forEach((el, i) => { if (seen.has(el)) return; seen.add(el); el.style.transitionDelay = Math.min(i % 8, 7) * 45 + 'ms'; cardIO.observe(el); });
+    const c = calm();
+    document.querySelectorAll('.row .mc, .rowh').forEach((el, i) => { if (seen.has(el)) return; seen.add(el); if (c) { el.style.transition = 'none'; el.classList.add('in'); setTimeout(() => { el.style.transition = ''; }, 60); return; } el.style.transitionDelay = Math.min(i % 8, 7) * 45 + 'ms'; cardIO.observe(el); });
     document.querySelectorAll('.hsl').forEach(el => { if (seen.has(el)) return; seen.add(el); slideIO.observe(el); });
   };
-  new MutationObserver(() => requestAnimationFrame(scan)).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => calm() ? scan() : requestAnimationFrame(scan)).observe(document.body, { childList: true, subtree: true });
   scan();
   setTimeout(() => document.querySelectorAll('.row .mc:not(.in), .rowh:not(.in)').forEach(el => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.add('in'); }), 1500); // safety net
 })();
