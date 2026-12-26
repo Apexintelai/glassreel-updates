@@ -1925,7 +1925,7 @@ html.tv[data-spoil] .ep-row:not(.dn) .ep-p :is(img,video,.sv-pic),html.tv[data-s
 .znx{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:4px max(calc(5*var(--vw)),18px) 10px}.znx::-webkit-scrollbar{display:none}html.tv .znx{padding-left:calc(4*var(--vw));padding-right:calc(4*var(--vw))}.znx button{flex:none;width:min(250px,64vw);padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}.znx .slimg{position:relative;display:block;width:100%;border-radius:14px;overflow:hidden}.znx .slimg :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.znx i{position:absolute;right:10px;bottom:10px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}.znx i svg{width:20px;height:20px}.znx b{display:block;margin-top:9px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.znx small{display:block;margin-top:2px;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-spoil] .znx .slimg img{filter:blur(14px)}html.tv[data-spoil] .znx .slimg img{opacity:0}
 .znx{margin-bottom:20px}
-@media(max-width:599px){html:not(.tv) .ytl{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);justify-content:start}}
+@media(max-width:599px){html:not(.tv) .ytl{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;justify-content:start}}
 </style>
 <div id="player" hidden>
  <div id="pStage">
@@ -6804,7 +6804,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 159; // filled in when published
+const UI_V = 160; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
