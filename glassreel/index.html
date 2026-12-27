@@ -3626,7 +3626,7 @@ const PLAN_TEXT = {
   free: 'Watch on Wi-Fi. A 1:40 Apex Intelligence ad plays before each movie and can’t be skipped.',
   plusPremium: 'Stream on mobile data. A 0:40 ad plays before each movie. Skip it after 5 seconds. No downloads.',
   plus: 'Download movies to watch offline. Stream on mobile data. A 0:40 ad plays before each movie.',
-  premium: 'Stream on mobile data. No GlassReel ads. YouTube in the app, with YouTube’s own ads.',
+  premium: 'Stream on mobile data. No GlassReel ads.',
   pro: 'Everything in Plus and Premium, with no ads at all.'
 };
 const money = c => '$' + (Number(c || 0) / 100).toFixed(2);
@@ -6716,7 +6716,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 163; // filled in when published
+const UI_V = 164; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
