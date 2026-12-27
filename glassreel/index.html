@@ -764,6 +764,9 @@ html:not(.tv) #pPause{z-index:3;pointer-events:none}
 #np #pScrub.dg #psKnob{width:50px;height:36px}
 /* the picture itself has round corners, not just the black area around it */
 html:not(.tv):not(.npip) #player:not(.mini):not(.bpip) #vid{width:var(--fw,100%);height:var(--fh,100%);place-self:center;border-radius:clamp(20px,calc(2.6*var(--vw)),38px);background:transparent}
+/* sideways or full screen: the picture goes straight to the edges, no rounded corners */
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:560px){html:not(.tv):not(.npip) #player:not(.mini):not(.bpip) #vid{border-radius:0!important}}
+html:not(.tv):not(.npip) #player.full:not(.mini) #vid,html:not(.tv) #player:fullscreen #vid{border-radius:0!important}
 html.tv #tvbar .tr{position:relative;height:16px!important;padding:3px;box-sizing:border-box;border-radius:99px;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.34));box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 2px 4px rgba(0,0,0,.34)}
 html.tv #tvbar .tr i{min-width:10px;border-radius:99px;background:linear-gradient(color-mix(in srgb,var(--acc) 50%,#fff),var(--acc) 45%,color-mix(in srgb,var(--acc) 76%,#000))}
 .np-set{position:absolute;right:16px;bottom:calc(84px + var(--sab));width:min(350px,calc(100% - 32px));max-height:calc(100% - 100px);overflow-y:auto;padding:14px 18px 18px;border-radius:20px;background:#17171f;border:1px solid #34343f;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:6}
@@ -6713,7 +6716,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 162; // filled in when published
+const UI_V = 163; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
