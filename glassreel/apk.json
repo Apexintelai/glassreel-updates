@@ -1,12 +1,12 @@
 {
   "app.glassreel": {
-    "v": 62,
+    "v": 65,
     "file": "GlassReel.apk",
-    "note": "GlassReel on your car\u2019s screen while parked (Android Auto), set up from Settings, In your car."
+    "note": "Smoother, with voice search and a page showing the space your downloads use. For your car, install it from Settings, In your car."
   },
   "app.glassreel.tv": {
-    "v": 47,
+    "v": 65,
     "file": "GlassReel-TV.apk",
-    "note": "Email sign-in with verify link, cloud-synced profiles, and Delete account."
+    "note": "Smoother, with voice search and a cleaner Settings page."
   }
 }
