@@ -13,10 +13,6 @@ written for GlassReel. Without written permission from the owner you may not:
 Private use: GlassReel is for people the owner has invited. The owner may
 close an account that breaks these rules.
 No warranty: it is provided as it is, with no promise that it always works.
-
-Open-source parts made by other people are NOT covered by this notice. They
-stay under their own licences, and nothing here limits the rights those
-licences give you.
 -->
 <html lang="en">
 <head>
@@ -6716,7 +6712,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 164; // filled in when published
+const UI_V = 165; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
