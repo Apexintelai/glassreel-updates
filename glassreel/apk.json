@@ -1,12 +1,12 @@
 {
   "app.glassreel": {
-    "v": 65,
+    "v": 66,
     "file": "GlassReel.apk",
-    "note": "Smoother, with voice search and a page showing the space your downloads use. For your car, install it from Settings, In your car."
+    "note": "A much smaller app: about half a megabyte. GlassTube is no longer included. Your movies, downloads and account stay."
   },
   "app.glassreel.tv": {
-    "v": 65,
+    "v": 66,
     "file": "GlassReel-TV.apk",
-    "note": "Smoother, with voice search and a cleaner Settings page."
+    "note": "Small tidy-ups, voice search and a cleaner Settings page."
   }
 }
