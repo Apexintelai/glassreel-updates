@@ -2275,11 +2275,11 @@ const SHOW_ART = [[/dragons[\s_:.-]*rising/i, 'https://raw.githubusercontent.com
   [/ninjago.*spinjitzu/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/ninjago-spinjitzu.jpg']]; // true: the show's full name is already written on the picture
 // artwork for the library: poster with the title (small cards), tall and wide pictures without writing (big banner), and a few facts
 const ART = [
-  [/^dog man/i, '89wNiexZdvLQ41OQWIsQy4O6jAQ.jpg', '6CxpcRaya3LUsMPmcH41I2VTsnT.jpg', '7oRKHylfVCujE2bjGmOU4DKw7uC.jpg', 2025, 'PG', 'Family', 'Half dog, half police officer, and on the trail of the world\u2019s most wicked cat.'],
-  [/^despicable me 4/i, 'wWba3TaojhK7NdycRhoQpsG0FaH.jpg', '9GWoOjFu1Wm4qsjTaUB5UXehBSn.jpg', 'lgkPzcOSnTvjeMnuFzozRO5HHw1.jpg', 2024, 'PG', 'Family', 'Gru, the girls and a grumpy new baby go into hiding when an old enemy breaks out.'],
+  [/^dog man/i, '89wNiexZdvLQ41OQWIsQy4O6jAQ.jpg', '6CxpcRaya3LUsMPmcH41I2VTsnT.jpg', '7oRKHylfVCujE2bjGmOU4DKw7uC.jpg', 2025, 'PG', 'Family', 'When a police officer and his loyal dog are badly hurt on the job, one wild operation saves them both by turning them into a single hero: Dog Man. He\u2019s brave, he\u2019s strong, and he still can\u2019t resist chasing a ball.\n\nNow he has to win over his grumpy Chief and catch Petey, the sneakiest cat in the city. But when Petey tries to clone himself, he ends up with Li\u2019l Petey, a sweet kitten who only sees the good in everyone. Soon a much bigger danger is on the way, and the two enemies may have to work together to keep him safe.'],
+  [/^despicable me 4/i, 'wWba3TaojhK7NdycRhoQpsG0FaH.jpg', '9GWoOjFu1Wm4qsjTaUB5UXehBSn.jpg', 'lgkPzcOSnTvjeMnuFzozRO5HHw1.jpg', 2024, 'PG', 'Family', 'Gru has left villainy behind. He\u2019s a secret agent now, with Lucy, Margo, Edith and Agnes by his side, and a new baby, Gru Jr., who loves everyone in the family except his dad.\n\nThen Gru\u2019s old school rival, Maxime Le Mal, breaks out of prison with his girlfriend Valentina and comes looking for revenge. The whole family has to hide in a quiet town with new names and new lives, and nobody is very good at being normal. Meanwhile, a few lucky Minions are given superpowers, and saving the day gets a lot messier.'],
   [/^minions.*(rise|gru|\b2\b)/i, 'wKiOkZTN9lUUUNZLmtnwubZYONg.jpg', '', 'nmGWzTLMXy9x7mKd8NKPLmHtWGa.jpg', 2022, 'PG', 'Family', 'Young Gru wants to be the world\u2019s greatest villain, and the Minions are there to help.'],
   [/^minions/i, 'vlOgaxUiMOA8sPDG9n3VhQabnEi.jpg', '', '', 2015, 'PG', 'Family', 'Three Minions go looking for a new boss and find Scarlet Overkill, the first female super-villain.'],
-  [/^the bad guys 2/i, '26oSPnq0ct59l07QOXZKyzsiRtN.jpg', 'hgzI5a32ReZJ4tRJHI8tw7eN3H.jpg', 'lB96EMr5A7Og81UhyldJvvy35r.jpg', 2025, 'PG', 'Family', 'The crew wants to go straight, but one last job drags them back in.'],
+  [/^the bad guys 2/i, '26oSPnq0ct59l07QOXZKyzsiRtN.jpg', 'hgzI5a32ReZJ4tRJHI8tw7eN3H.jpg', 'lB96EMr5A7Og81UhyldJvvy35r.jpg', 2025, 'PG', 'Family', 'Mr. Wolf, Mr. Snake, Mr. Shark, Mr. Piranha and Ms. Tarantula are out of prison and trying hard to be good. The trouble is that nobody trusts them, nobody will hire them, and their old life is starting to look easier.\n\nThen a mystery thief starts pulling off huge robberies, and everyone thinks it\u2019s them. To clear their names they go after the real crooks, a clever new crew called the Bad Girls, and get dragged into one last job. It\u2019s their biggest one yet, with fast cars, wild disguises and a rocket headed for space.'],
   [/^the bourne ultimatum/i, '', '', '', /* the owner's own picture */ 2007, 'PG-13', 'Action', 'Jason Bourne is hunted across the world as he gets close to finding out who he is.'],
   [/^shadow reborn/i, 'https://raw.githubusercontent.com/Apexintelai/glassreel-updates/main/glassreel/banners/shadow-reborn.jpg', '', '', /* the owner's own movie and poster */ '', 'PG-13', 'Action', 'Some secrets should stay hidden. The final chapter begins.'],
   [/^curious george/i, 'kj6MvHlFQcoKgSrVUOC8aI3XfLi.jpg', 'vyXo3N2vJJh4GOgWxZ9J0mA7ggA.jpg', '3YqFugvX6pQA3FU17maO0DgAo7.jpg', 2006, 'G', 'Family', 'A curious little monkey follows the man in the yellow hat to the big city.'],
@@ -2468,7 +2468,7 @@ function libList(files) {
     // pictures from old versions can't load: use the show banner, or the movie's own picture
     const web = u => /^https?:/i.test(u || '') && !oldPic(u);
     if (!web(o.poster)) delete o.poster;
-    const ar = artOf(o); if (ar) { o.rating = o.rating || ar.r || ''; o.year = o.year || ar.y || ''; o.desc = o.desc || ar.d || ''; }
+    const ar = artOf(o); if (ar) { o.rating = o.rating || ar.r || ''; o.year = o.year || ar.y || ''; o.desc = ar.d || o.desc || ''; }
     o.backdrop = bannerFor(o.title) || (ar && ar.w) || (web(o.backdrop) ? o.backdrop : '') || (PIC[picKey(o)] || {}).url || '';
     return o;
   });
@@ -3843,6 +3843,7 @@ function foldActs(ov, ids) {
   ids.forEach(id => { const l = [...ov.querySelectorAll('#' + id)]; if (!l.length) return; const x = l.find(y => !f.contains(y)) || l[0]; l.forEach(y => { if (y !== x) y.remove(); }); x.classList.remove('sm'); f.append(x); });
   ov.querySelectorAll('#dX .acts').forEach(a => { if (!a.children.length) a.remove(); }); b.hidden = !f.children.length;
 }
+function artDesc(m) { const a = m && !isEp(m) && artOf(m); return (a && a.d) || (m && m.desc) || ''; }
 function openDetail(id) {
   const m = S.movies.find(x => x.id === id) || S.dlMeta[id]; if (!m) return;
   if (isEp(m)) return openSeries(m.show);
@@ -3862,7 +3863,7 @@ function openDetail(id) {
      ${TV ? '' : local ? `<button class="btn gl" id="dDel" aria-label="Remove download">${ICON.trash}Remove</button>` : dling ? '' : S.offline ? '' : `<button class="btn gl" id="dDl">${ICON.dl}${IN_APP ? 'Download' : 'Save file'}${isPlus() ? '' : ' <span class="plus-tag">PLUS</span>'}</button>`}</div>
     ${dling ? `<div class="dl-prog"><i data-dlbar="${esc(id)}" style="width:${S.dlProg[id]}%"></i></div><p class="mute small">Downloading…</p>` : ''}
     ${m.stars ? `<div style="margin-top:10px">${starsHtml(m.stars)} <span class="small mute">${m.stars} · ${m.reviews} review${m.reviews === 1 ? '' : 's'}</span></div>` : ''}
-    <p style="color:#d6d6e2;margin-top:14px">${esc(m.desc || 'No description.')}</p>${S.offline ? '' : soundNote(m.audio, isAdmin())}<div id="dX"></div>
+    <p style="color:#d6d6e2;margin-top:14px;white-space:pre-line">${esc(artDesc(m) || 'No description.')}</p>${S.offline ? '' : soundNote(m.audio, isAdmin())}<div id="dX"></div>
     ${S.offline || SERVERLESS ? '' : `<div style="margin-top:18px"><h3 style="font-size:19px">${m.myStars ? 'Your rating' : 'Rate this movie'}</h3><div class="rate" role="group" aria-label="Stars">${[1, 2, 3, 4, 5].map(i => `<button data-st="${i}" aria-label="${i} star${i > 1 ? 's' : ''}"><svg viewBox="0 0 24 24" fill="${(m.myStars || 0) >= i ? 'var(--gold)' : 'rgba(255,255,255,.22)'}"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>`).join('')}</div>
       <div id="revBox" hidden class="formcol" style="margin-top:6px"><textarea class="input" id="revT" rows="2" maxlength="300" placeholder="Say something about it (optional)"></textarea><button class="btn pri sm" id="revGo" style="justify-self:start">Post review</button></div>
       <div id="revs" style="margin-top:14px"></div></div>`}
@@ -5266,7 +5267,7 @@ function fillInfo(m) {
   box.innerHTML = `<h2 class="pit">${esc(m.title)}</h2><div class="pim mute small">${[m.year, m.rating, m.genre, m.duration ? fmtDur(m.duration) : '', m.views ? m.views + ' plays' : ''].filter(Boolean).map(esc).join(' · ')}</div><div class="pend mute small"></div>
     ${channelRow(m)}
     <div class="pacts"><button class="btn gl sm" data-pl-like>${likedOf(m) ? 'Liked' : 'Like'}${m.likes ? ' · ' + m.likes : ''}</button><button class="btn gl sm" data-pl-list>${inList ? 'In My List' : '+ My List'}</button><button class="btn gl sm" data-pl-mini>Mini player</button></div>
-    ${m.desc ? `<p class="pid">${esc(m.desc)}</p>` : ''}
+    ${artDesc(m) ? `<p class="pid">${esc(artDesc(m))}</p>` : ''}
     <p class="pswipe">Swipe up on the video or turn your phone for full screen. Swipe down for the mini player.</p>
     ${(() => { const l = nextList(m); return l.length ? `<h3>Up next</h3>${l.map(x => `<button class="pnr" data-pn="${esc(x.id)}">${(() => { const f = isEp(x) ? vidPic(x) : '', a = poster(x); return `<div class="th${f ? ' wait' : ''}"${a ? (f ? ` data-art="${esc(a)}"` : ` style="background-image:url('${esc(a)}')"`) : ''}>${f}</div>`; })()}<div><b>${esc(x.title)}</b><span>${esc([isEp(x) ? epLabel(x) : '', channelOf(x), x.year, x.genre].filter(Boolean).join(' · '))}</span></div></button>`).join('')}` : ''; })()}`;
   box.querySelector('[data-pl-like]').onclick = async () => { try { const nm = await api(`/api/movies/${m.id}/like`, { method: 'POST', body: { on: !likedOf(m) } }); patchMovie(nm); Object.assign(m, nm); fillInfo(m); } catch (e) { toast(e.message); } };
@@ -6712,7 +6713,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 165; // filled in when published
+const UI_V = 166; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
