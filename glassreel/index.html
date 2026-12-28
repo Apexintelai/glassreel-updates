@@ -646,6 +646,7 @@ html[data-ui="theater"] .hero::after{background:linear-gradient(0deg,var(--bg) 3
 #intro .w b{display:inline-block;animation:wUp .55s cubic-bezier(.2,.8,.2,1) both}
 #intro .w:nth-child(2) b{animation-delay:.18s}
 #intro .w:nth-child(3) b{animation-delay:.3s;color:var(--acc,#ff2e4d)}
+#intro.sk *{animation:none!important}#intro.sk .sw{display:none}
 #intro .sw{position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-100%);animation:sweep 1s .45s ease-in-out both;pointer-events:none}
 @keyframes icPop{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes icGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#ff2e4d) 70%,transparent)}100%{box-shadow:0 0 0 40px transparent}}
@@ -1037,7 +1038,7 @@ html[data-car] .np-c,html[data-car] .sch button{min-height:52px;font-size:16px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grlF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a68"/><stop offset=".55" stop-color="#f0142f"/><stop offset="1" stop-color="#b30a22"/></linearGradient><linearGradient id="grlB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c0a1e"/><stop offset="1" stop-color="#4a0410"/></linearGradient><linearGradient id="grlH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>
 <div id="intro" aria-hidden="true"><div class="ib"><span class="ic"><svg class="grlogo" style="width:46px;height:46px" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 L41 37 L9 57 Z" fill="url(#grlB)" stroke="url(#grlB)" stroke-width="7" stroke-linejoin="round"/><path d="M20 9 L55 32 L20 55 Z" fill="url(#grlF)" stroke="url(#grlF)" stroke-width="8" stroke-linejoin="round"/><path d="M17 8.5 Q20 5 24 7.5 L44 20.5 Q30 22 17 30 Z" fill="url(#grlH)" opacity=".45"/></svg></span><span class="w"><b>Glass</b></span><span class="w"><b>Reel</b></span></div><div class="sw"></div></div>
-<script>(function(){try{var s=JSON.parse(localStorage.getItem('gr-settings')||'{}');var i=document.getElementById('intro');if(window.GlassReelNative&&window.GlassReelNative.isTV()){i.remove();return;}if(s.intro===false||s.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches){i.remove();return;}var t=s.theme;}catch(e){}setTimeout(function(){var i=document.getElementById('intro');if(i){i.classList.add('done');setTimeout(function(){i&&i.remove()},600);}},1350);document.getElementById('intro')&&document.getElementById('intro').addEventListener('click',function(){this.classList.add('done')});})();</script>
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('gr-settings')||'{}');var i=document.getElementById('intro');if(window.GlassReelNative&&window.GlassReelNative.isTV()){i.remove();return;}if(s.intro===false||s.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches){i.remove();return;}var sw=+localStorage.getItem('gr-swap')||0;localStorage.removeItem('gr-swap');sw=Date.now()-sw<15000;if(sw)i.classList.add('sk');}catch(e){}var end=function(){var i=document.getElementById('intro');if(i){i.classList.add('done');setTimeout(function(){i&&i.remove()},600);}};window.__introEnd=function(){window.__updWait=0;if(window.__introDue)end();};window.__updWait=sw?0:1;setTimeout(function(){window.__introDue=1;if(window.__updWait)setTimeout(end,3500);else end();},sw?250:1350);document.getElementById('intro')&&document.getElementById('intro').addEventListener('click',function(){this.classList.add('done')});})();</script>
 
 <style>
 #amb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -3573,7 +3574,7 @@ function setPages() {
     IN_APP && !TV && !isKids() && ['car', 'In your car', CAR ? 'You\u2019re on the car\u2019s screen' : carReady(carInfo()) ? 'Set up' : 'Watch on Android Auto while parked', carSet],
     ['acct', 'Account', S.offline ? 'Offline' : 'Password and sign out', () => sGrp('', `<div class="srow"><span class="st"><small>Signed in with</small><b class="brk">${esc((FB.user() || {}).email || (S.user && (S.user.email || S.user.name)) || '')}</b></span></div>` + (S.offline ? '' : sLink('pw', 'Change password', 'We email you a link', SI.acct))) + sGrp('', sLink('out', 'Sign out', '', SI.sw) + (S.offline ? '' : sLink('del', 'Delete account', 'This can\u2019t be undone', '', 'dang')))],
     SERVERLESS && IN_APP && !TV && !isKids() && NATIVE && NATIVE.alerts && ['alerts', 'Alerts', SET.alerts !== false ? 'New movies: on' : 'Off', () => sGrp('', sTog('alerts', 'New movies and episodes', 'Your phone tells you when something is added, even when GlassReel is closed') + sLink('alerttest', 'Send a test alert', 'To check they show up', CIC.bell)) + '<p class="snote">GlassReel looks every few hours. Battery saving can make it later. If nothing shows up, allow notifications for GlassReel in your phone\u2019s settings.</p>'],
-    ['about', 'Updates and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b><small>OTA Instant is on. New posters, banners and screens come by themselves.</small></span></div>` + (NATIVE && NATIVE.installApk ? sLink('apk', 'Check for a new app', 'Only needed now and then', SI.up) : '')) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
+    ['about', 'About and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b></span></div>`) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
   ].filter(Boolean).concat(isKids() ? [] : [rpPage()]).sort((a, b) => SORD.indexOf(a[0]) - SORD.indexOf(b[0]));
 }
 const SGRP = [['Watching', ['play', 'qual', 'dl', 'car']], ['How it looks', ['look', 'brow']], ['You', ['prof', 'acct', 'fun']], ['Help', ['alerts', 'rep', 'about']]], SORD = SGRP.flatMap(x => x[1]);
@@ -5392,8 +5393,8 @@ async function apkCheck(manual) {
   let info = null; try { const r = await fetch(APK_BASE + 'apk.json?t=' + Date.now()); if (r.ok) info = await r.json(); } catch {}
   const mine = info && info[NATIVE.appId()];
   if (!mine || !(mine.v > NATIVE.appVersion())) { if (manual) toast(info ? 'You have the newest app' : 'Couldn\u2019t check for updates'); return; }
-  const ov = overlay(`<h3>New app version</h3><p class="mute">${esc(mine.note || 'A new version of GlassReel is ready.')}</p><p class="small mute">Tap Update, then tap Install when Android asks. Your movies, profiles and settings stay.</p><div id="apkProg" class="dl-prog" hidden><i style="width:0%"></i></div><div class="acts"><button class="btn gl" data-a="x">Later</button><button class="btn light" data-a="go">Update</button></div>`, 'dlg');
-  ov.querySelector('[data-a="x"]').onclick = () => closeOv(ov);
+  if (NATIVE.apkQuiet) { let q = ''; try { q = NATIVE.apkQuiet(APK_BASE + 'apk/' + mine.file, +mine.v); } catch {} if (q === 'ok') return; } // it puts itself in after you leave the app
+  const ov = overlay(`<h3>New app version</h3><p class="mute">${esc(mine.note || 'A new version of GlassReel is ready.')}</p><p class="small mute">Tap Update, then tap Install when Android asks. Your movies, profiles and settings stay.</p><div id="apkProg" class="dl-prog" hidden><i style="width:0%"></i></div><div class="acts"><button class="btn light" data-a="go">Update</button></div>`, 'dlg');
   ov.querySelector('[data-a="go"]').onclick = e => { e.target.disabled = true; e.target.textContent = 'Downloading…'; ov.querySelector('#apkProg').hidden = false; NATIVE.installApk(APK_BASE + 'apk/' + mine.file); };
   window.onApkUpdate = (state, pct, msg) => {
     const bar = ov.querySelector('#apkProg i'), go = ov.querySelector('[data-a="go"]');
@@ -5403,7 +5404,7 @@ async function apkCheck(manual) {
     else if (state === 'error') { toast(msg || 'Update failed'); if (go) { go.disabled = false; go.textContent = 'Try again'; } }
   };
 }
-setTimeout(() => apkCheck(false), 6000);
+setTimeout(() => apkCheck(false), 2500);
 
 // ===================== CINEMA home (matches the user's mockups) =====================
 const isCin = () => SET.mode === 'cinema' && !TV;
@@ -6590,7 +6591,7 @@ function openNew() {
     canDl() && [ICON.dl, 'Download a whole season', 'Open a series and tap Download. One episode at a time, on Wi-Fi.', '', null], [xI.list, TV ? 'More buttons on every movie' : 'Hold a poster', TV ? 'Open a movie and press More: Watched, Plan it, Not for me.' : 'Mark as watched, plan it, hide it or start over.', 'Show me', () => { const m = first(); if (!m) return; if (TV) openDetail(m.id); else xMenu(m); }], !TV && [xI.lock, 'Lock the screen', 'Tap the lock while a video plays, so little hands can\u2019t stop it.', '', null], !TV && [SI.play, 'Picture colours', 'While a video plays, open its settings: Vivid, Movie, Dark scenes and more.', '', null], [xI.hide, 'Make Home yours', 'Turn rows on or off, or use big pictures only.', 'Open', () => { S.setPg = 'brow'; setView('account'); }]].filter(Boolean);
   const ov = funOv(`<h2>What\u2019s new in GlassReel</h2><p>You can open this again from Home.</p><div class="ynw">${L.map((x, i) => `<div>${x[0] || ''}<span><b>${x[1]}</b><small>${x[2]}</small></span>${x[4] ? `<button type="button" class="btn pri sm" data-i="${i}">${x[3]}</button>` : ''}</div>`).join('')}</div>`, 600); ov.classList.add('ynwo'); ov.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeOv(ov); L[+b.dataset.i][4](); }); if (TV) setTimeout(() => { const f = ov.querySelector('[data-i]'); if (f) f.focus(); }, 60);
 }
-let newT = 0; function newSoon() { if (newT || +ls.get('gr-new', 0) >= NEWV || CAR || isKids()) return; newT = setTimeout(() => { newT = 0; if (S.view !== 'home' || $('#app').hidden || !$('#player').hidden || topOv() || FSC || document.hidden || S.offline || document.getElementById('svr')) return; openNew(); }, 1800); }
+let newT = 0; function newSoon() { if (1 || newT || +ls.get('gr-new', 0) >= NEWV || CAR || isKids()) return; newT = setTimeout(() => { newT = 0; if (S.view !== 'home' || $('#app').hidden || !$('#player').hidden || topOv() || FSC || document.hidden || S.offline || document.getElementById('svr')) return; openNew(); }, 1800); }
 
 // ---------- listen only: a dark screen while the sound goes on ----------
 function xDark() { if (!P.m || document.getElementById('pdk')) return; const e = document.createElement('div'); e.id = 'pdk'; e.innerHTML = `<div><b></b><span>${esc(isEp(P.m) ? nextTitle(P.m) : P.m.title)}</span><small>Tap to see the picture again</small></div>`; playerEl.appendChild(e); const t = () => { if (!e.isConnected) return clearInterval(iv); if (playerEl.hidden) { clearInterval(iv); return e.remove(); } e.querySelector('b').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }, iv = setInterval(t, 1000); t(); hideControls(); ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick'].forEach(n => e.addEventListener(n, x => x.stopPropagation())); e.onclick = x => { x.stopPropagation(); e.remove(); idle(); }; }
@@ -6714,25 +6715,26 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
       const k = JSON.stringify([j.movies, j.hide, j.first]); if (k !== this.key && (+j.n || 0) >= this.n) { // pictures are fetched first, so nothing pops in empty
         const L = (j.movies || []).map(m => m && this.pic(m.poster)).filter(Boolean); if (this.key) await Promise.race([Promise.all(L.map(u => new Promise(d => { const i = new Image(); i.onload = i.onerror = d; i.src = u; }))), new Promise(d => setTimeout(d, 5000))]);
         this.key = k; this.use(j); ls.set('gr-live', { n: j.n, movies: j.movies, hide: j.hide, first: j.first }); this.dirty = true; this.paint(); }
-      if (this.ui > AUTO_UP.ver()) AUTO_UP.get(this.ui);
-    } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
+      if (this.ui > AUTO_UP.ver()) AUTO_UP.get(this.ui); else startOver();
+    } catch { startOver(); this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 167; // filled in when published
+const UI_V = 168; // filled in when published
+const startOver = () => { if (window.__introEnd) window.__introEnd(); }, starting = () => !!window.__updWait || (TV && performance.now() < 9000 && Date.now() - AUTO_UP.touched > performance.now() - 1500);
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
-  now() { const g = this.go; this.go = null; if (S.pid && !$('#app').hidden) ls.set('gr-back', { at: Date.now(), pid: S.pid, v: S.view, y: scrollY }); try { stopAllVideo(); } catch {} g(); },
+  now() { const g = this.go; this.go = null; try { localStorage.setItem('gr-swap', Date.now()); } catch {} if (S.pid && !$('#app').hidden) ls.set('gr-back', { at: Date.now(), pid: S.pid, v: S.view, y: scrollY }); try { stopAllVideo(); } catch {} g(); },
   tick() { LIVE.paint(); if (this.go && this.free() && (document.hidden || Date.now() - this.touched > 2500)) this.now(); }, // never in the middle of a video
   async get(v) { // the newer screens: download them now, then swap as soon as nothing is playing
     if (this.go || Date.now() - this.asked < 45000) return; this.asked = Date.now();
     if (NATIVE && NATIVE.otaCheck) { this.quiet = true; try { NATIVE.otaCheck(); } catch {} return; }
     if (!UI_V || !/^http/.test(location.protocol)) return;
-    try { const t = await (await fetch(location.pathname + '?v=' + v, { cache: 'no-store' })).text(), m = t.match(/\nconst UI_V = (\d+);/); if (m && +m[1] > UI_V) this.go = () => location.reload(); } catch {}
+    try { const t = await (await fetch(location.pathname + '?v=' + v, { cache: 'no-store' })).text(), m = t.match(/\nconst UI_V = (\d+);/); if (m && +m[1] > UI_V) { this.go = () => location.reload(); if (starting()) this.now(); } else startOver(); } catch { startOver(); }
   },
   check() { LIVE.check(); if (document.hidden || Date.now() - this.at < 600000) return; this.at = Date.now(); if (NATIVE && NATIVE.otaCheck) this.get(0); } }; // the old way stays as a spare
 ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(n => document.addEventListener(n, () => { AUTO_UP.touched = Date.now(); }, { capture: true, passive: true }));
-setInterval(() => { AUTO_UP.tick(); AUTO_UP.check(); }, 2000); setTimeout(() => LIVE.check(true), 1200);
+setInterval(() => { AUTO_UP.tick(); AUTO_UP.check(); }, 2000); setTimeout(() => LIVE.check(true), 0);
 document.addEventListener('visibilitychange', () => { AUTO_UP.tick(); if (!document.hidden) LIVE.check(Date.now() - LIVE.at > 15000); });
 // after new screens arrive you are back where you were, not at "Who's watching?"
 const _whoU = showWho; showWho = async function (boot) {
@@ -6742,9 +6744,7 @@ const _whoU = showWho; showWho = async function (boot) {
 
 window.onOtaResult = async (v, err, manual) => {
   const ob = document.getElementById('otaBtn'); if (ob) { ob.disabled = false; ob.textContent = 'Check now'; }
-  const byHand = manual && !AUTO_UP.quiet; AUTO_UP.quiet = false;
-  if (v > 0) { AUTO_UP.go = () => NATIVE.otaReload(); if (byHand) AUTO_UP.now(); }
-  else if (byHand) toast(err ? 'Couldn\u2019t check for updates: ' + err : 'You have the latest version');
+  AUTO_UP.quiet = false; if (v > 0) { AUTO_UP.go = () => NATIVE.otaReload(); if (starting()) AUTO_UP.now(); } else startOver(); // nothing is ever said about it
 };
 // ---------- problem reports: kept in your own account, never sent to anyone else ----------
 const RPT = { t: 0, n: 0 };
