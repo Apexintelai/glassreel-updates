@@ -1534,6 +1534,9 @@ html[data-ui="aurora"] .mc .po{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px r
 html[data-ui="aurora"] .sech{color:var(--acc)}
 html[data-ui="aurora"] #amb::before,html[data-ui="aurora"] #amb::after,html[data-ui="aurora"] #amb i{animation:none!important}
 html.tv[data-ui="aurora"] #amb{display:none}
+.rcw{display:grid;gap:16px;justify-items:center;text-align:center}.rcw h2{margin:0}.rcn{width:100%}.rcn b{display:block;font-size:18px}.rcn small{color:var(--mute)}.rcw input[type=range]{width:100%}.rct{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);width:100%}
+.rcp{position:relative;width:216px;height:216px;border-radius:50%;background:rgba(127,127,127,.16);touch-action:manipulation}.rcp button{position:absolute;width:64px;height:64px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;padding:0}.rcp svg,.rcr svg{width:26px;height:26px}.rcp .u{top:4px;left:76px}.rcp .d{bottom:4px;left:76px}.rcp .l{left:4px;top:76px}.rcp .r{right:4px;top:76px}.rcp .o{left:68px;top:68px;width:80px;height:80px;background:rgba(127,127,127,.24);font-weight:700;font-size:17px}.rcp button:active,.rcr button:active{background:var(--acc);color:#fff}
+.rcr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.rcr button{min-width:62px;height:52px;border:0;border-radius:18px;background:rgba(127,127,127,.18);color:var(--ink);font-weight:700;font-size:14px;display:grid;place-items:center;padding:0 14px}.rcf{display:flex;gap:8px;width:100%}.rcf input{flex:1;min-width:0}
 .sgh{margin:18px 4px 8px;font-size:13px;color:var(--mute);font-weight:600}.sgh:first-child{margin-top:0}.rpl{display:flex;gap:12px;padding:12px 14px;align-items:flex-start;border-bottom:1px solid var(--line,rgba(255,255,255,.1))}.rpl:last-child{border-bottom:0}.rpl .st{flex:1;overflow-wrap:anywhere}.rpl b,.rpl small{display:block}.rpl b{font-weight:600}.rpl small{color:var(--mute);margin-top:2px}.dlb{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 14px 14px}.dlb i{display:block;height:100%;background:var(--acc)}
 .testpill{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:#ffb02033;color:#ffc94d;font-weight:800;font-size:12px;letter-spacing:.04em}
 .tcbtn{flex-direction:column;align-items:flex-start;gap:2px;height:auto;min-height:44px;padding:8px 16px;border-radius:16px;text-align:left;white-space:normal}.tcbtn b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
@@ -2142,7 +2145,7 @@ function fxDraw(cv, kind, t) {
   }
   c.globalAlpha = 1;
 }
-const SET_DEF = { spSide: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, back: 0, brk: 0, saver: 0, warm: 'off', carText: 'large', carWho: 'ask', carHome: true, carDim: 'night', glow: true, hrTop: true, hrNew: true, hrSoon: true, hrShort: false, hrAgain: false, hrBec: true, hrLike: false, hrFeat: false, keepSpd: true, askRate: false, spoil: false, hrTiles: false, hrNext: true, simple: false, autoMode: false, nightMode: '', goal: 0, bold: false, hc: false, subst: 'auto', picP: 'normal', picB: 100, picC: 100, picS: 100 };
+const SET_DEF = { spSide: true, smartN: 3, dlMax: 10, alerts: true, smartDl: true, delDone: true, dlQ: 'ask', quality: 'auto', dataSaver: true, autoSkip: false, autoCred: true, hoverPreview: true, bubble: 'blue', ui: 'glass', mode: 'liquid', extreme: false, layout: 'cinema', theme: '', text: 'normal', motion: 'full', compact: false, sort: 'new', ratings: true, news: true, cont: true, speed: 1, skip: 10, autonext: true, subsize: 'normal', shMute: false, shortsTab: true, sleepDef: 0, autoPip: true, hover: true, hideDone: false, shAuto: true, shCC: true, accent: '', haptics: true, heroRotate: true, intro: true, home: 'netflix', heroTrailer: true, fx: 'off', autoBan: false, tube: false, barWords: false, back: 0, brk: 0, saver: 0, warm: 'off', carText: 'large', carWho: 'ask', carHome: true, carDim: 'night', glow: true, hrTop: true, hrNew: true, hrSoon: true, hrShort: false, hrAgain: false, hrBec: true, hrLike: false, hrFeat: false, keepSpd: true, askRate: false, spoil: false, hrTiles: false, hrNext: true, simple: false, autoMode: false, nightMode: '', goal: 0, bold: false, hc: false, subst: 'auto', picP: 'normal', picB: 100, picC: 100, picS: 100 };
 let SET = Object.assign({}, SET_DEF, ls.get('gr-settings', {}));
 if (!ls.get('gr-home65', 0)) { ['hrShort', 'hrAgain', 'hrLike', 'hrFeat', 'hrTiles'].forEach(k => { SET[k] = false; }); try { ls.set('gr-settings', SET); ls.set('gr-home65', 1); } catch {} } // a calmer Home, once. Every row can be turned on again in Settings
 if (SET.fx && SET.fx !== 'off') { SET.fx = 'off'; try { ls.set('gr-settings', SET); } catch {} } // animated themes were removed (v87)
@@ -2348,6 +2351,7 @@ const FB = (() => {
   const post = (ep, body) => call(IT + ep + '?key=' + KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const keep = j => { sess = { uid: j.localId, email: j.email, refresh: j.refreshToken, id: j.idToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000, ver: false }; ls.set(SK, sess); return sess; };
   const api = {
+    key: KEY,
     has: () => !!(sess && sess.uid && sess.refresh && sess.ver),
     pending: () => !!(sess && sess.uid && sess.refresh && !sess.ver),
     // sign in again (proves it's you), wipe the cloud copy, then delete the account itself
@@ -2932,7 +2936,7 @@ function barItems(avail) {
   const has = k => avail.some(x => x[0] === k), cin = isCin();
   const l = [['home', 'Home', ICON.home, 'p t r'], ['browse', cin ? 'Movies' : 'Browse', cin ? CIC.film : ICON.browse, 'p t r'], ['series', 'Series', CIC.tv, 'p t r'], ['hot', 'New & Hot', ICON.hot, 't r'], ['list', 'My List', ICON.list, 'p t r'],
     ['downloads', 'Downloads', ICON.dl, 't'], ['shorts', 'Shorts', ICON.shortsTab, ''], ['search', 'Search', ICON.search, ''], ['account', 'Settings', CIC.gear, 'r']].filter(x => has(x[0]));
-  if (SET.tube && spPkg() && isOwner() && !isKids()) l.push(['superpipe', spName(), SP_ICON, '']);
+  if (canRemote()) l.push(['remote', 'TV remote', RC_ICON, '']); if (SET.tube && spPkg() && isOwner() && !isKids()) l.push(['superpipe', spName(), SP_ICON, '']);
   return l;
 }
 function paintBar(v, avail) {
@@ -2973,7 +2977,7 @@ function placeBar() { const m = $('#barMore'); if (m) m.setAttribute('aria-curre
 window.addEventListener('resize', placeBar);
 function openBarMore(l, at) {
   const shown = k => at ? !!$(`#links [data-go="${k}"]:not([hidden])`) || k === 'search' : !barHidden(k);
-  const ov = overlay(`<div class="bmore"><h2>More</h2>${l.filter(x => !shown(x[0])).map(([k, n, ic]) => `<button data-bm="${k}" aria-current="${k === S.view}">${ic}<span>${esc(n)}</span></button>`).join('')}${S.offline ? '' : `<button data-bfun>${SI.fun}<span>Stats and more</span></button>`}<button class="bmx" data-x>Close</button></div>`, 'sheet bmsheet'); { const f = ov.querySelector('[data-bfun]'); if (f) f.onclick = () => { closeOv(ov); S.setPg = 'fun'; setView('account'); }; }
+  const ov = overlay(`<div class="bmore"><h2>More</h2>${l.filter(x => !shown(x[0])).map(([k, n, ic]) => `<button data-bm="${k}" aria-current="${k === S.view}">${ic}<span>${esc(n)}</span></button>`).join('')}${S.offline ? '' : `<button data-bfun>${SI.fun}<span>Extras</span></button>`}<button class="bmx" data-x>Close</button></div>`, 'sheet bmsheet'); { const f = ov.querySelector('[data-bfun]'); if (f) f.onclick = () => { closeOv(ov); S.setPg = 'fun'; setView('account'); }; }
   if (at) { const q = at.getBoundingClientRect(), z = ov.getBoundingClientRect().width / (ov.offsetWidth || 1) || 1, sh = ov.firstElementChild; ov.classList.add('bmtop'); sh.style.top = Math.round((q.bottom + 4) / z) + 'px'; sh.style.left = Math.round(Math.max(10, Math.min(q.left / z, ov.offsetWidth - sh.offsetWidth - 10))) + 'px'; }
   else ov.classList.add('bmov');
   ov.firstElementChild.classList.remove('glass'); ov.querySelector('[data-x]').onclick = () => closeOv(ov);
@@ -2997,6 +3001,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitT
 function setView(v) {
   if (v === 'series' || v === 'home') setTimeout(refreshLib, 300);
   if (v === 'superpipe') { openSuperPipe(); return; }
+  if (v === 'remote') { openRemote(); return; }
   S.view = v; window.__vAt = Date.now();
   const base = SET.shortsTab ? VIEWS : VIEWS.filter(x => x[0] !== 'shorts');
   const avail = S.offline ? base.filter(x => x[0] === 'downloads' || x[0] === 'account') : TV ? base.filter(x => x[0] !== 'downloads') : base;
@@ -3540,7 +3545,7 @@ async function signOutAsk() { if (await ask('Sign out?', 'Your profiles, list an
 const SI = (() => { const i = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return {
   look: i('<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s1-1.500 2-1.500h2.500A3.500 3.500 0 0 0 21 11.500C21 6.500 17 3 12 3z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10.500" cy="7" r="1"/><circle cx="15.500" cy="7.500" r="1"/>'), play: i('<rect x="3" y="4.500" width="18" height="15" rx="3.500"/><path d="M10 9v6l5-3z" fill="currentColor"/>'),
   qual: i('<path d="M4 18.500a9.500 9.500 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.500"/>'), dl: i('<path d="M12 4v11M7.500 11L12 15.500 16.500 11M4.500 20h15"/>'), brow: i('<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>'),
-  prof: i('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'), acct: i('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/>'), rep: i('<path d="M12 4l9 15.500H3z"/><path d="M12 10v4.500M12 17h.01"/>'), about: i('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600h.01"/>'),
+  prof: i('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'), acct: i('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/>'), alerts: i('<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 21h4"/>'), rep: i('<path d="M12 4l9 15.500H3z"/><path d="M12 10v4.500M12 17h.01"/>'), about: i('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600h.01"/>'),
   car: i('<path d="M4 16v-3.500l2-5.500a2 2 0 0 1 1.900-1.300h8.200A2 2 0 0 1 18 7l2 5.500V16a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16zM4.500 12h15M6.500 17.500v2M17.500 17.500v2"/>'), plus: i('<path d="M12 5v14M5 12h14"/>'), star: i('<path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.900z"/>'), fun: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), stat: i('<path d="M6 20V11M12 20V4M18 20v-6"/>'), badge: i('<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-2.500 5 2.500-1.500-7"/>'), queue: i('<path d="M4 6h16M4 12h9M4 18h9"/><path d="M17 11.500v7l4.500-3.500z" fill="currentColor"/>'), wheel: i('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>'), guess: i('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9.800 9.500a2.300 2.300 0 1 1 3.300 2.100c-.8.400-1.100.9-1.100 1.700M12 16.500h.01"/>'),
   go: i('<path d="M9 5l7 7-7 7"/>'), back: i('<path d="M15 5l-7 7 7 7"/>'), sw: i('<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>'), hist: i('<path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.200"/><path d="M3.500 3.500v4.700h4.700M12 7.500V12l3 2"/>'), up: i('<path d="M12 20V8M7.500 12L12 7.500 16.500 12M4.500 4h15"/>') }; })();
 const sTog = (k, t, d) => `<button type="button" class="srow" role="switch" aria-checked="${!!SET[k]}" data-tog="${k}"><span class="st"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="tgl"></i></button>`;
@@ -3562,15 +3567,16 @@ function setPages() {
     ['play', 'Playback', (SET.autonext ? 'Plays the next one' : 'Stops after each one') + (SET.autoSkip ? ', skips intros' : ''), () => sGrp('While you watch', (TV ? '' : sTog('glow', 'Glow around the video', 'The edges light up in the colours of the scene')) + sPick('back', 'When I resume, go back', 'So you remember what was happening', [[0, 'Off'], [5, '5 sec'], [10, '10 sec'], [30, '30 sec']], SET.back || 0) + sPick('brk', 'Break reminder', 'Pauses and tells you to stretch', [[0, 'Off'], [30, '30 min'], [60, '1 hour'], [90, '1.5 hours']], SET.brk || 0) + (!TV && matchMedia('(hover:hover)').matches ? sLink('fkeys', 'Keyboard shortcuts', 'Or press ? any time', SI.play || SI.fun) : '')) + sGrp('Between episodes', sTog('autonext', 'Play the next one', 'With a countdown first') + sTog('autoCred', 'Move on at the credits', 'You can still tap Cancel to watch them') + sTog('autoSkip', 'Skip intros by itself', 'Off: you get a Skip button'))
       + sGrp('Player', sPick('speed', 'Speed', '', [[.75, '0.75×'], [1, 'Normal'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']]) + sPick('skip', 'Jump buttons', '', [[10, '10 s'], [15, '15 s'], [30, '30 s']]) + sPick('subsize', 'Subtitle size', '', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']]) + sPick('subst', 'Subtitle style', '', [['auto', 'Normal'], ['box', 'Black box'], ['line', 'Outline'], ['yellow', 'Yellow']], SET.subst || 'auto') + sTog('keepSpd', 'Remember the speed', 'For each movie and series') + (TV ? '' : sTog('askRate', 'Ask me to rate a movie', 'When it ends, for your diary')) + (TV ? '' : sTog('autoPip', 'Small window when I leave', 'The video keeps playing over other apps')))],
     ['qual', 'Quality and data', (q[SET.quality || 'auto'] || 'Auto') + (SET.dataSaver !== false ? ', Data Saver on' : ''), () => sGrp('', sPick('quality', 'Video quality', 'Auto drops a step when your internet can\u2019t keep up', [['auto', 'Auto'], [1080, 'Best (1080p)'], [720, '720p'], [480, '480p']], SET.quality || 'auto') + sTog('dataSaver', 'Data Saver', 'At most 480p on mobile data')) + `<p class="snote">${Object.keys(VARS).length ? `${Object.keys(VARS).length} videos have smaller versions.` : 'Every video is 1080p for now. Lower quality works as soon as smaller versions are added.'}</p>`],
-    IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Get the next episode', 'On Wi-Fi, when you finish a downloaded one')) + dlSpace() + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
+    IN_APP && !TV && ['dl', 'Downloads', nativeDownloads().length ? nativeDownloads().length + ' saved' : 'Kept inside GlassReel', () => { const l = nativeDownloads(), b = l.reduce((a, x) => a + (+x.size || 0), 0); return sGrp('', sLink('downloads', l.length ? `${l.length} saved, ${b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'}` : 'Nothing saved yet', 'See your downloads', SI.dl)) + sGrp('New downloads', sPick('dlQ', 'Quality', '', [['ask', 'Ask me'], [1080, 'Best'], [720, '720p'], [480, '480p']], SET.dlQ || 'ask') + sTog('delDone', 'Delete after watching', 'Frees up space when you finish') + sTog('smartDl', 'Smart Downloads', 'Finish a downloaded episode and the next ones arrive by themselves, on Wi-Fi') + (SET.smartDl !== false ? sPick('smartN', 'Episodes to keep ready', '', [[1, '1'], [3, '3'], [5, '5']]) + sPick('dlMax', 'Space Smart Downloads can use', '', [[5, '5 GB'], [10, '10 GB'], [20, '20 GB'], [0, 'No limit']]) : '') + sLink('getready', 'Get me ready', 'Fill this device for a flight or a long car ride', SI.dl)) + dlSpace() + '<p class="snote">Downloads only play in GlassReel. They\u2019re never in your gallery or files.</p>'; }],
     ['brow', 'Home and browsing', 'Choose the rows you want', () => sGrp('', sPick('sort', 'Sort movies by', '', [['new', 'Newest'], ['az', 'A to Z'], ['stars', 'Top rated'], ['year', 'Year']]) + sTog('hideDone', 'Hide what I\u2019ve finished', 'Still in My List and history') + sTog('spoil', 'No spoilers', 'Blurs pictures of episodes you haven\u2019t seen') + sLink('fhide', 'Hidden titles', Object.keys(stMap('nope')).length ? Object.keys(stMap('nope')).length + ' hidden' : 'Things you said aren\u2019t for you', xI.hide) + sTog('shortsTab', 'Show Shorts', 'In the More menu') + (spPkg() && isOwner() && !isKids() ? sTog('tube', 'Show ' + spName(), 'In the More menu') : '')) + sGrp('Rows on Home', sTog('hrTiles', 'Shortcuts', 'Draw, Relax sounds, Timer and more') + HROWS.map(x => sTog('hr' + x[0], x[1], '')).join(''))],
     ['prof', 'Profiles and kids', S.st.profiles.length + (S.st.profiles.length === 1 ? ' profile' : ' profiles') + (S.st.parentPin ? ', PIN on' : ''), () => sGrp('', `<div class="splist">${S.st.profiles.map(x => `<span>${avatar(x, 52)}<b>${esc(x.name)}</b>${x.kids ? '<i class="kd">Kids</i>' : ''}</span>`).join('')}</div>` + (S.st.profiles.length < 5 ? sLink('addprof', 'Add a profile', 'Up to 5 people', SI.plus) : '') + sLink('profiles', 'Edit profiles', 'Pictures, names and kids limits', SI.prof) + sLink('pin', S.st.parentPin ? 'Change the parent PIN' : 'Set a parent PIN', 'Needed to leave a Kids profile', SI.acct)) + (S.st.profiles.some(x => x.kids) ? sGrp('Time limits', S.st.profiles.filter(x => x.kids).map(x => sLink('lim:' + esc(x.id), esc(x.name), limTxt(x), SI.hist)).join('')) : '')],
     IN_APP && !TV && !isKids() && ['car', 'In your car', CAR ? 'You\u2019re on the car\u2019s screen' : carReady(carInfo()) ? 'Set up' : 'Watch on Android Auto while parked', carSet],
     ['acct', 'Account', S.offline ? 'Offline' : 'Password and sign out', () => sGrp('', `<div class="srow"><span class="st"><small>Signed in with</small><b class="brk">${esc((FB.user() || {}).email || (S.user && (S.user.email || S.user.name)) || '')}</b></span></div>` + (S.offline ? '' : sLink('pw', 'Change password', 'We email you a link', SI.acct))) + sGrp('', sLink('out', 'Sign out', '', SI.sw) + (S.offline ? '' : sLink('del', 'Delete account', 'This can\u2019t be undone', '', 'dang')))],
+    SERVERLESS && IN_APP && !TV && !isKids() && NATIVE && NATIVE.alerts && ['alerts', 'Alerts', SET.alerts !== false ? 'New movies: on' : 'Off', () => sGrp('', sTog('alerts', 'New movies and episodes', 'Your phone tells you when something is added, even when GlassReel is closed') + sLink('alerttest', 'Send a test alert', 'To check they show up', CIC.bell)) + '<p class="snote">GlassReel looks every few hours. Battery saving can make it later. If nothing shows up, allow notifications for GlassReel in your phone\u2019s settings.</p>'],
     ['about', 'Updates and reset', ver ? 'Version ' + ver : '', () => sGrp('', `<div class="srow"><span class="st"><b>Version ${ver || 'test'}${NATIVE && NATIVE.appVersion ? ', app ' + esc(NATIVE.appVersion()) : ''}</b><small>OTA Instant is on. New posters, banners and screens come by themselves.</small></span></div>` + (NATIVE && NATIVE.installApk ? sLink('apk', 'Check for a new app', 'Only needed now and then', SI.up) : '')) + sGrp('', sLink('reset', 'Reset settings', 'Your profiles and lists stay', SI.hist))]
   ].filter(Boolean).concat(isKids() ? [] : [rpPage()]).sort((a, b) => SORD.indexOf(a[0]) - SORD.indexOf(b[0]));
 }
-const SGRP = [['Watching', ['play', 'qual', 'dl', 'car']], ['How it looks', ['look', 'brow']], ['You', ['prof', 'acct', 'fun']], ['Help', ['rep', 'about']]], SORD = SGRP.flatMap(x => x[1]);
+const SGRP = [['Watching', ['play', 'qual', 'dl', 'car']], ['How it looks', ['look', 'brow']], ['You', ['prof', 'acct', 'fun']], ['Help', ['alerts', 'rep', 'about']]], SORD = SGRP.flatMap(x => x[1]);
 function renderAccount() { S.setPg = S.setPg === undefined ? '' : S.setPg; drawSettings(); }
 const setWide = () => TV || scrW() >= 700;
 function drawSettings(keep) {
@@ -3592,7 +3598,7 @@ $('#main').addEventListener('click', async e => {
     if (d.tog === 'autoPip') { try { NATIVE && NATIVE.setAutoPip && NATIVE.setAutoPip(SET.autoPip); } catch {} } if (d.tog === 'barWords') document.documentElement.toggleAttribute('data-barw', SET.barWords), placeLens(); if (d.tog === 'shortsTab' || d.tog === 'tube') setView('account'); return;
   }
   if (d.pick) {
-    if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' || d.pick === 'saver' || d.pick === 'back' || d.pick === 'brk' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
+    if (d.pick === 'glass') { if (p) { p.glass = d.v; saveState(); applyTheme(); } } else { SET[d.pick] = d.pick === 'skip' || d.pick === 'speed' || d.pick === 'saver' || d.pick === 'back' || d.pick === 'brk' || d.pick === 'smartN' || d.pick === 'dlMax' ? Number(d.v) : d.v; if (d.pick === 'sort') S.bs = undefined; saveSet(); }
     if (d.pick === 'mode' || d.pick === 'layout') { const y = window.scrollY; setView('account'); window.scrollTo(0, y); } else drawSettings(true); return;
   }
   if (d.theme) { if (p) { p.theme = d.theme; saveState(); } SET.theme = ''; SET.accent = ''; saveSet(); applyTheme(); return drawSettings(true); }
@@ -4728,11 +4734,10 @@ function isDone(id) { return !!stMap('done')[id]; }
 function markDone(id) { if (!id) return; stMap('done')[id] = Date.now(); saveState(); try { const m = movieById(id) || S.dlMeta[id]; if (m) smartDownloads(m); } catch {} }
 // Finished a downloaded video: delete it to save space, and get the next episode ready on Wi-Fi
 function smartDownloads(m) {
-  if (!IN_APP || !NATIVE || !localFile(m.id)) return; const ep = isEp(m), next = ep && SET.smartDl !== false;
+  if (!IN_APP || !NATIVE || !localFile(m.id)) return; const dq = (S.dlMeta[m.id] || {}).q, ep = isEp(m), next = ep && SET.smartDl !== false;
   if (SET.delDone === false && !next) return;
   if (SET.delDone !== false) { const drop = () => { if (P.m && P.m.id === m.id) return setTimeout(drop, 3000); dropDownload(m.id); if (S.view === 'downloads') render(); toast('Finished, so the download was deleted'); }; drop(); }
-  if (!next) return; const nx = nextFor(m); if (!nx || S.offline || localFile(nx.id) || nx.id in S.dlProg || netType() === 'cellular' || !isPlus()) return;
-  downloadNow(nx, (S.dlMeta[m.id] || {}).q || (SET.dlQ && SET.dlQ !== 'ask' ? +SET.dlQ : 1080));
+  if (next) smartKeep(m, dq);
 }
 function movieById(id) { return S.movies.find(x => x.id === id); }
 function patchMovie(nm) { const i = S.movies.findIndex(x => x.id === nm.id); if (i >= 0) S.movies[i] = Object.assign({}, S.movies[i], nm); }
@@ -5852,7 +5857,7 @@ function castReceive(c) {
 }
 function startCastLink() { clearInterval(CAST.t); castBeat(); CAST.t = setInterval(castBeat, TV ? 4000 : 8000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) castBeat(); });
-async function openCast(m) {
+async function openCast(m) { if (FB.has()) return openRemote(m);
   let devs = []; try { devs = (await api('/api/devices')).filter(d => d.did !== CAST.did); } catch {}
   if (!devs.length) return toast('No other screens are open. Open GlassReel on your TV first, signed in to this account.');
   const pr = (S.st.prog[S.pid] || {})[m.id];
@@ -5879,7 +5884,7 @@ function detailMore(ov, m, box) {
   }
   const acts = [];
   if (m.ready === false && !S.offline) { const on = remindList().includes(m.id); acts.push(`<button class="btn gl sm" id="dRem" aria-pressed="${on}">${on ? '🔔 Reminder set' : '🔔 Remind me'}</button>`); }
-  if (m.ready && !S.offline && !TV) acts.push(`<button class="btn gl sm" id="dCast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.500"/><path d="M8 21h8"/></svg>Play on TV</button>`);
+  if (m.ready && canRemote()) acts.push(`<button class="btn gl sm" id="dCast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.500"/><path d="M8 21h8"/></svg>Play on TV</button>`);
   if (!S.offline) acts.push(`<button class="btn gl sm" id="dLists">${ICON.list}Add to a list</button>`);
   const partyRow = box.querySelector('#dParty') && box.querySelector('#dParty').parentElement;
   if (partyRow && acts.length) { partyRow.querySelectorAll('#dCast,#dRem,#dLists').forEach(x => x.remove()); partyRow.insertAdjacentHTML('beforeend', acts.join('')); acts.length = 0; }
@@ -6713,7 +6718,7 @@ const LIVE = { n: -1, ui: 0, key: '', dirty: false, at: 0, wait: 60000, busy: fa
     } catch { this.wait = Math.min(600000, this.wait * 2); } finally { this.busy = false; }
   } };
 try { const j = ls.get('gr-live', null); if (j && Array.isArray(j.movies)) { LIVE.use(j); LIVE.key = JSON.stringify([j.movies, j.hide, j.first]); } } catch {}
-const UI_V = 166; // filled in when published
+const UI_V = 167; // filled in when published
 const AUTO_UP = { go: null, quiet: false, touched: Date.now(), at: Date.now(), asked: 0,
   ver() { try { if (NATIVE && NATIVE.otaCheck && NATIVE.uiVersion) return NATIVE.uiVersion(); } catch {} return UI_V; },
   free() { const a = document.activeElement; return $('#player').hidden && !FSC && !topOv() && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) && !document.querySelector('.uprow.busy'); },
@@ -6806,6 +6811,142 @@ const _odR = openDetail; openDetail = function (id) { const m = movieById(id); i
 const _osR = openSeries; openSeries = function (sh) { try { const l = showEps(sh).filter(x => x.ready), p = S.st.prog[S.pid] || {}, d = stMap('done'); warmUp(l.find(x => p[x.id] && !d[x.id]) || l.find(x => !d[x.id]) || l[0]); } catch {} return _osR.apply(this, arguments); };
 // the next episode's link is ready before this one ends
 vid.addEventListener('timeupdate', () => { const m = P.m; if (!m || !isEp(m) || !vid.duration || vid.currentTime / vid.duration < .85 || P.nxw === m.id) return; P.nxw = m.id; const l = showEps(m.show).filter(x => x.ready), n = l[l.findIndex(x => x.id === m.id) + 1]; if (n) ensureStream(n).catch(() => {}); });
+// ===================== v167: Smart Downloads, phone as the TV remote, new movie alerts =====================
+// ---------- Smart Downloads: always a few episodes ahead ----------
+const smNext = (show, from) => { const E = showEps(show).filter(x => x.ready), i = E.findIndex(x => x.id === from); return i < 0 ? [] : E.slice(i + 1); };
+function smRoom(list, q, max) { // keeps to the space limit, and always leaves 1 GB free on the device
+  const used = nativeDownloads().reduce((a, x) => a + (+x.size || 0), 0); let free = Infinity; try { if (NATIVE.freeBytes) free = (+NATIVE.freeBytes() || Infinity) - 1e9; } catch {}
+  let left = Math.min(free, max ? max * 1e9 - used : Infinity); for (const x of DLQ.l) { const m = movieById(x.id); if (m) left -= dlBytes(m, x.q) || 3e8; }
+  const out = []; for (const m of list) { const b = dlBytes(m, q) || 3e8; if (b > left) continue; left -= b; out.push(m); } return out;
+}
+const smQ = q => q || (SET.dlQ && SET.dlQ !== 'ask' ? +SET.dlQ : 720);
+function smartKeep(m, q) { // m: the episode just finished
+  if (!IN_APP || TV || !isEp(m)) return; const k = ls.get('gr-smart', {}); k[m.show] = { q: smQ(q), at: Date.now(), last: m.id }; ls.set('gr-smart', k); setTimeout(smartTop, 1500);
+}
+function smartTop() {
+  if (!IN_APP || TV || CAR || S.offline || SET.smartDl === false || !isPlus() || !S.movies.length || !S.st) return 0; const k = ls.get('gr-smart', {}), had = ls.get('gr-smhad', []), have = new Set(nativeDownloads().map(d => d.id)), done = stMap('done'); let n = 0;
+  for (const show in k) {
+    const s = k[show]; if (!s || Date.now() - s.at > 30 * 864e5) { delete k[show]; continue; }
+    const want = smNext(show, s.last).filter(x => !done[x.id]).slice(0, +SET.smartN || 1), get = smRoom(want.filter(x => !have.has(x.id) && !had.includes(x.id)), s.q, +SET.dlMax);
+    if (get.length) { const c = DLQ.add(get, s.q); n += c; had.push(...get.map(x => x.id)); if (c) toast(c === 1 ? 'Getting the next episode ready' : 'Getting ' + c + ' episodes ready'); }
+  }
+  ls.set('gr-smhad', had.slice(-300)); ls.set('gr-smart', k); return n; // an episode you delete yourself doesn't come back
+}
+setInterval(smartTop, 600000); setTimeout(smartTop, 25000);
+
+// ---------- Get me ready: fills the device before a flight or a long trip ----------
+function readyList() {
+  const have = new Set([...nativeDownloads().map(d => d.id), ...DLQ.l.map(x => x.id), ...Object.keys(S.dlProg)]), done = stMap('done'), pr = S.st.prog[S.pid] || {}, all = visible(S.movies.filter(m => m.ready && !m.short && m.srcId)), out = [], add = m => { if (m && !have.has(m.id) && !done[m.id] && !out.includes(m) && all.includes(m)) out.push(m); };
+  const going = Object.keys(pr).filter(id => pr[id] && pr[id].d && pr[id].t > 60).sort((a, b) => (pr[b].at || 0) - (pr[a].at || 0)).map(movieById).filter(Boolean); going.forEach(add);
+  [...new Set(all.filter(isEp).map(m => m.show))].filter(s => showEps(s).some(x => done[x.id] || pr[x.id])).forEach(s => { const n = showNext(s); if (n) [n, ...smNext(s, n.id)].slice(0, 4).forEach(add); });
+  (S.st.list[S.pid] || []).map(movieById).forEach(add); all.filter(m => !isEp(m)).forEach(add);
+  [...new Set(all.filter(isEp).map(m => m.show))].forEach(s => { const n = showNext(s); if (n) [n, ...smNext(s, n.id)].slice(0, 10).forEach(add); }); return out;
+}
+function openReady() {
+  if (!IN_APP || TV) return toast('This works in the GlassReel app on a phone or tablet.'); if (!isPlus()) return openPlus('Downloads are part of Plus.');
+  let gb = 5, off = new Set(); const q = smQ(), L = readyList(), ov = funOv('');
+  const draw = () => {
+    let left = gb * 1e9, free = Infinity; try { if (NATIVE.freeBytes) free = (+NATIVE.freeBytes() || Infinity) - 1e9; } catch {} left = Math.min(left, free);
+    const pick = []; for (const m of L) { const b = dlBytes(m, q) || 3e8; if (off.has(m.id) || b > left) continue; left -= b; pick.push(m); if (pick.length > 39) break; }
+    const sum = pick.reduce((a, m) => a + (dlBytes(m, q) || 3e8), 0), hrs = pick.reduce((a, m) => a + lenOf(m), 0) / 3600;
+    fSet(ov, `<h2>Get me ready</h2><p>Unfinished ones first, then your next episodes, then movies you haven\u2019t seen.</p><div class="sch" role="group" aria-label="Space to use">${[2, 5, 10, 20].map(n => `<button type="button" data-gb="${n}" aria-pressed="${n === gb}">${n} GB</button>`).join('')}</div>
+      ${pick.length ? pick.map(m => `<div class="xln"><span class="xth"${fBg(m)}></span><b>${esc(isEp(m) ? m.show : m.title)}<small>${isEp(m) ? esc(epLabel(m)) + ', ' : ''}${fmtB(dlBytes(m, q) || 3e8)}</small></b><button class="btn gl sm" data-no="${esc(m.id)}">Skip</button></div>`).join('') : `<p>${L.length ? 'Nothing fits in that much space.' : 'You already have everything ready.'}</p>`}
+      ${pick.length ? `<p class="small mute">${pick.length} ${pick.length === 1 ? 'video' : 'videos'}, about ${fmtB(sum)}${hrs >= 1 ? ' and ' + Math.round(hrs) + ' hours' : ''}. They download one at a time, on Wi-Fi, while GlassReel is open.</p><div class="acts"><button class="btn pri" data-go2>Download ${pick.length === 1 ? 'it' : 'all ' + pick.length}</button></div>` : ''}`);
+    ov.querySelectorAll('[data-gb]').forEach(b => b.onclick = () => { gb = +b.dataset.gb; draw(); }); ov.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { const y = ov.scrollTop; off.add(b.dataset.no); draw(); ov.scrollTop = y; });
+    const g = ov.querySelector('[data-go2]'); if (g) g.onclick = () => { const n = DLQ.add(pick, q); closeOv(ov); toast(n + (n === 1 ? ' video is' : ' videos are') + ' on the way' + (dlNet() ? '' : ' once you\u2019re on Wi-Fi')); if (S.view === 'downloads') render(); };
+  }; draw();
+}
+const _rdR = renderDownloads; renderDownloads = function () { const r = _rdR.apply(this, arguments), h = document.querySelector('#main .view h1'); if (h && IN_APP && !TV && !S.offline && isPlus()) { h.insertAdjacentHTML('afterend', `<button class="btn pri" id="gReady" style="margin-bottom:16px">${ICON.dl}Get me ready</button>`); { const g = $('#gReady'), c = getComputedStyle(h); g.style.marginLeft = (parseFloat(c.marginLeft) + parseFloat(c.paddingLeft)) + 'px'; g.onclick = openReady; } } return r; };
+
+// ---------- the phone as the TV's remote: both devices are signed in to the same account ----------
+const RC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="3.500"/><circle cx="12" cy="8" r="2"/><path d="M12 14h.01M12 17.500h.01"/></svg>';
+function canRemote() { return !TV && !CAR && !S.offline && SERVERLESS && FB.has(); }
+const RC = { q: [], seq: 0, me: Math.random().toString(36).slice(2, 7), seen: null, hot: 0, used: Date.now(), re: '', did: '', tvs: {}, t: 0, busy: false };
+async function rcCall(field, body) {
+  const t = await FB.token(), h = { authorization: 'Bearer ' + t }; let r;
+  if (body === undefined) r = await fetch(FB.doc() + '?mask.fieldPaths=' + field, { headers: h, cache: 'no-store' });
+  else r = await fetch(FB.doc() + '?updateMask.fieldPaths=' + field + '&mask.fieldPaths=t', { method: 'PATCH', headers: Object.assign({ 'content-type': 'application/json' }, h), body: JSON.stringify({ fields: body }) });
+  if (!r.ok) throw Object.assign(new Error('remote ' + r.status), { status: r.status }); return r.json();
+}
+const rcKey = m => m && m.srcId ? R2K[m.srcId] || m.srcId : m ? m.id : '', rcMovie = k => S.movies.find(m => rcKey(m) === k);
+// the TV's side
+function rcState() { const m = !$('#player').hidden && P.m; return { n: 'TV', k: m ? rcKey(m) : '', w: m ? (isEp(m) ? m.show + ', ' + epLabel(m) : m.title) : '', t: Math.round(vid.currentTime || 0), d: Math.round(vid.duration || 0), p: vid.paused ? 1 : 0, v: Math.round((vid.muted ? 0 : vid.volume) * 100), re: RC.re }; }
+function rcPress(k) {
+  RC.used = Date.now(); if (!$('#player').hidden && !topOv()) { const a = document.activeElement, c = a && ['#pctl', '#nextUp', '#adv'].some(x => $(x).contains(a)); return k === 'ok' && c && controlsUp() ? a.click() : tvPlayerKey(k); }
+  if (k === 'ok') { const a = document.activeElement; return a && a !== document.body && a.click(); } tvMove(k, false);
+}
+function rcDo(c) {
+  const on = !$('#player').hidden, vol = x => { vid.muted = false; vid.volume = Math.max(0, Math.min(1, x)); ls.set('gr-vol', vid.volume); idle(); };
+  if (c.a === 'play') { const m = rcMovie(c.k); if (m) castReceive({ id: m.id, t: c.t || 0, pid: c.pid }); else toast('This TV doesn\u2019t have that video yet'); }
+  else if (c.a === 'key') rcPress(c.v); else if (c.a === 'back') window.onNativeBack(true); else if (c.a === 'home') { closeAllOv(); if (on) closePlayer(); if (!$('#app').hidden) setView('home'); }
+  else if (c.a === 'find') { if ($('#app').hidden) return; closeAllOv(); if (on) closePlayer(); S.q = String(c.v || '').slice(0, 80); setView('search'); }
+  else if (on && c.a === 'toggle') { vid.paused ? vid.play().catch(() => {}) : vid.pause(); idle(); } else if (on && c.a === 'seek') { vid.currentTime = Math.max(0, Math.min(vid.duration || 1e9, vid.currentTime + +c.v)); idle(); } else if (on && c.a === 'to') { vid.currentTime = +c.v || 0; idle(); }
+  else if (on && c.a === 'next') { const b = $('#pNext'); if (b && !b.hidden) b.click(); } else if (c.a === 'vol') vol(vid.volume + +c.v); else if (c.a === 'mute') { vid.muted = !vid.muted; }
+}
+async function rcPoll() {
+  let wait = 5000; const idleFor = Date.now() - RC.used;
+  if (idleFor > 2 * 36e5) wait = 30000; else if (idleFor > 9e5) wait = 12000;
+  try {
+    if (FB.has() && !document.hidden && !S.offline && !LOCK && !noNet()) {
+      const j = await rcCall('rcq'), l = JSON.parse(((j.fields || {}).rcq || {}).stringValue || '[]'); let did = false;
+      if (!RC.seen) RC.seen = new Set(l.map(c => c.i)); // whatever was sent before this TV opened is old news
+      for (const c of l) { if (RC.seen.has(c.i)) continue; RC.seen.add(c.i); if (c.to && c.to !== CAST.did) continue; did = true; RC.re = c.i; RC.hot = Date.now() + 60000; if (c.a !== 'hi') { RC.used = Date.now(); try { rcDo(c); } catch (e) { console.warn('remote', e); } } }
+      if (RC.seen.size > 400) RC.seen = new Set([...RC.seen].slice(-100));
+      if (Date.now() < RC.hot) { wait = 900; if (did || Date.now() - (RC.sent || 0) > 4000) { RC.sent = Date.now(); if (did) await sleep(250); await rcCall('rcs.' + CAST.did, { rcs: { mapValue: { fields: { [CAST.did]: { stringValue: JSON.stringify(rcState()) } } } } }); } }
+    }
+  } catch (e) { wait = e.status === 429 ? 120000 : 20000; }
+  setTimeout(rcPoll, wait);
+}
+if (TV) { setTimeout(rcPoll, 6000); ['keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { RC.used = Date.now(); }, true)); }
+// the phone's side
+function rcSend(a, v, more) {
+  const c = Object.assign({ i: RC.me + RC.seq++, a, v, to: RC.did }, more); RC.q.push(c); RC.q = RC.q.slice(-14); hapt();
+  RC.out = (RC.out || Promise.resolve()).then(async () => { if (RC.q[RC.q.length - 1] !== c && a !== 'play') return; await rcCall('rcq', { rcq: { stringValue: JSON.stringify(RC.q) } }); }).catch(e => { RC.err = e; }); return c.i;
+}
+function openRemote(m) {
+  if (!canRemote()) return toast('Sign in and go online to use the remote'); RC.did = ''; RC.err = null; RC.tvs = {}; RC.q = []; let last = '', asked = Date.now(), sentAt = 0, drag = false, want = m || null, dead = false; const mine = new Set(), ov = funOv('', 420), hi = () => { mine.add(rcSend('hi')); sentAt = Date.now(); };
+  const cur = () => RC.tvs[RC.did];
+  const draw = () => {
+    const s = cur(), ids = Object.keys(RC.tvs); const key = s ? 'on' + (s.k ? 1 : 0) + ids.length + s.w : RC.err ? 'err' : Date.now() - asked > 45000 ? 'none' : 'look'; if (key === last) return upd(); last = key; const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    if (!s) return fSet(ov, `<div class="rcw"><h2>TV remote</h2><p>${key === 'look' ? 'Looking for your TV. This can take up to 30 seconds.' : key === 'err' ? 'The remote couldn\u2019t connect. Check your internet and try again.' : 'No TV answered. Open GlassReel on your TV, signed in to this same account, then try again.'}</p>${key === 'look' ? '' : '<button class="btn pri" data-again>Try again</button>'}</div>`), wire();
+    fSet(ov, `<div class="rcw"><h2>TV remote</h2>${ids.length > 1 ? `<div class="sch" role="group" aria-label="TV">${ids.map((d, i) => `<button type="button" data-tv="${d}" aria-pressed="${d === RC.did}">TV ${i + 1}</button>`).join('')}</div>` : ''}<div class="rcn"><b data-w></b><small data-s></small></div>
+      ${s.k ? `<input type="range" min="0" max="1000" value="0" aria-label="Move through the video" data-seek><div class="rct"><span data-a1></span><span data-a2></span></div><div class="rcr"><button data-c="seek" data-v="-10">\u221210 s</button><button data-c="toggle" data-pp aria-label="Play or pause"></button><button data-c="seek" data-v="10">+10 s</button><button data-c="next">Next</button></div>` : ''}
+      <div class="rcp"><button class="u" data-c="key" data-v="u" aria-label="Up">${ic('M6 15l6-6 6 6')}</button><button class="l" data-c="key" data-v="l" aria-label="Left">${ic('M15 6l-6 6 6 6')}</button><button class="o" data-c="key" data-v="ok">OK</button><button class="r" data-c="key" data-v="r" aria-label="Right">${ic('M9 6l6 6-6 6')}</button><button class="d" data-c="key" data-v="d" aria-label="Down">${ic('M6 9l6 6 6-6')}</button></div>
+      <div class="rcr"><button data-c="back">Back</button><button data-c="home">Home</button><button data-c="vol" data-v="-.1">Vol \u2212</button><button data-c="vol" data-v=".1">Vol +</button></div>
+      <form class="rcf"><input class="input" placeholder="Search on the TV" aria-label="Search on the TV" maxlength="80"><button class="btn gl">Send</button></form></div>`); wire(); upd();
+  };
+  const upd = () => { const s = cur(), q = x => ov.querySelector(x); if (!s || !q('[data-w]')) return; q('[data-w]').textContent = s.k ? s.w : 'Nothing is playing'; q('[data-s]').textContent = s.k ? (s.p ? 'Paused' : 'Playing') + ' on your TV' : 'Use the arrows, or open a movie here and press Play on TV'; const pp = q('[data-pp]'); if (pp) pp.innerHTML = s.p ? ICON.play : 'Pause'; if (s.k && !drag) { q('[data-seek]').value = s.d ? s.t / s.d * 1000 : 0; q('[data-a1]').textContent = fmtHMS(s.t); q('[data-a2]').textContent = s.d ? fmtHMS(s.d) : ''; } };
+  const wire = () => {
+    ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const s = cur(), v = b.dataset.v; rcSend(b.dataset.c, b.dataset.c === 'key' ? v : v ? +v : undefined); sentAt = Date.now(); if (s && b.dataset.c === 'toggle') { s.p = s.p ? 0 : 1; upd(); } if (s && b.dataset.c === 'seek') { s.t = Math.max(0, s.t + +v); upd(); } });
+    ov.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { RC.did = b.dataset.tv; last = ''; draw(); }); const ag = ov.querySelector('[data-again]'); if (ag) ag.onclick = () => { asked = Date.now(); RC.err = null; last = ''; hi(); draw(); };
+    const sk = ov.querySelector('[data-seek]'); if (sk) { sk.oninput = () => { drag = true; const s = cur(); if (s) ov.querySelector('[data-a1]').textContent = fmtHMS(sk.value / 1000 * s.d); }; sk.onchange = () => { drag = false; const s = cur(); if (s) { s.t = Math.round(sk.value / 1000 * s.d); rcSend('to', s.t); } }; }
+    const f = ov.querySelector('.rcf'); if (f) f.onsubmit = e => { e.preventDefault(); const i = f.querySelector('input'); if (i.value.trim()) { rcSend('find', i.value.trim()); i.blur(); toast('Look at your TV'); } };
+  };
+  const loop = async () => {
+    if (dead || !ov.isConnected) return; let w = 1500;
+    if (!document.hidden) try {
+      if (Date.now() - sentAt > 20000) hi(); await (RC.out || 0); const j = await rcCall('rcs'), f = (((j.fields || {}).rcs || {}).mapValue || {}).fields || {};
+      for (const d in f) { const s = JSON.parse(f[d].stringValue || '{}'); if (String(s.re || '').startsWith(RC.me)) { RC.tvs[d] = s; if (!RC.did) RC.did = d; } } // only TVs that answered this phone
+      if (cur()) { RC.err = null; if (want) { const x = want, pr = (S.st.prog[S.pid] || {})[x.id]; want = null; rcSend('play', undefined, { k: rcKey(x), pid: S.pid, t: pr && pr.d && pr.t / pr.d < .97 ? Math.round(pr.t) : 0 }); toast('Sent to your TV'); } }
+    } catch (e) { RC.err = e; w = 6000; }
+    draw(); setTimeout(loop, w);
+  };
+  new MutationObserver((l, o) => { if (!ov.isConnected) { dead = true; o.disconnect(); } }).observe($('#ovs'), { childList: true });
+  hi(); draw(); loop();
+}
+
+// ---------- alerts for new movies: the app looks every few hours, even when it's closed ----------
+function alertsSync() {
+  try {
+    if (!NATIVE || !NATIVE.alerts || TV || CAR) return; const u = FB.user(), on = !!(SET.alerts !== false && FB.has() && u && S1.files && S1.files.length && !ls.get('gr-locked', 0));
+    if (!on) { if (SET.alerts === false || !FB.has()) NATIVE.alerts(JSON.stringify({ on: false })); return; }
+    NATIVE.alerts(JSON.stringify({ on: true, r: u.refresh, k: 'https://securetoken.googleapis.com/v1/token?key=' + FB.key, u: LINK_BASE + '/movies', quiet: isKids(), known: S1.files.map(f => f.key) }));
+  } catch {}
+}
+{ const lf = linkFiles; linkFiles = function () { const p = lf.apply(this, arguments); Promise.resolve(p).then(() => alertsSync()).catch(() => {}); return p; }; const fc = FB.clear; FB.clear = function () { const r = fc.apply(this, arguments); alertsSync(); return r; }; const ss = saveSet; saveSet = function () { const r = ss.apply(this, arguments); alertsSync(); smartTop(); return r; }; }
+setTimeout(alertsSync, 8000);
+$('#main').addEventListener('click', e => { const b = e.target.closest('.sets [data-act]'); if (!b) return; if (b.dataset.act === 'getready') openReady(); if (b.dataset.act === 'alerttest') { try { NATIVE.alertTest(); toast('Look at your notifications'); } catch {} } });
+
 // Tell the app these screens started fine, so it keeps this update (otherwise it rolls back next launch)
 try { if (NATIVE && NATIVE.uiOk) { NATIVE.uiOk(); localStorage.setItem('gr-okv', String(NATIVE.uiVersion())); } } catch {}
 setTimeout(() => { try { NATIVE && NATIVE.uiOk && NATIVE.uiOk(); } catch {} }, 3000);
