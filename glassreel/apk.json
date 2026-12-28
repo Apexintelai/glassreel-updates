@@ -1,12 +1,12 @@
 {
   "app.glassreel": {
-    "v": 67,
+    "v": 68,
     "file": "GlassReel.apk",
-    "note": "New movie alerts: your phone tells you when a movie or episode is added."
+    "note": "After this one, GlassReel keeps itself up to date."
   },
   "app.glassreel.tv": {
-    "v": 67,
+    "v": 68,
     "file": "GlassReel-TV.apk",
-    "note": "Use your phone as the remote for GlassReel on this TV."
+    "note": "After this one, GlassReel keeps itself up to date."
   }
 }
