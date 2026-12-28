@@ -1,12 +1,12 @@
 {
   "app.glassreel": {
-    "v": 66,
+    "v": 67,
     "file": "GlassReel.apk",
-    "note": "A much smaller app: about half a megabyte. GlassTube is no longer included. Your movies, downloads and account stay."
+    "note": "New movie alerts: your phone tells you when a movie or episode is added."
   },
   "app.glassreel.tv": {
-    "v": 66,
+    "v": 67,
     "file": "GlassReel-TV.apk",
-    "note": "Small tidy-ups, voice search and a cleaner Settings page."
+    "note": "Use your phone as the remote for GlassReel on this TV."
   }
 }
